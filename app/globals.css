@@ -1,16 +1,17 @@
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#f4f6f8, #11151b);
-  --surface: light-dark(#ffffff, #1a2029);
-  --line: light-dark(#d3d9e0, #323b48);
-  --text: light-dark(#17202b, #e8edf3);
-  --text-muted: light-dark(#536070, #a0adbc);
+  --bg: light-dark(#c4dff2, #1a2b4a);
+  --surface: light-dark(#f1f8fd, #22375c);
+  --line: light-dark(#94b8d1, #44608c);
+  --platform: light-dark(#e6f3fc, #2d4570);
+  --text: light-dark(#12304b, #eaf2fb);
+  --text-muted: light-dark(#3a566f, #b3c4da);
 
-  --algorithms: light-dark(#b23a26, #ff8f78);
-  --system-design: light-dark(#28702f, #7fcf86);
-  --protocols: light-dark(#2350c4, #8fb0ff);
-  --electronics: light-dark(#885300, #f0b24a);
+  --algorithms: light-dark(#99301d, #ff9f8a);
+  --system-design: light-dark(#1d5f33, #7fd49a);
+  --protocols: light-dark(#1f45ad, #a5c0ff);
+  --electronics: light-dark(#6f4300, #ffd04a);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -74,6 +75,7 @@ pre {
   *::before,
   *::after {
     transition-duration: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 0s !important;
   }
 }

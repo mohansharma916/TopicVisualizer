@@ -1,0 +1,37 @@
+.main {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  height: 100dvh;
+  padding: var(--space-6);
+  overflow: hidden;
+}
+
+.main h1 {
+  font-size: var(--text-lg);
+}
+
+.stage {
+  min-height: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.controls button[aria-pressed] {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--text);
+  border-radius: 22px;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.controls button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}

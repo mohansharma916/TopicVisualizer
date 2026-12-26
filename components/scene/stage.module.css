@@ -1,0 +1,72 @@
+.stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.block {
+  --top: #ffd04a;
+  --left: #eba91f;
+  --right: #cc8210;
+  --number: #3a2500;
+}
+
+.block[data-tone="active"] {
+  --top: #ff8f70;
+  --left: #e4593a;
+  --right: #bd3d22;
+  --number: #2b1503;
+}
+
+.block[data-tone="done"] {
+  --top: #63d69a;
+  --left: #28a56b;
+  --right: #17804f;
+  --number: #10281c;
+}
+
+.block[data-tone="muted"] {
+  --top: light-dark(#a5c4da, #3a5277);
+  --left: light-dark(#86a9c2, #293e60);
+  --right: light-dark(#7599b3, #223453);
+  --number: light-dark(#23435c, #d3e0f0);
+}
+
+.block > * {
+  transition: fill var(--motion-ui);
+}
+
+.top {
+  fill: var(--top);
+}
+
+.left {
+  fill: var(--left);
+}
+
+.right {
+  fill: var(--right);
+}
+
+.block text {
+  fill: var(--number);
+  font-size: 25px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.platform {
+  fill: var(--platform);
+}
+
+.words {
+  fill: var(--text);
+}
+
+.words text {
+  font-size: 19px;
+  font-weight: 600;
+  text-anchor: middle;
+}

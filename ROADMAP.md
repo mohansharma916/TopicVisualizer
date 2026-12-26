@@ -214,7 +214,7 @@ Phases overlap by about 30%. A normal step settles within 1.8 seconds. A long jo
 
 ## 6. Visual design
 
-- **Look:** isometric objects with crisp outlines on a faint grid. Direction is chosen in Phase 1 from real samples.
+- **Look:** painted blocks. Solid isometric shapes with three shades each, no outlines, on a plain sky-blue floor (navy in dark mode).
 - **Identity:** one shared layout, with one accent colour per subject.
 - **Themes:** light and dark from the first day.
 - **Type:** one text font and one code font, self-hosted through `next/font`.
@@ -314,14 +314,14 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 1: Visual direction and scene engine
 
-- [ ] Three style samples of the same scene; pick one
-- [ ] Isometric projection, with tests
-- [ ] Block, platform, label, arrow and pointer pieces
-- [ ] Compare scenes by `id`: enter, move, exit
-- [ ] Correct front-to-back order while objects move
-- [ ] Camera framing
-- [ ] Reduced-motion mode
-- [ ] A private playground page for testing pieces
+- [x] Three style samples of the same scene; painted blocks chosen
+- [x] Isometric projection, with tests
+- [x] Block, platform, label, arrow and pointer pieces
+- [x] Compare scenes by `id`: enter, move, exit
+- [x] Correct front-to-back order while objects move
+- [x] Camera framing
+- [x] Reduced-motion mode
+- [x] A private playground page for testing pieces
 
 **Done when:** a 10-block scene changes between three layouts smoothly, can be interrupted at any moment and holds 60 fps.
 
@@ -509,6 +509,6 @@ Target: 100 lessons. **Bold** lessons are in the first public launch.
 |---|---|---|
 | Name and domain | Phase 6, ideally earlier | Short and not tied to one subject |
 | Languages | Decided | English only; translations later would get their own `/es/...` URLs |
-| Visual style | Phase 1 | Choose from three samples |
+| Visual style | Decided | Painted blocks: solid colours, no outlines, sky-blue floor |
 | Free or paid | Phase 9 | All lessons free, which also helps SEO |
 | 3D for electronics | Phase 8 | Stay with SVG unless the test shows a clear gain |
