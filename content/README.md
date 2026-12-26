@@ -37,6 +37,10 @@ A scene lists everything on screen. The player works out the movement between tw
 
 List the fields in `input` and export `build`, which returns steps or an error message. The message should say what to type instead.
 
+## A system that runs live
+
+Set `live: true` and export `live` when it is worth letting learners break something themselves: `load-balancing.ts` is a good one to copy. It has a start, a `next` that works out what happens in the next moment, and a `show` that turns that into a picture and a text. Keep the text the same until something new happens, because screen readers read out each change. Tell learners in the last step that it is there.
+
 ## Finding the lesson
 
 - `keywords`: other words people would type for this topic, such as `bfs` for Breadth-First Search. Site search uses them.

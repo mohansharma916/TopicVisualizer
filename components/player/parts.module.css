@@ -27,7 +27,7 @@
   background: var(--surface);
 }
 
-.parts > div button[aria-pressed="true"] {
+.parts > div button:is([aria-pressed="true"], [data-stopped]) {
   background: var(--text);
   color: var(--bg);
 }

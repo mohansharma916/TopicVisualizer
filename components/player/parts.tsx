@@ -23,6 +23,23 @@ const about: Record<Piece, [name: string, text: string]> = {
   transistor: ["Transistor", "A switch without moving parts. A small current at its base lets a larger one through."],
 };
 
+type SwitchesProps = { machines: { id: string; name: string }[]; up: boolean[]; onSwitch: (which: number) => void };
+
+/** Stops and starts the machines of a system that is running. */
+export function Switches({ machines, up, onSwitch }: SwitchesProps) {
+  return (
+    <div className={styles.parts}>
+      <div role="group" aria-label="Stop and start">
+        {machines.map(({ id, name }, i) => (
+          <button key={id} type="button" data-stopped={!up[i] || undefined} onClick={() => onSwitch(i)}>
+            {up[i] ? "Stop" : "Start"} {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 type Props = { scene: Scene; picked: Piece | null; onPick: (piece: Piece) => void };
 
 /** What the picture shows, by name. Choosing one marks it in the picture and says what it does. */

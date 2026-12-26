@@ -161,7 +161,7 @@ export function planTransition(from: Frame, scene: Scene) {
     if (!start) {
       const sender = senders.get(id)!;
       const { x, y } = centre(targets.get(sender)!);
-      start = { ...to, x: x - to.w / 2, y: y - to.d / 2, z: 0, o: 0, host: sender };
+      start = { ...to, x: x - to.w / 2, y: y - to.d / 2, o: 0, host: sender };
     }
     const route = findRoute(start, to, targets, lines);
     const { min, max } = motionTokens.travel.duration;

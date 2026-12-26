@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { BuildSteps, Step } from "@/lib/lesson";
+import type { BuildSteps, Live, Step } from "@/lib/lesson";
 import { lessons } from "@/lib/lessons";
 import { frameScene, restPoses, type Pose, type Scene } from "@/lib/scene";
 
@@ -111,6 +111,22 @@ describe.each(lessons)("$subject/$slug", (lesson) => {
     checkSteps(result.steps, lesson.code);
     const empty = build(Object.fromEntries(lesson.input.map(({ name }) => [name, ""])));
     expect("error" in empty && empty.error).toBeTruthy();
+  });
+
+  test("its live system can be drawn whatever the learner switches off", async () => {
+    const { live } = (await import(`../content/${lesson.subject}/${lesson.slug}.ts`)) as { live?: Live<unknown> };
+    expect(Boolean(live)).toBe(Boolean(lesson.live));
+    if (!live) return;
+    // Every way to switch the machines, for long enough to fill the lines, and then all on again.
+    for (let which = 0; which < 2 ** live.machines.length; which++) {
+      const up = live.machines.map((_, i) => ((which >> i) & 1) === 1);
+      let state = live.start;
+      const steps = [live.show(state, up)];
+      for (let tick = 0; tick < 40; tick++) steps.push(live.show((state = live.next(state, tick < 20 ? up : up.map(() => true))), tick < 20 ? up : up.map(() => true)));
+      checkSteps(steps, lesson.code);
+      expect(JSON.stringify(steps)).not.toMatch(/NaN|Infinity|null/);
+      for (const { id } of live.machines) expect(steps[0].scene.entities.some((e) => e.id === id), id).toBe(true);
+    }
   });
 });
 

@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { averageTime, run } from "@/content/system-design/caching";
 import { journey } from "@/content/system-design/how-a-request-travels";
-import { build as buildBalancing, leastBusy, share } from "@/content/system-design/load-balancing";
-import { build as buildQueue, simulate } from "@/content/system-design/message-queues";
+import { build as buildBalancing, leastBusy, live as balancing, nextSecond, share } from "@/content/system-design/load-balancing";
+import { build as buildQueue, live as queue, simulate } from "@/content/system-design/message-queues";
 import { build as buildReplication } from "@/content/system-design/replication";
 import { byLetter, shardFor } from "@/content/system-design/sharding";
 import type { BuildSteps } from "@/lib/lesson";
@@ -89,5 +89,31 @@ test("numbers outside a field's range are refused", () => {
   expect(readNumber("20000", "It", 1, 20_000)).toBe(20_000);
   for (const bad of ["0", "20001", "-5", "1.5", "", "x"]) {
     expect(readNumber(bad, "It", 1, 20_000), bad).toBe("It must be a whole number from 1 to 20,000.");
+  }
+});
+
+test("live load balancing: a stopped server costs errors until it is noticed, then lines grow until they are full", () => {
+  const run = (seconds: number, up: boolean[], from = balancing.start) => {
+    const all = [from];
+    for (let i = 0; i < seconds; i++) all.push(nextSecond(all.at(-1)!, up));
+    return all;
+  };
+  const allUp = [true, true, true];
+  expect(run(20, allUp).at(-1)).toMatchObject({ waiting: [0, 0, 0], errors: 0 });
+
+  const failed = run(20, [true, false, true]);
+  expect(failed.map(({ errors }) => Math.round(errors)).slice(0, 5)).toEqual([0, 83, 83, 0, 0]);
+  expect(failed.slice(2, 6).map(({ waiting }) => waiting)).toEqual([[0, 0, 0], [25, 0, 25], [50, 0, 50], [75, 0, 75]]);
+  expect(failed.at(-1)).toMatchObject({ waiting: [150, 0, 150], errors: 50, listed: [true, false, true] });
+
+  expect(run(20, allUp, failed.at(-1)).at(-1)).toMatchObject({ waiting: [0, 0, 0], errors: 0, listed: allUp });
+  expect(run(3, [false, false, false]).at(-1)!.errors).toBe(250);
+});
+
+test("live queue: every order is finished or waiting, whatever the workers do", () => {
+  let state = queue.start;
+  for (let minute = 1; minute <= 60; minute++) {
+    state = queue.next(state, [minute % 2 > 0, minute > 40, minute > 30]);
+    expect(state.finished + state.waiting).toBe(minute * 4);
   }
 });

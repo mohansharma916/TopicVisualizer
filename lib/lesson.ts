@@ -76,9 +76,23 @@ export type Lesson = {
   related: { path: string; why: string }[];
   /** Fields for learners to try their own values. The lesson file must then export a `build` function. */
   input?: { name: string; label: string; value: string; /** Makes it a slider, which changes every step at once. The steps must stay the same in number. */ range?: { min: number; max: number; step: number; unit: string } }[];
+  /** Has a system that can run by itself. The lesson file must then export it as `live`. */
+  live?: true;
 };
 
 export type BuildSteps = (values: Record<string, string>) => { steps: Step[]; exchange?: Exchange } | { error: string };
+
+/** A small system that keeps running while the learner stops and starts its machines. */
+export type Live<State> = {
+  /** Machines that can be stopped, by their id in the picture. */
+  machines: { id: string; name: string }[];
+  /** Seconds between two pictures. */
+  every: number;
+  start: State;
+  next: (state: State, up: boolean[]) => State;
+  /** The text should only change when something new happens, because screen readers read it out each time. */
+  show: (state: State, up: boolean[]) => Step;
+};
 
 export const lessonPath = (lesson: Pick<Lesson, "subject" | "slug">) => `/${lesson.subject}/${lesson.slug}`;
 

@@ -1,4 +1,4 @@
-import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
+import type { BuildSteps, Lesson, Live, Step } from "@/lib/lesson";
 import type { Entity, Scene } from "@/lib/scene";
 import { count, counters, line, listing, readNumber } from "../kit";
 import { leftOf, machine, message, traffic, type Place } from "../machines";
@@ -12,31 +12,33 @@ export function share(requests: number, isUp: boolean[], start = 0): number[] {
 /** The server with the fewest requests under way. */
 export const leastBusy = (underWay: number[]) => underWay.indexOf(Math.min(...underWay));
 
-const phone: Place = [-9, 6];
-const balancer: Place = [-4, 6];
 const server = (i: number, of = 3): Place => [5, (of === 1 ? 6 : 0) + i * 6];
 
 type Waiting = { id: string; text: string; server: number; tone?: "active" | "done"; from?: string };
 type Picture = {
-  servers: ({ name?: string; tone?: "active"; down?: boolean; height?: number } | undefined)[];
+  servers: ({ name?: string; tone?: "active"; down?: boolean; height?: number; load?: number } | undefined)[];
   waiting?: Waiting[];
   /** Without a balancer, phones call the servers directly. */
   direct?: boolean;
   spare?: boolean;
-  unused?: number;
+  /** Servers the balancer sends nothing to. */
+  unused?: number[];
+  /** Leaves room for long lines in front of the servers. */
+  far?: boolean;
   /** How busy each server is, with traffic arriving all the time. Left out when the step is about single requests. */
   load?: number;
 };
 
-function draw({ servers, waiting = [], direct, spare, unused, load }: Picture): Scene {
+function draw({ servers, waiting = [], direct, spare, unused, far, load }: Picture): Scene {
+  const [phone, balancer]: Place[] = far ? [[-12.5, 6], [-7.5, 6]] : [[-9, 6], [-4, 6]];
   const way = (from: string, to: string) => (load === undefined ? line(from, to) : traffic(from, to));
   const entry = direct ? "phone" : "balancer";
   const entities: Entity[] = [...machine("phone", "phone", phone, "customers")];
   if (!direct) entities.push(...machine("balancer", "balancer", balancer, "load balancer"), way("phone", "balancer"));
   if (spare) entities.push(...machine("balancer", "spare", [-4, 13], "spare balancer", { tone: "muted" }), line("phone", "spare", "muted"));
   servers.forEach((options, i) => {
-    entities.push(...machine("server", `s${i}`, server(i, servers.length), options?.name ?? `server ${i + 1}`, { ...options, load, nameBeside: servers.length > 1 }));
-    entities.push(i === unused ? line(entry, `s${i}`, "muted") : way(entry, `s${i}`));
+    entities.push(...machine("server", `s${i}`, server(i, servers.length), options?.name ?? `server ${i + 1}`, { load, ...options, nameBeside: servers.length > 1 }));
+    entities.push(unused?.includes(i) ? line(entry, `s${i}`, "muted") : way(entry, `s${i}`));
   });
   const queued = servers.map(() => 0);
   for (const { id, text, server: at, tone, from = "phone" } of waiting) {
@@ -107,7 +109,7 @@ const steps: Step[] = [
     text: "Every few seconds the balancer asks each server, “are you well?” Servers 1 and 3 answer. Server 2 does not. After a few missed answers, the balancer takes it off the list.",
     scene: draw({
       servers: twoFailed,
-      unused: 1,
+      unused: [1],
       waiting: [0, 2].map((server) => ({ id: `check${server}`, text: "ok", server, tone: "done", from: "balancer" })),
     }),
     lines: [5, 6],
@@ -116,7 +118,7 @@ const steps: Step[] = [
     title: "The others carry its share",
     text: "New requests go only to servers 1 and 3, and customers stop seeing errors. But each now gets 125 requests a second and can answer 100. Lines start to grow again.",
     callout: { kind: "watch-out", text: "Have enough servers to lose one. Here that means four, so three are still enough." },
-    scene: draw({ servers: twoFailed, unused: 1, waiting: requests(10, share(4, [true, false, true])), load: ARRIVING / 2 / EACH }),
+    scene: draw({ servers: twoFailed, unused: [1], waiting: requests(10, share(4, [true, false, true])), load: ARRIVING / 2 / EACH }),
     counters: counters({ "Per server": rate(ARRIVING / 2), "Each can answer": rate(EACH) }),
     lines: [0, 2, 3],
   },
@@ -138,10 +140,71 @@ const steps: Step[] = [
   },
   {
     title: "The whole idea",
-    text: "Put one address in front of many servers. Share the requests between them, check that each server is well, and skip the ones that are not. To grow, add another server.",
+    text: "Put one address in front of many servers. Share the requests between them, check that each server is well, and skip the ones that are not. To grow, add another server. Now switch to Live, and stop a server yourself.",
     scene: draw({ servers: three, load: shared, waiting: requests(19, share(3, [true, true, true])).map((r) => ({ ...r, tone: "done" })) }),
   },
 ];
+
+const ROOM = 150; // requests that can wait at one server
+const PER_BLOCK = 25;
+const CHECKS = 2; // seconds until the balancer notices a change
+
+type Second = { waiting: number[]; /** Which servers the balancer believes are well. */ listed: boolean[]; /** For how long it has been wrong about each. */ wrong: number[]; errors: number };
+
+/** One second of the sale: requests are shared out, answered, left waiting or lost. */
+export function nextSecond({ waiting, listed, wrong }: Second, up: boolean[]): Second {
+  const share = ARRIVING / listed.filter(Boolean).length;
+  let errors = listed.includes(true) ? 0 : ARRIVING;
+  const left = waiting.map((line, i) => {
+    const all = line + (listed[i] ? share : 0);
+    const after = up[i] ? Math.max(0, all - EACH) : 0;
+    const stays = Math.min(ROOM, after);
+    errors += up[i] ? after - stays : all;
+    return stays;
+  });
+  const wrongNow = up.map((isUp, i) => (isUp === listed[i] ? 0 : wrong[i] + 1));
+  const notices = wrongNow.map((seconds) => seconds >= CHECKS);
+  return { waiting: left, errors, listed: listed.map((was, i) => (notices[i] ? up[i] : was)), wrong: wrongNow.map((seconds, i) => (notices[i] ? 0 : seconds)) };
+}
+
+function tell({ waiting, listed, errors }: Second, up: boolean[]): Pick<Step, "title" | "text" | "lines"> {
+  const working = up.filter((isUp, i) => isUp && listed[i]).length;
+  if (!up.includes(true)) return { title: "Nobody is left to answer", text: "Every customer sees an error. A load balancer cannot help when there is no server behind it. Start one again.", lines: [0] };
+  if (up.some((isUp, i) => !isUp && listed[i]))
+    return { title: "The balancer does not know yet", text: "It still sends requests to a server that has stopped, and those customers see an error. The next health checks will notice.", lines: [2, 3] };
+  if (up.some((isUp, i) => isUp && !listed[i])) return { title: "It is back, but not in use yet", text: "The balancer sends it nothing until it has passed its health checks.", lines: [5, 6] };
+  if (working * EACH < ARRIVING && errors > 0)
+    return { title: "The line is full", text: `At most ${ROOM} requests can wait at one server. The rest are turned away with an error, because there are too few servers. Start one again.`, lines: [0, 2, 3] };
+  if (working * EACH < ARRIVING) return { title: "The lines grow", text: "The other servers get its share too, and that is more than they can answer. Each block in a line is 25 requests that wait.", lines: [0, 2, 3] };
+  if (waiting.some((line) => line > 0)) return { title: "The lines get shorter", text: "Together the servers can answer a little more than arrives. What is left over works off the lines, but slowly.", lines: [2, 3] };
+  return { title: "Three servers, room to spare", text: `${ARRIVING} requests arrive each second, and the servers can answer ${3 * EACH}. Stop one: press it in the picture, or use the buttons below.`, lines: [1, 2, 3] };
+}
+
+export const live: Live<Second> = {
+  machines: three.map((_, i) => ({ id: `s${i}`, name: `server ${i + 1}` })),
+  every: 1.5,
+  start: { waiting: [0, 0, 0], listed: [true, true, true], wrong: [0, 0, 0], errors: 0 },
+  next: nextSecond,
+  show: (second, up) => {
+    const share = ARRIVING / second.listed.filter(Boolean).length;
+    return {
+      ...tell(second, up),
+      scene: draw({
+        far: true,
+        load: 0,
+        servers: up.map((isUp, i) => ({ down: !isUp, name: isUp ? undefined : "stopped", load: second.listed[i] ? share / EACH : 0 })),
+        unused: second.listed.flatMap((isListed, i) => (isListed ? [] : [i])),
+        waiting: second.waiting.flatMap((line, server) => Array.from({ length: Math.ceil(line / PER_BLOCK) }, (_, k) => ({ id: `line${server}-${k}`, text: "", server, from: "balancer" }))),
+      }),
+      counters: counters({
+        Arriving: rate(ARRIVING),
+        "Can answer": rate(up.filter(Boolean).length * EACH),
+        Waiting: Math.round(second.waiting.reduce((sum, line) => sum + line, 0)),
+        Errors: rate(Math.round(second.errors)),
+      }),
+    };
+  },
+};
 
 export const build: BuildSteps = (values) => {
   const requestCount = readNumber(values.requests, "Requests", 1, 12);
@@ -183,14 +246,14 @@ export const build: BuildSteps = (values) => {
       {
         title: "Server 1 stops",
         text: `Health checks fail, so the balancer takes server 1 off the list. The same number of requests now goes to ${listing(isUp.flatMap((up, i) => (up ? [`server ${i + 1}`] : [])))}.`,
-        scene: draw({ servers: failed, unused: 0 }),
+        scene: draw({ servers: failed, unused: [0] }),
         lines: [5, 6],
       },
-      ...rounds(total + 1, isUp, { servers: failed, unused: 0 }),
+      ...rounds(total + 1, isUp, { servers: failed, unused: [0] }),
       {
         title: "Fewer servers, more work each",
         text: `Before, the busiest server got ${count(Math.ceil(total / size), "request")}. With server 1 gone, it gets ${most}. That is why you need room to lose one.`,
-        scene: draw({ servers: failed, unused: 0 }),
+        scene: draw({ servers: failed, unused: [0] }),
         counters: tally(left).map((n, i) => ({ label: `Server ${i + 1}`, value: String(n) })),
       },
     ],
@@ -220,6 +283,7 @@ export const lesson: Lesson = {
     { name: "requests", label: "Requests, 1 to 12", value: "8" },
     { name: "servers", label: "Servers, 2 to 4", value: "4" },
   ],
+  live: true,
   questions: [
     {
       after: "Take turns",

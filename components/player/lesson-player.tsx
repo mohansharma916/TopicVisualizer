@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { Stage } from "@/components/scene/stage";
-import { embedPath, lessonPath, subjects, type Exchange, type Lesson, type Question, type Step } from "@/lib/lesson";
+import { embedPath, lessonPath, subjects, type Exchange, type Lesson, type Live, type Question, type Step } from "@/lib/lesson";
 import { saveStep } from "@/lib/progress";
 import { Metric } from "./metric";
 import { OwnValues } from "./own-values";
-import { Parts, type Piece } from "./parts";
+import { Parts, Switches, type Piece } from "./parts";
 import { QuestionBox } from "./question-box";
 import { Sliders } from "./sliders";
 import { Timeline } from "./timeline";
@@ -37,6 +37,10 @@ function moveTo(step: number, total: number, saveAs: string | null) {
 /** The steps of a lesson, or of the learner's own values. */
 export type Run = { steps: Step[]; exchange?: Exchange };
 
+/** The lesson's system while it runs, and which of its machines are up. */
+type System = { live: Live<unknown>; state: unknown; up: boolean[] };
+const fresh = (live: Live<unknown>): System => ({ live, state: live.start, up: live.machines.map(() => true) });
+
 type Props = {
   lesson: Omit<Lesson, "notes" | "related" | "keywords">;
   /** Where to go after the last step. */
@@ -54,9 +58,10 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
   const isOtherRun = own !== null && !hasSliders;
   const saveAs = isOtherRun || embedded ? null : path;
   const index = useStep(embedded ? embedPath(lesson) : path, steps.length);
-  const step = steps[index];
+  const [system, setSystem] = useState<System | null>(null);
+  const step = useMemo(() => (system ? system.live.show(system.state, system.up) : steps[index]), [system, steps, index]);
   // The answers belong to the lesson's own numbers.
-  const question = own ? undefined : lesson.questions.find(({ after }) => after === step.title);
+  const question = own || system ? undefined : lesson.questions.find(({ after }) => after === step.title);
   const isLast = index === steps.length - 1;
 
   const [playing, setPlaying] = useState(false);
@@ -70,31 +75,46 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
 
   function go(to: number) {
     setPlaying(false);
+    setSystem(null);
     setIsTuning(false);
     if (to >= 0 && to < steps.length) moveTo(to, steps.length, saveAs);
   }
   const next = () => go(isLast ? 0 : index + 1);
   const replay = () => {
-    if (index > 0) setReplays((n) => n + 1);
+    if (system) setSystem(fresh(system.live));
+    else if (index > 0) setReplays((n) => n + 1);
   };
   function togglePlay() {
-    if (!playing && isLast) goToStep(0);
+    if (!playing && isLast && !system) goToStep(0);
     setPlaying(!playing);
   }
+  async function runLive() {
+    try {
+      const { live } = await import(`@/content/${lesson.subject}/${lesson.slug}.ts`);
+      setPicked(null);
+      setSystem(fresh(live));
+      setPlaying(true);
+    } catch {
+      // Not loaded, for example without a connection. The steps stay, and the button can be pressed again.
+    }
+  }
+  const flip = (which: number) => system && setSystem({ ...system, up: system.up.map((isUp, i) => (i === which ? !isUp : isUp)) });
 
   useEffect(() => {
     if (!playing) return;
-    const timer = setTimeout(() => {
-      moveTo(index + 1, steps.length, saveAs);
-      if (index + 1 === steps.length - 1) setPlaying(false);
-    }, readingTime(steps[index], question) / speed);
+    const timer = system
+      ? setTimeout(() => setSystem({ ...system, state: system.live.next(system.state, system.up) }), (system.live.every * 1000) / speed)
+      : setTimeout(() => {
+          moveTo(index + 1, steps.length, saveAs);
+          if (index + 1 === steps.length - 1) setPlaying(false);
+        }, readingTime(steps[index], question) / speed);
     const pause = () => setPlaying(false);
     document.addEventListener("visibilitychange", pause);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", pause);
     };
-  }, [playing, index, speed, steps, saveAs, question]);
+  }, [playing, index, speed, steps, saveAs, question, system]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -130,15 +150,29 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
   const minutes = Math.ceil(lesson.steps.reduce((sum, step) => sum + readingTime(step), 0) / 60_000);
   /** What a number was one step ago, if it has changed. */
   const before = (label: string, value: string) => {
+    if (system) return;
     const was = steps[index - 1]?.counters?.find((counter) => counter.label === label)?.value;
     return was === value ? undefined : was;
   };
 
   function show(run: Run | null) {
     setPlaying(false);
+    setSystem(null);
     setOwn(run);
     goToStep(0);
   }
+
+  const views = lesson.live
+    ? [
+        { name: "Steps", isShown: !system, open: () => go(index) },
+        { name: "Live", isShown: system !== null, open: runLive },
+      ]
+    : secondView
+      ? [
+          { name: exchange ? "Map" : "Parts", isShown: !isSecondView, open: () => setIsSecondView(false) },
+          { name: secondView, isShown: isSecondView, open: () => setIsSecondView(true) },
+        ]
+      : [];
 
   return (
     <section className={styles.player} data-subject={lesson.subject} aria-label={`${lesson.title}, interactive lesson`}>
@@ -175,14 +209,13 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
                 );
               })}
             </dl>
-            {secondView && (
+            {views.length > 0 && (
               <div className={styles.views} role="group" aria-label="View">
-                <button type="button" aria-pressed={!isSecondView} onClick={() => setIsSecondView(false)}>
-                  {exchange ? "Map" : "Parts"}
-                </button>
-                <button type="button" aria-pressed={isSecondView} onClick={() => setIsSecondView(true)}>
-                  {secondView}
-                </button>
+                {views.map(({ name, isShown, open }) => (
+                  <button key={name} type="button" aria-pressed={isShown} onClick={isShown ? undefined : open}>
+                    {name}
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -196,6 +229,10 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
             onTouchEnd={onTouchEnd}
             // A shortcut for the mouse: the buttons below the picture do the same.
             onClick={(event) => {
+              if (system) {
+                const id = (event.target as Element).closest<SVGElement>("[data-id]")?.dataset.id;
+                return flip(system.live.machines.findIndex((machine) => machine.id === id));
+              }
               const piece = (event.target as Element).closest<SVGElement>("[data-piece]")?.dataset.piece;
               if (piece) pick(piece as Piece);
               else setPicked(null);
@@ -218,7 +255,8 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
             )}
           </div>
           <div className={styles.under}>
-            {!(isSecondView && exchange) && <Parts scene={step.scene} picked={picked} onPick={pick} />}
+            {system && <Switches machines={system.live.machines} up={system.up} onSwitch={flip} />}
+            {!system && !(isSecondView && exchange) && <Parts scene={step.scene} picked={picked} onPick={pick} />}
             <div className={styles.tools}>
               <button type="button" onClick={togglePlay} className={styles.play}>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -226,7 +264,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
                 </svg>
                 <span>{playing ? "Pause" : "Play"}</span>
               </button>
-              <button type="button" onClick={replay} disabled={index === 0}>
+              <button type="button" onClick={replay} disabled={index === 0 && !system}>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M8 2a6 6 0 1 1-5.6 3.9l1.9.7A4 4 0 1 0 8 4v2.5L3.8 3.2 8 0z" />
                 </svg>
@@ -256,7 +294,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
         <div className={styles.step}>
           <div className={styles.explanation} aria-live="polite">
             <p className={styles.position}>
-              Step {index + 1} of {steps.length}
+              {system ? "Running live" : `Step ${index + 1} of ${steps.length}`}
             </p>
             <h2>{step.title}</h2>
             <p>{step.text}</p>
@@ -265,7 +303,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
                 <strong>{calloutTitles[step.callout.kind]}</strong> {step.callout.text}
               </p>
             )}
-            {isLast && !isOtherRun && (
+            {isLast && !isOtherRun && !system && (
               <Link href={nextPage.path} target={embedded ? "_blank" : undefined} className={styles.after}>
                 {nextPage.label}
               </Link>
@@ -273,12 +311,20 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
           </div>
 
           <div className={styles.controls}>
-            <button type="button" onClick={() => go(index - 1)} disabled={index === 0}>
-              Back
-            </button>
-            <button type="button" onClick={next} className={styles.primary}>
-              {isLast ? "Start again" : `Next: ${steps[index + 1].title}`}
-            </button>
+            {system ? (
+              <button type="button" onClick={() => go(index)} className={styles.primary}>
+                Return to step {index + 1}
+              </button>
+            ) : (
+              <>
+                <button type="button" onClick={() => go(index - 1)} disabled={index === 0}>
+                  Back
+                </button>
+                <button type="button" onClick={next} className={styles.primary}>
+                  {isLast ? "Start again" : `Next: ${steps[index + 1].title}`}
+                </button>
+              </>
+            )}
           </div>
           <p className={styles.keys}>
             <kbd>←</kbd> <kbd>→</kbd> step <kbd>R</kbd> replay <kbd>Space</kbd> play

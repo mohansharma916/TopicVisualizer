@@ -148,3 +148,32 @@ test("a machine in the picture says what it does, and traffic can be held still"
   await player.getByRole("button", { name: "Traffic" }).click();
   expect(await states()).toEqual(["running"]);
 });
+
+test("a live system: the learner stops servers, and lines grow until they are started again", async ({ page }) => {
+  await page.goto("/system-design/load-balancing#step-4");
+  const player = page.getByRole("region", { name: /interactive lesson/ });
+  const button = (name: string | RegExp) => player.getByRole("button", { name, exact: true });
+  const waiting = async () => Number(await player.locator("dt", { hasText: "Waiting" }).locator("+ dd").textContent());
+  await button("Live").click();
+  await expect(player.getByRole("heading", { name: "Three servers, room to spare" })).toBeVisible();
+  await player.locator("[data-id=s1]").click();
+  await expect(button("Start server 2")).toBeVisible();
+  await expect(player.getByRole("heading", { name: "The balancer does not know yet" })).toBeVisible();
+  await expect(player.getByRole("heading", { name: "The lines grow" })).toBeVisible({ timeout: 10_000 });
+  await expect(player.locator("[data-id=line0-1]")).toBeVisible({ timeout: 10_000 });
+
+  // Pausing holds everything still.
+  await button("Pause").click();
+  await page.waitForTimeout(1000);
+  const held = await waiting();
+  expect(held).toBeGreaterThan(0);
+  await page.waitForTimeout(2000);
+  expect(await waiting()).toBe(held);
+
+  await button("Start server 2").click();
+  await button("Play").click();
+  await expect(player.getByRole("heading", { name: "The lines get shorter" })).toBeVisible({ timeout: 10_000 });
+  await button("Return to step 4").click();
+  await expect(player.getByText("Step 4 of")).toBeVisible();
+  await expect(player.getByRole("heading", { name: "Put a load balancer in front" })).toBeVisible();
+});
