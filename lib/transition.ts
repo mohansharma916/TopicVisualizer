@@ -169,6 +169,7 @@ export function planTransition(from: Frame, scene: Scene) {
     const travel: Timing = { start: travelStart + index * messageGap, duration, ease: eases.travel };
     tracks.set(id, { from: start, to, position: travel, size: travel, opacity: { ...travel, duration: 0.12, ease: smooth }, lift: 0, route });
   });
+  const failures = new Set(scene.entities.flatMap((e) => (e.kind === "block" && e.down ? [e.id] : [])));
   const failing: Timing = { start: afterMoves, duration: motionTokens.move.duration, ease: smooth };
 
   const changed = [...tracks.values()].filter(({ from: a, to: b }) => (Object.keys(a) as (keyof Pose)[]).some((k) => a[k] !== b[k]));
@@ -177,7 +178,7 @@ export function planTransition(from: Frame, scene: Scene) {
   const duration = Math.max(
     0,
     cameraMoves ? end(camera) : 0,
-    ...changed.map((t) => Math.max(end(t.position) + (t.route ? SQUASH : 0), end(t.size), end(t.opacity), t.from.off < t.to.off ? end(failing) : 0)),
+    ...changed.map((t) => Math.max(end(t.position) + (t.route ? SQUASH : 0), end(t.size), end(t.opacity), t.from.off !== t.to.off ? end(failing) : 0)),
   );
 
   function at(now: number): Frame {
@@ -191,7 +192,7 @@ export function planTransition(from: Frame, scene: Scene) {
       const on = route && raw < 1 ? along(route, across) : null;
       const settling = route ? progress({ start: end(track.position), duration: SQUASH }, now) : 1;
       const off = progress(failing, now);
-      const shake = b.off > a.off ? Math.sin(off * Math.PI * 7) * (1 - off) * 0.12 : 0;
+      const shake = b.off > a.off && failures.has(id) ? Math.sin(off * Math.PI * 7) * (1 - off) * 0.12 : 0;
       poses.set(id, {
         x: (on ? on.x - b.w / 2 : lerp(a.x, b.x, raw === 1 ? 1 : across)) + shake,
         y: (on ? on.y - b.d / 2 : lerp(a.y, b.y, raw === 1 ? 1 : across)) - shake,

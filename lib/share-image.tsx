@@ -13,9 +13,15 @@ const tones: Record<Tone, string[]> = {
 };
 const machine = ["#5877dc", "#3f5bb8", "#86a5ff"];
 
+const parts: Partial<Record<string, string[]>> = {
+  led: tones.active,
+  lamp: ["#f3dc9a", "#d9bb6c", "#fff3cf"],
+  resistor: ["#d9b97c", "#b9975a", "#f2dcb0"],
+};
+
 const fillsOf = (entity: Entity) => {
   if (entity.kind !== "block") return tones.base;
-  return entity.piece && (entity.tone ?? "base") === "base" ? machine : tones[entity.tone ?? "base"];
+  return entity.piece && (entity.tone ?? "base") === "base" ? (parts[entity.piece] ?? machine) : tones[entity.tone ?? "base"];
 };
 
 /** The scene without its text, which the image renderer cannot draw inside an SVG. */
@@ -26,7 +32,7 @@ function toSvg(scene: Scene) {
     const [dark, lit] = parts.slice(4);
     return (
       fills.map((fill, i) => `<polygon fill="${fill}" points="${parts[i].points}"/>`).join("") +
-      (dark ? `<path fill="#13204f" fill-opacity="0.55" d="${dark.d}"/><path fill="#ffe58a" d="${lit.d}"/>` : "")
+      (dark ? `<path fill="#13204f" fill-opacity="0.55" d="${dark.d}"/><path fill="#ffe58a" opacity="${lit.opacity ?? 1}" d="${lit.d}"/>` : "")
     );
   };
   const of = (kind: Entity["kind"]) => scene.entities.filter((e) => e.kind === kind);
@@ -34,6 +40,7 @@ function toSvg(scene: Scene) {
   const blocks = drawOrder(of("block").map((e) => e.id), poses).map((id) => byId.get(id)!);
   const body = [
     ...of("platform").map((e) => polygons(e, ["#e6f3fc"])),
+    ...of("wire").map((e) => `<polyline fill="none" stroke="#7599b3" stroke-width="7" points="${shapes(e, poses.get(e.id)!, poses)[0].points}"/>`),
     ...of("arrow").map((e) => polygons(e, ["#12304b"])),
     ...blocks.map((e) => polygons(e, fillsOf(e))),
   ].join("");

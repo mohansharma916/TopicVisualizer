@@ -1,5 +1,5 @@
 import type { Exchange, Layer, Packet, Step } from "@/lib/lesson";
-import type { Block, Entity, Scene, Tone } from "@/lib/scene";
+import type { Entity, Machine, Scene, Tone } from "@/lib/scene";
 import { FLAT, line } from "./kit";
 import { machine, message, type Place } from "./machines";
 import { hexOf, sizeOf, tcpPacket, type Flag } from "./packets";
@@ -10,7 +10,7 @@ export const HOME_ROUTER = "192.168.1.1";
 export const RESOLVER = "192.0.2.53";
 export const SERVER = "203.0.113.7";
 
-export type Host = { id: string; name: string; piece: NonNullable<Block["piece"]>; place: Place; /** Only passes packets on, so it has no line of its own in the sequence. */ passes?: boolean };
+export type Host = { id: string; name: string; piece: Machine; place: Place; /** Only passes packets on, so it has no line of its own in the sequence. */ passes?: boolean };
 export type Network = { hosts: Host[]; lines: [string, string][] };
 
 export const phone: Host = { id: "phone", name: "your phone", piece: "phone", place: [-8.5, 5] };

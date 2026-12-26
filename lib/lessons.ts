@@ -12,6 +12,13 @@ import { lesson as recursion } from "@/content/algorithms/recursion";
 import { lesson as slidingWindow } from "@/content/algorithms/sliding-window";
 import { lesson as stack } from "@/content/algorithms/stack";
 import { lesson as twoPointers } from "@/content/algorithms/two-pointers";
+import { lesson as capacitorCharging } from "@/content/electronics/capacitor-charging";
+import { lesson as closedLoop } from "@/content/electronics/closed-loop";
+import { lesson as ledAndResistor } from "@/content/electronics/led-and-resistor";
+import { lesson as ohmsLaw } from "@/content/electronics/ohms-law";
+import { lesson as seriesAndParallel } from "@/content/electronics/series-and-parallel";
+import { lesson as transistorSwitch } from "@/content/electronics/transistor-switch";
+import { lesson as voltageDivider } from "@/content/electronics/voltage-divider";
 import { lesson as dhcp } from "@/content/protocols/dhcp";
 import { lesson as dns } from "@/content/protocols/dns";
 import { lesson as http } from "@/content/protocols/http";
@@ -55,6 +62,13 @@ export const lessons: Lesson[] = [
   http,
   tls,
   dhcp,
+  closedLoop,
+  ohmsLaw,
+  seriesAndParallel,
+  ledAndResistor,
+  voltageDivider,
+  capacitorCharging,
+  transistorSwitch,
 ];
 
 export const findLesson = (subject: string, slug: string) =>
@@ -75,6 +89,6 @@ export const openSubjects = (Object.keys(subjects) as Subject[]).filter((subject
 
 /** The picture that stands for a lesson: the first one where something is being looked at. */
 export function coverScene(lesson: Lesson): Scene {
-  const isActive = (entity: Entity) => entity.kind === "block" && entity.tone === "active";
+  const isActive = (entity: Entity) => (entity.kind === "block" && entity.tone === "active") || (entity.kind === "wire" && Boolean(entity.flow));
   return (lesson.steps.find((step) => step.scene.entities.some(isActive)) ?? lesson.steps[0]).scene;
 }

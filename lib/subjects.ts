@@ -25,4 +25,11 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
     intro:
       "A protocol is an agreement on who says what, and when. In these lessons you follow real packets between a phone, a router and servers, as a map, as a list or as a sequence. Open any packet to see its bytes and what they mean.",
   },
+  electronics: {
+    seoTitle: "Learn Electronics Visually, with Live Circuits",
+    description:
+      "Free animated lessons on circuits, Ohm's law, LEDs, capacitors and transistors. Drag a slider and see the current change in the same moment.",
+    intro:
+      "Electronics is about guiding tiny charges through a loop. In these lessons you see them move, and every number is calculated for the circuit you are looking at. Drag the sliders and try to break things: here, it costs nothing. New to this? Take them in order.",
+  },
 };

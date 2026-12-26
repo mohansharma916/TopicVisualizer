@@ -1,11 +1,10 @@
-import type { Block, Entity, Tone } from "@/lib/scene";
+import type { Block, Entity, Machine, Tone } from "@/lib/scene";
 import { spot } from "./kit";
 
 /** A place as the learner sees it: units across and down the screen. */
 export type Place = [across: number, down: number];
-type Piece = NonNullable<Block["piece"]>;
 
-const sizes: Record<Piece, [number, number, number]> = {
+const sizes: Record<Machine, [number, number, number]> = {
   server: [1.3, 1.3, 2],
   database: [1.6, 1.6, 1.4],
   cache: [1.5, 1.5, 0.7],
@@ -17,7 +16,7 @@ const sizes: Record<Piece, [number, number, number]> = {
 type Options = { tone?: Tone; down?: boolean; height?: number; text?: string; nameBeside?: boolean };
 
 /** A machine standing at a place, with its name in front of it, or beside it where machines stand close together. */
-export function machine(piece: Piece, id: string, place: Place, name = "", { tone, down, height, text, nameBeside }: Options = {}): Entity[] {
+export function machine(piece: Machine, id: string, place: Place, name = "", { tone, down, height, text, nameBeside }: Options = {}): Entity[] {
   const [x, y] = spot(...place);
   const [w, d, h] = sizes[piece];
   const block: Entity = {

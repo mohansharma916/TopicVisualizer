@@ -52,10 +52,12 @@ type StageProps = {
   /** Scene to animate from when the stage first appears. */
   from?: Scene;
   speed?: number;
+  /** Shows a change at once, for sliders. */
+  instant?: boolean;
 };
 
 /** Draws a scene and animates to the next one whenever the scene prop changes. */
-export function Stage({ scene, description, from, speed = 1 }: StageProps) {
+export function Stage({ scene, description, from, speed = 1, instant }: StageProps) {
   const svg = useRef<SVGSVGElement>(null);
   const rest = useMemo(() => restFrame(scene), [scene]);
   const [start] = useState(() => (from ? restFrame(from) : rest));
@@ -83,7 +85,7 @@ export function Stage({ scene, description, from, speed = 1 }: StageProps) {
       frame.current = rest;
       if (entities !== scene.entities) setEntities(scene.entities);
     };
-    if (plan.duration === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (instant || plan.duration === 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
       return;
     }
@@ -95,10 +97,18 @@ export function Stage({ scene, description, from, speed = 1 }: StageProps) {
       onComplete: finish,
     });
     return () => clock.stop();
-  }, [scene, entities, rest, speed]);
+  }, [scene, entities, rest, speed, instant]);
+
+  // The dots on wires never stop for a new scene: only their speed changes.
+  useLayoutEffect(() => {
+    for (const wire of svg.current!.querySelectorAll<SVGGElement>("[data-flow]")) {
+      const flow = Number(wire.dataset.flow);
+      for (const animation of wire.lastElementChild!.getAnimations()) animation.updatePlaybackRate(flow);
+    }
+  }, [entities, scene]);
 
   return (
-    <svg ref={svg} className={styles.stage} viewBox={viewBox(rest.view)} role="img" aria-label={description}>
+    <svg ref={svg} className={`${styles.stage} ${styles.live}`} viewBox={viewBox(rest.view)} role="img" aria-label={description}>
       <Layers entities={entities} />
     </svg>
   );

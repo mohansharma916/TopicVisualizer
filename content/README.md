@@ -50,3 +50,7 @@ They cannot check whether it is true or clear. Check facts against a textbook or
 ## Protocol lessons
 
 Tell the lesson with `story()` from `network.ts`: each `step()` may add packets, and the map, the packet table and the sequence view all come from that one list. Build the bytes with `packets.ts`, never by hand. `tests/packets.test.ts` compares the builder with recordings by others and checks lengths and checksums in every lesson. Use addresses from the example ranges only.
+
+## Electronics lessons
+
+Never write a voltage or current by hand: `lib/circuit.ts` works them out. Give `input` a `range` to make sliders. They call `build` while the learner drags, and every step is computed again, so write texts that stay true over the whole range. The number of steps must not change. `circuits.ts` has the parts and the wires, whose dots move with the current. The schematic view is drawn from the same scene: give each part a `facing`, the way current goes through it.

@@ -31,7 +31,16 @@ for (const lesson of lessons) {
     if (isWide) expect(buttonTops.size, `button positions: ${[...buttonTops]}`).toBe(1);
     if (isWide) expect(await code.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 
-    if (lesson.input) {
+    if (lesson.input?.[0].range) {
+      // A slider changes the numbers of the step at once, and Reset brings them back.
+      const slider = player.getByRole("slider").first();
+      const { max, value } = { ...lesson.input[0].range, value: lesson.input[0].value };
+      await slider.fill(String(max));
+      await expect(player.getByRole("status").first()).toContainText(String(max));
+      await expect(player.getByText(`Step ${lesson.steps.length} of`)).toBeVisible();
+      await button("Reset").click();
+      await expect(slider).toHaveValue(value);
+    } else if (lesson.input) {
       await button("Show the steps").click();
       await expect(player.getByText(/^Step 1 of/)).toBeVisible();
       await expect(player.getByRole("alert")).toBeEmpty();

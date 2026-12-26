@@ -19,6 +19,24 @@
   --number: #0d1a45;
 }
 
+.block:is([data-piece="led"], [data-piece="lamp"]) {
+  --top: #ff8f70;
+  --left: #e4593a;
+  --right: #bd3d22;
+}
+
+.block[data-piece="lamp"] {
+  --top: #fff3cf;
+  --left: #f3dc9a;
+  --right: #d9bb6c;
+}
+
+.block[data-piece="resistor"] {
+  --top: #f2dcb0;
+  --left: #d9b97c;
+  --right: #b9975a;
+}
+
 .block[data-tone="active"] {
   --top: #ff8f70;
   --left: #e4593a;
@@ -103,6 +121,30 @@
 
 .arrow[data-tone="done"] {
   fill: light-dark(#17804f, #63d69a);
+}
+
+.wire polyline {
+  fill: none;
+  stroke: light-dark(#7599b3, #5f7ba6);
+  stroke-linejoin: round;
+  stroke-width: 7px;
+}
+
+.wire .dots {
+  stroke: light-dark(#12304b, #ffe58a);
+  stroke-dasharray: 0 24;
+  stroke-linecap: round;
+  stroke-width: 6px;
+}
+
+.live .dots {
+  animation: flow 1s linear infinite;
+}
+
+@keyframes flow {
+  to {
+    stroke-dashoffset: -48px;
+  }
 }
 
 .words {

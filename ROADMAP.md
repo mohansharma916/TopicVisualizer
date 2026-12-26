@@ -395,12 +395,12 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 8: Electronics
 
-- [ ] Build one LED and resistor lesson in SVG and one in 3D; choose from the result
-- [ ] Circuit calculator for batteries, resistors, LEDs and switches, with tests
-- [ ] Sliders that change the circuit live
-- [ ] Current flow, and a schematic view
-- [ ] Add time-based parts: capacitors, then transistors
-- [ ] First six lessons: Closed Loop, Ohm's Law, Series and Parallel, LED and Resistor, Voltage Divider, Capacitor Charging
+- [x] Build one LED and resistor lesson in SVG and one in 3D; choose from the result: SVG. With a fixed camera the two look almost the same, and the 3D library alone adds 137 KB
+- [x] Circuit calculator for batteries, resistors, LEDs and switches, with tests
+- [x] Sliders that change the circuit live
+- [x] Current flow, and a schematic view
+- [x] Add time-based parts: capacitors, then transistors
+- [x] First seven lessons: Closed Loop, Ohm's Law, Series and Parallel, LED and Resistor, Voltage Divider, Capacitor Charging, Transistor as a Switch
 
 **Done when:** calculated values match hand-worked answers, and changing a slider updates the scene immediately.
 
@@ -513,4 +513,4 @@ Target: 100 lessons. **Bold** lessons are in the first public launch.
 | Languages | Decided | English only; translations later would get their own `/es/...` URLs |
 | Visual style | Decided | Painted blocks: solid colours, no outlines, sky-blue floor |
 | Free or paid | Phase 9 | All lessons free, which also helps SEO |
-| 3D for electronics | Phase 8 | Stay with SVG unless the test shows a clear gain |
+| 3D for electronics | Decided | SVG: the trial showed no clear gain for 137 KB more |

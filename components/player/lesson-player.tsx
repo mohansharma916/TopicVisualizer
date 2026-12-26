@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { Schematic } from "@/components/scene/schematic";
 import { Stage } from "@/components/scene/stage";
 import { lessonPath, subjects, type Exchange, type Lesson, type Step } from "@/lib/lesson";
 import { saveStep } from "@/lib/progress";
 import { Metric } from "./metric";
 import { OwnValues } from "./own-values";
 import { PacketPanel, SequenceView } from "./packets";
+import { Sliders } from "./sliders";
 import { goToStep, useStep } from "./use-step";
 import styles from "./lesson-player.module.css";
 
@@ -37,7 +39,10 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
   const path = lessonPath(lesson);
   const [own, setOwn] = useState<Run | null>(null);
   const { steps, exchange } = own ?? lesson;
-  const saveAs = own ? null : path;
+  // Sliders change the numbers of the same lesson. Own values in a form make a different run.
+  const hasSliders = Boolean(lesson.input?.[0].range);
+  const isOtherRun = own !== null && !hasSliders;
+  const saveAs = isOtherRun ? null : path;
   const index = useStep(path, steps.length);
   const step = steps[index];
   const isLast = index === steps.length - 1;
@@ -45,11 +50,14 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [replays, setReplays] = useState(0);
-  const [asSequence, setAsSequence] = useState(false);
+  const [isSecondView, setIsSecondView] = useState(false);
+  const secondView = exchange ? "Sequence" : lesson.subject === "electronics" ? "Schematic" : null;
+  const [isTuning, setIsTuning] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   function go(to: number) {
     setPlaying(false);
+    setIsTuning(false);
     if (to >= 0 && to < steps.length) moveTo(to, steps.length, saveAs);
   }
   const next = () => go(isLast ? 0 : index + 1);
@@ -99,6 +107,12 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
     if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
   }
 
+  function tune(run: Run | null) {
+    setPlaying(false);
+    setIsTuning(true);
+    setOwn(run);
+  }
+
   function show(run: Run | null) {
     setPlaying(false);
     setOwn(run);
@@ -113,13 +127,13 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
         </nav>
         <div className={styles.heading}>
           <h1>{lesson.title}</h1>
-          {exchange && (
+          {secondView && (
             <div className={styles.views} role="group" aria-label="View">
-              <button type="button" aria-pressed={!asSequence} onClick={() => setAsSequence(false)}>
-                Map
+              <button type="button" aria-pressed={!isSecondView} onClick={() => setIsSecondView(false)}>
+                {exchange ? "Map" : "Parts"}
               </button>
-              <button type="button" aria-pressed={asSequence} onClick={() => setAsSequence(true)}>
-                Sequence
+              <button type="button" aria-pressed={isSecondView} onClick={() => setIsSecondView(true)}>
+                {secondView}
               </button>
             </div>
           )}
@@ -133,7 +147,9 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
           }}
           onTouchEnd={onTouchEnd}
         >
-          {exchange && asSequence ? (
+          {isSecondView && secondView === "Schematic" ? (
+            <Schematic scene={step.scene} description={`${step.title}. ${step.text}`} />
+          ) : isSecondView && exchange ? (
             <SequenceView key={replays} exchange={exchange} sent={step.sent!} />
           ) : (
             <Stage
@@ -142,6 +158,7 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
               from={replays > 0 ? steps[index - 1]?.scene : undefined}
               description={`${step.title}. ${step.text}`}
               speed={speed}
+              instant={isTuning}
             />
           )}
         </div>
@@ -177,7 +194,12 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
 
         {exchange && <PacketPanel exchange={exchange} sent={step.sent!} field={step.field} />}
 
-        {lesson.input && <OwnValues lesson={lesson} fields={lesson.input} isOwn={own !== null} onRun={show} />}
+        {lesson.input &&
+          (hasSliders ? (
+            <Sliders lesson={lesson} fields={lesson.input} onRun={tune} />
+          ) : (
+            <OwnValues lesson={lesson} fields={lesson.input} isOwn={own !== null} onRun={show} />
+          ))}
       </div>
 
       <div className={styles.column}>
@@ -192,7 +214,7 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
               <strong>{calloutTitles[step.callout.kind]}</strong> {step.callout.text}
             </p>
           )}
-          {isLast && !own && (
+          {isLast && !isOtherRun && (
             <Link href={nextPage.path} className={styles.after}>
               {nextPage.label}
             </Link>

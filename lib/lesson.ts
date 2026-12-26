@@ -69,7 +69,7 @@ export type Lesson = {
   /** Lessons worth reading next, by address, and why. */
   related: { path: string; why: string }[];
   /** Fields for learners to try their own values. The lesson file must then export a `build` function. */
-  input?: { name: string; label: string; value: string }[];
+  input?: { name: string; label: string; value: string; /** Makes it a slider, which changes every step at once. The steps must stay the same in number. */ range?: { min: number; max: number; step: number; unit: string } }[];
 };
 
 export type BuildSteps = (values: Record<string, string>) => { steps: Step[]; exchange?: Exchange } | { error: string };

@@ -280,6 +280,28 @@
   font-size: var(--text-md);
 }
 
+.player .own .slider {
+  flex: 1 1 14rem;
+}
+
+.own .slider span {
+  display: flex;
+  justify-content: space-between;
+}
+
+.own output {
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.own .slider input {
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent);
+}
+
 .own p {
   color: var(--algorithms);
   font-weight: 600;

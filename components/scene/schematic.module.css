@@ -1,0 +1,41 @@
+.schematic {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.schematic polyline,
+.part path,
+.part circle {
+  fill: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3px;
+}
+
+/* Covers the wire behind a symbol. */
+.part rect {
+  fill: var(--bg);
+}
+
+.schematic .dot {
+  fill: var(--text);
+  stroke: none;
+}
+
+.part .lit {
+  fill: #ffd04a;
+}
+
+.part text {
+  fill: var(--text);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .part text {
+    font-size: 24px;
+  }
+}

@@ -21,6 +21,13 @@ function EntityShape({ entity, poses }: { entity: Entity; poses: Poses }) {
           )}
         </g>
       );
+    case "wire":
+      return (
+        <g data-id={entity.id} data-flow={entity.flow ?? 0} className={styles.wire}>
+          <polyline {...attributes[0]} />
+          <polyline className={styles.dots} {...attributes[1]} />
+        </g>
+      );
     case "platform":
       return (
         <g data-id={entity.id} className={styles.platform}>
@@ -60,7 +67,7 @@ export function Layers({ entities }: { entities: Entity[] }) {
   return (
     <>
       <g>{entities.filter((e) => e.kind === "platform").map(draw)}</g>
-      <g>{entities.filter((e) => e.kind === "arrow").map(draw)}</g>
+      <g>{entities.filter((e) => e.kind === "arrow" || e.kind === "wire").map(draw)}</g>
       <g data-layer="blocks">{blocks.map((id) => draw(byId.get(id)!))}</g>
       <g>{entities.filter((e) => e.kind === "label" || e.kind === "pointer").map(draw)}</g>
     </>

@@ -1,5 +1,8 @@
 import { floorPlane, project } from "./iso";
 
+export type Machine = "server" | "database" | "cache" | "balancer" | "phone" | "router";
+export type ElectronicPart = "battery" | "resistor" | "led" | "lamp" | "switch" | "capacitor" | "transistor";
+export type Facing = "x" | "-x" | "y" | "-y";
 export type Point = [x: number, y: number, z?: number];
 export type Tone = "base" | "active" | "done" | "muted";
 
@@ -13,7 +16,11 @@ export type Block = {
   /** Drawn as a cylinder, for the nodes of trees and graphs. */
   round?: boolean;
   /** Drawn as a machine. */
-  piece?: "server" | "database" | "cache" | "balancer" | "phone" | "router";
+  piece?: Machine | ElectronicPart;
+  /** For electronic parts: the way current goes through it, or for a battery, where its plus side is. */
+  facing?: Facing;
+  /** How bright a lamp is, how full a capacitor is or how far a switch is closed, from 0 to 1. */
+  glow?: number;
   /** A machine that has stopped: it shakes as it fails, and its lights go out. */
   down?: boolean;
   /** Makes this a message, resting at the block with this id. It travels between blocks along the lines that join them. */
@@ -26,7 +33,9 @@ export type Label = { kind: "label"; id: string; at: Point; text: string };
 export type Pointer = { kind: "pointer"; id: string; at: Point; text?: string };
 /** Connects two blocks. With `plain`, a line without a head, as between the nodes of a graph. */
 export type Arrow = { kind: "arrow"; id: string; from: string; to: string; plain?: boolean; tone?: Tone };
-export type Entity = Block | Platform | Label | Pointer | Arrow;
+/** A wire on the floor. Its dots move at the speed `flow`: 1 is normal, 0 stands still, and less than 0 goes backwards. */
+export type Wire = { kind: "wire"; id: string; points: [x: number, y: number][]; flow?: number };
+export type Entity = Block | Platform | Label | Pointer | Arrow | Wire;
 
 /** One complete picture. Entities that keep their id between scenes move instead of being replaced. */
 export type Scene = {
@@ -42,11 +51,16 @@ export type View = { x: number; y: number; w: number; h: number };
 
 export function restPose(entity: Entity): Pose {
   if (entity.kind === "arrow") return { x: 0, y: 0, z: 0, w: 0, d: 0, h: 0, o: 1, off: 0 };
+  if (entity.kind === "wire") {
+    const [xs, ys] = [entity.points.map((p) => p[0]), entity.points.map((p) => p[1])];
+    const [x, y] = [Math.min(...xs), Math.min(...ys)];
+    return { x, y, z: 0, w: Math.max(...xs) - x, d: Math.max(...ys) - y, h: 0, o: 1, off: 0 };
+  }
   const [x, y, z = 0] = entity.at;
   const size = entity.kind === "block" ? (entity.size ?? [1, 1, 0.9]) : entity.kind === "platform" ? entity.size : [0, 0];
   const [w, d, h = 0] = size;
   const pose = { x, y, z, w, d, h, o: 1, off: 0 };
-  return entity.kind === "block" ? { ...pose, off: entity.down ? 1 : 0, host: entity.host } : pose;
+  return entity.kind === "block" ? { ...pose, off: entity.down ? 1 : 1 - (entity.glow ?? 1), host: entity.host } : pose;
 }
 
 /** Rest poses for a whole scene. Throws on mistakes that would otherwise draw a wrong picture. */
@@ -113,7 +127,7 @@ function roundSides(p: Pose) {
 type Corner = [u: number, v: number];
 
 /** The markings that tell machines apart: dark ones, and lit ones that go out when the machine stops. */
-function markings(piece: NonNullable<Block["piece"]>, p: Pose): Record<string, string>[] {
+function markings(piece: NonNullable<Block["piece"]>, p: Pose, facing: Facing = "x"): Record<string, string>[] {
   const [right, front, top] = [p.x + p.w, p.y + p.d, p.z + p.h];
   const path = (corners: [number, number, number][]) => `M${points(...corners).replaceAll(" ", "L")}Z`;
   // Places on the left side, right side and lid, from 0 to 1 each way.
@@ -124,7 +138,54 @@ function markings(piece: NonNullable<Block["piece"]>, p: Pose): Record<string, s
     path([on([u, v]), on([u + w, v]), on([u + w, v + h]), on([u, v + h])]);
   const lit = (d: string) => ({ d, opacity: String(round(1 - p.off)) });
 
+  // For parts that lie along a wire: a slice of the part, from 0 at its near end to 1 at the end it faces.
+  const isAlongX = facing.endsWith("x");
+  const slice = (start: number, stop: number) => {
+    const [from, to] = facing.startsWith("-") ? [1 - stop, 1 - start] : [start, stop];
+    return isAlongX
+      ? box(onLeft, from, 0, to - from, 1) + box(onLid, from, 0, to - from, 1)
+      : box(onRight, 1 - to, 0, to - from, 1) + box(onLid, 0, from, 1, to - from);
+  };
+
   switch (piece) {
+    case "battery":
+      return [{ d: slice(0, 0.07) }, { d: slice(0.8, 1) }];
+    case "resistor":
+      return [{ d: slice(0.16, 0.25) + slice(0.34, 0.43) + slice(0.52, 0.61) }, { d: slice(0.78, 0.86) }];
+    case "led":
+    case "lamp": {
+      // Rays stand upright around the top: across the screen is x minus y, and up is z.
+      const [cx, cy] = [p.x + p.w / 2, p.y + p.d / 2];
+      const at = (angle: number, far: number): [number, number, number] => {
+        const across = (Math.cos(angle) * far) / Math.sqrt(3);
+        return [cx + across, cy - across, top - 0.15 + Math.sin(angle) * far];
+      };
+      const ray = (degrees: number) => {
+        const angle = (degrees * Math.PI) / 180;
+        return path([at(angle - 0.06, 0.95), at(angle + 0.06, 0.95), at(angle + 0.04, 1.4), at(angle - 0.04, 1.4)]);
+      };
+      return [
+        { d: path([...arc(p, p.z, 135, -45), ...arc(p, p.z + 0.14 * p.h, -45, 135)]) },
+        lit([0, 36, 72, 108, 144, 180].map(ray).join("") + path([...arc({ ...p, x: p.x + 0.2 * p.w, y: p.y + 0.2 * p.d, w: 0.6 * p.w, d: 0.6 * p.d }, top, 0, 360)])),
+      ];
+    }
+    case "switch": {
+      // The lever lies on both contacts when closed, and its end is up in the air when open.
+      const end = (u: number, v: number, up: number): [number, number, number] => {
+        const share = facing.startsWith("-") ? 1 - u : u;
+        const [x, y] = isAlongX ? [share, v] : [v, share];
+        return [p.x + x * p.w, p.y + y * p.d, top + up];
+      };
+      const contact = (u: number) => path([end(u, 0.3, 0), end(u + 0.14, 0.3, 0), end(u + 0.14, 0.7, 0), end(u, 0.7, 0)]);
+      const up = 0.08 + p.off * 0.9;
+      return [{ d: contact(0.08) + contact(0.78) }, { d: path([end(0.12, 0.38, 0.08), end(0.88, 0.38, up), end(0.88, 0.62, up), end(0.12, 0.62, 0.08)]) }];
+    }
+    case "capacitor": {
+      const window = (from: number, to: number) => path([...arc(p, p.z + from * p.h, 70, 20), ...arc(p, p.z + to * p.h, 20, 70)]);
+      return [{ d: window(0.12, 0.88) }, { d: window(0.12, 0.12 + 0.76 * (1 - p.off)) }];
+    }
+    case "transistor":
+      return [{ d: box(onLeft, 0.12, 0.16, 0.76, 0.14) + box(onRight, 0.12, 0.16, 0.76, 0.14) }, lit(box(onLid, 0.3, 0.3, 0.4, 0.4))];
     case "server": {
       const bays = [0.14, 0.4, 0.66];
       return [
@@ -218,8 +279,12 @@ export function shapes(entity: Entity, pose: Pose, poses: Poses): Record<string,
         ...sides,
         // Text lies flat on a square lid, and stands upright on a round one, where it has no edges to follow.
         { transform: `matrix(${[...(entity.round ? [1, 0, 0, 1] : floorPlane), lid.x, lid.y].map((n) => Math.round(n * 1e4) / 1e4).join(" ")})` },
-        ...(entity.piece ? markings(entity.piece, pose) : []),
+        ...(entity.piece ? markings(entity.piece, pose, entity.facing) : []),
       ];
+    }
+    case "wire": {
+      const line = points(...entity.points.map(([x, y]): [number, number, number] => [x, y, 0]));
+      return [{ points: line }, { points: line }];
     }
     case "platform":
       return [{ points: points([x, y, z], [right, y, z], [right, front, z], [x, front, z]) }];
