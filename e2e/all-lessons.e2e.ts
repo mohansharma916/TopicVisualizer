@@ -3,7 +3,9 @@ import { lessonPath } from "../lib/lesson";
 import { lessons } from "../lib/lessons";
 
 for (const lesson of lessons) {
-  test(`${lesson.title}: every step, then the learner's own values`, async ({ page }) => {
+  test(`${lesson.title}: every step, then the learner's own values`, async ({ page }, { project }) => {
+    // Chrome plays every animation. The others check the same steps without waiting for them.
+    if (project.name !== "chrome") await page.emulateMedia({ reducedMotion: "reduce" });
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(error.message));
     page.on("console", (message) => {

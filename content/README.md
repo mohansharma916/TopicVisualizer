@@ -13,6 +13,8 @@ A lesson is one file. The player, page, search, sitemap and share image are buil
 - Show the slow or obvious way first, so the learner sees why the idea is needed.
 - Include a step where the idea fails or costs something, and end with a recap.
 - For algorithms, run the real algorithm, record what it does, and turn that record into steps. Never write the pictures by hand: they will disagree with the code sooner or later.
+- For system design, write the steps by hand, but let a small model work out the numbers and where things go.
+- If numbers are examples, such as 50 ms for a database, say so.
 - Write for someone who has never seen the topic. Use the same word for the same thing every time.
 
 ## Pictures
@@ -22,6 +24,8 @@ A scene lists everything on screen. The player works out the movement between tw
 - **Same thing, same id.** It then moves instead of vanishing and coming back.
 - **A new arrow needs a new id.** Name arrows after both ends, such as `n1>n2`. An arrow that keeps its id but points elsewhere jumps.
 - `x` runs down and to the right, `y` down and to the left, and `z` up. For trees and graphs, `spot(across, down)` in `kit.ts` is easier.
+- Machines come from `machines.ts`: server, database, cache, load balancer and phone. Give one `down: true` and it shakes and goes dark.
+- **A message has a `host`**, the machine it rests at. When its host changes, it travels there along the lines of the scene, so draw a line for every way it must take. A new message also needs `from`, the machine that sends it.
 - Tall blocks hide what is behind them. Leave room, or keep them low.
 - Set `focus` when things come and go, so the camera stays still.
 - Colours: yellow is waiting, red is being looked at, green is done, pale blue is out of play. Change the height or add a pointer as well, because not everyone can tell the colours apart.
@@ -39,6 +43,6 @@ List the fields in `input` and export `build`, which returns steps or an error m
 
 ## What the tests check for you
 
-Repeated ids, arrows to missing blocks, hidden numbers, text length, code lines that do not exist or do not fit, search title and description, that related lessons exist, and that the suggested values work.
+Repeated ids, arrows to missing blocks, messages with no line to travel along, hidden numbers, text length, code lines that do not exist or do not fit, search title and description, that related lessons exist, and that the suggested values work.
 
 They cannot check whether it is true or clear. Check facts against a textbook or specification, test the algorithm and the printed code, and ask someone new to the topic to explain it back.

@@ -80,6 +80,8 @@ export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n ===
 export const listing = (items: string[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 
+export const thousands = (n: number) => n.toLocaleString("en");
+
 export const counters = (values: Record<string, string | number>) =>
   Object.entries(values).map(([label, value]) => ({ label, value: String(value) }));
 
@@ -95,8 +97,9 @@ export function readNumbers(text: string, min: number, max: number): number[] | 
 }
 
 /** Reads one number. `name` starts the message if it cannot be used. */
-export function readNumber(text: string, name: string): number | string {
-  return isWhole(text.trim()) ? Number(text) : `${name} must be a whole number from 0 to 999.`;
+export function readNumber(text: string, name: string, min = 0, max = 999): number | string {
+  const number = /^\d{1,9}$/.test(text.trim()) ? Number(text) : NaN;
+  return number >= min && number <= max ? number : `${name} must be a whole number from ${min} to ${thousands(max)}.`;
 }
 
 export function sorted(numbers: number[]) {

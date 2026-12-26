@@ -11,13 +11,23 @@ const tones: Record<Tone, string[]> = {
   done: ["#28a56b", "#17804f", "#63d69a"],
   muted: ["#86a9c2", "#7599b3", "#a5c4da"],
 };
+const machine = ["#5877dc", "#3f5bb8", "#86a5ff"];
+
+const fillsOf = (entity: Entity) => {
+  if (entity.kind !== "block") return tones.base;
+  return entity.piece && (entity.tone ?? "base") === "base" ? machine : tones[entity.tone ?? "base"];
+};
 
 /** The scene without its text, which the image renderer cannot draw inside an SVG. */
 function toSvg(scene: Scene) {
   const poses = restPoses(scene);
   const polygons = (entity: Entity, fills: string[]) => {
     const parts = shapes(entity, poses.get(entity.id)!, poses);
-    return fills.map((fill, i) => `<polygon fill="${fill}" points="${parts[i].points}"/>`).join("");
+    const [dark, lit] = parts.slice(4);
+    return (
+      fills.map((fill, i) => `<polygon fill="${fill}" points="${parts[i].points}"/>`).join("") +
+      (dark ? `<path fill="#13204f" fill-opacity="0.55" d="${dark.d}"/><path fill="#ffe58a" d="${lit.d}"/>` : "")
+    );
   };
   const of = (kind: Entity["kind"]) => scene.entities.filter((e) => e.kind === kind);
   const byId = new Map(scene.entities.map((e) => [e.id, e]));
@@ -25,7 +35,7 @@ function toSvg(scene: Scene) {
   const body = [
     ...of("platform").map((e) => polygons(e, ["#e6f3fc"])),
     ...of("arrow").map((e) => polygons(e, ["#12304b"])),
-    ...blocks.map((e) => polygons(e, tones[(e.kind === "block" && e.tone) || "base"])),
+    ...blocks.map((e) => polygons(e, fillsOf(e))),
   ].join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox(frameScene(scene))}">${body}</svg>`;
 }
@@ -43,7 +53,7 @@ export function shareImage(title: string, subtitle: string, scene: Scene) {
           <div style={{ fontSize: 34, marginTop: 28 }}>{subtitle}</div>
           <div style={{ fontSize: 28, marginTop: 110 }}>{siteName}</div>
         </div>
-        {/* eslint-disable-next-line jsx-a11y/alt-text */}
+        {/* eslint-disable-next-line jsx-a11y/alt-text, @next/next/no-img-element */}
         <img width={width} height={(width * h) / w} src={`data:image/svg+xml;base64,${Buffer.from(toSvg(scene)).toString("base64")}`} />
       </div>
     ),

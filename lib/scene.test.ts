@@ -4,7 +4,7 @@ import { planTransition, type Frame } from "./transition";
 
 const block = (id: string, x: number, y = 0, h = 1): Block => ({ kind: "block", id, at: [x, y], size: [1, 1, h] });
 const still = (scene: Scene): Frame => ({ poses: restPoses(scene), view: frameScene(scene) });
-const pose = (p: Partial<Pose>): Pose => ({ x: 0, y: 0, z: 0, w: 1, d: 1, h: 1, o: 1, ...p });
+const pose = (p: Partial<Pose>): Pose => ({ x: 0, y: 0, z: 0, w: 1, d: 1, h: 1, o: 1, off: 0, ...p });
 
 const row: Scene = { entities: [block("a", 0), block("b", 2), block("c", 4)] };
 const swapped: Scene = { entities: [block("a", 4), block("b", 2), block("c", 0)] };
@@ -48,6 +48,7 @@ describe("transitions", () => {
       const second = planTransition(now, row);
       for (const [id, p] of now.poses) {
         for (const key of Object.keys(p) as (keyof Pose)[]) {
+          if (key === "host") continue;
           expect(second.at(0).poses.get(id)![key]).toBeCloseTo(p[key], 9);
         }
       }
@@ -82,6 +83,50 @@ describe("transitions", () => {
   test("the same scene takes no time", () => {
     expect(planTransition(still(row), row).duration).toBe(0);
   });
+});
+
+describe("messages", () => {
+  const letter = (x: number, y: number, host: string, from?: string): Block => ({ kind: "block", id: "m", at: [x, y], size: [0.5, 0.5, 0.4], host, from });
+  const line = (from: string, to: string) => ({ kind: "arrow", id: `${from}-${to}`, from, to, plain: true }) as const;
+  // a and c are joined only through b, which is off to the side.
+  const machines = [block("a", 0), block("b", 5, 5), block("c", 10), line("a", "b"), line("b", "c")];
+  const atA: Scene = { entities: [...machines, letter(1.5, 0.25, "a")] };
+  const atC: Scene = { entities: [...machines, letter(11.5, 0.25, "c")] };
+  const path = (from: Frame, to: Scene) => {
+    const plan = planTransition(from, to);
+    return Array.from({ length: 201 }, (_, i) => plan.at((plan.duration * i) / 200).poses.get("m")!);
+  };
+  const passesB = (poses: Pose[]) => poses.some((p) => Math.hypot(p.x + 0.25 - 5.5, p.y + 0.25 - 5.5) < 0.3);
+
+  test("follow the lines in both directions, and arrive exactly", () => {
+    for (const [from, to] of [[atA, atC], [atC, atA]]) {
+      const poses = path(still(from), to);
+      expect(passesB(poses)).toBe(true);
+      expect(poses.at(-1)).toEqual(restPoses(to).get("m"));
+    }
+  });
+
+  test("turn round without a jump when interrupted, and do not go on to b first", () => {
+    const plan = planTransition(still(atA), atC);
+    const now = plan.at(plan.duration * 0.25);
+    const back = path(now, atA);
+    expect(back[0]).toMatchObject({ x: now.poses.get("m")!.x, y: now.poses.get("m")!.y });
+    expect(back.at(-1)).toEqual(restPoses(atA).get("m"));
+  });
+
+  test("a new one comes out of its sender", () => {
+    const poses = path(still({ entities: machines }), { entities: [...machines, letter(11.5, 0.25, "c", "a")] });
+    expect(poses[0]).toMatchObject({ x: 0.25, y: 0.25, o: 0 });
+    expect(passesB(poses)).toBe(true);
+  });
+});
+
+test("a machine that fails shakes, then stands where it was", () => {
+  const stopped: Scene = { entities: [{ ...block("a", 0), down: true }, block("b", 2), block("c", 4)] };
+  const plan = planTransition(still(row), stopped);
+  const xs = Array.from({ length: 50 }, (_, i) => plan.at((plan.duration * i) / 49).poses.get("a")!.x);
+  expect(Math.max(...xs)).toBeGreaterThan(0.03);
+  expect(plan.at(plan.duration).poses.get("a")).toEqual(restPoses(stopped).get("a"));
 });
 
 test("scene mistakes are reported", () => {

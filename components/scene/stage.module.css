@@ -12,6 +12,13 @@
   --number: #3a2500;
 }
 
+.block[data-piece] {
+  --top: #86a5ff;
+  --left: #5877dc;
+  --right: #3f5bb8;
+  --number: #0d1a45;
+}
+
 .block[data-tone="active"] {
   --top: #ff8f70;
   --left: #e4593a;
@@ -47,6 +54,15 @@
 
 .right {
   fill: var(--right);
+}
+
+.dark {
+  fill: #13204f;
+  fill-opacity: 0.55;
+}
+
+.lit {
+  fill: #ffe58a;
 }
 
 .block text {
@@ -93,8 +109,20 @@
   fill: var(--text);
 }
 
+/* Lines may run behind words. */
 .words text {
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
   font-size: 19px;
   font-weight: 600;
   text-anchor: middle;
+}
+
+/* On a phone the whole scene is drawn smaller, so its words are drawn larger. */
+@media (max-width: 600px) {
+  .words text {
+    font-size: 25px;
+  }
 }

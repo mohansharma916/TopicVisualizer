@@ -47,6 +47,7 @@ test("the keyboard moves through the lesson but leaves text fields alone", async
     await expect(page).toHaveURL(/#step-\d+$/, { timeout: 500 });
   }).toPass();
   await page.goto(`${path}#step-3`);
+  await onStep(page, 2);
   await page.keyboard.press("ArrowRight");
   await onStep(page, 3);
   await page.keyboard.press("ArrowLeft");
@@ -114,6 +115,24 @@ test("Replay plays the step's animation again and ends where it was", async ({ p
   await button(page, "Replay").click();
   expect(await range()).not.toBe(before);
   expect(await settled()).toBe(before);
+});
+
+test("a message travels to its machine, and back again with Back", async ({ page }) => {
+  await page.goto("/system-design/how-a-request-travels#step-2");
+  const region = page.getByRole("region", { name: /interactive lesson/ });
+  const across = async () => (await region.locator("[data-id=lookup]").boundingBox())!.x;
+  const settled = async () => {
+    let last = NaN;
+    await expect.poll(async () => { const now = await across(); const same = now === last; last = now; return same; }, { intervals: [300] }).toBe(true);
+    return last;
+  };
+  const atResolver = await settled();
+  await region.getByRole("button", { name: "Next", exact: true }).click();
+  await expect.poll(across, { intervals: [50] }).toBeLessThan(atResolver - 20);
+  const atPhone = await settled();
+  expect(atPhone).toBeLessThan(atResolver - 30);
+  await region.getByRole("button", { name: "Back", exact: true }).click();
+  expect(await settled()).toBeCloseTo(atResolver, 0);
 });
 
 test("with reduced motion, steps change at once", async ({ page }) => {

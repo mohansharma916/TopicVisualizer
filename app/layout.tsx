@@ -11,11 +11,11 @@ const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
-  title: { default: `${siteName}: Algorithms Explained in Moving Pictures`, template: `%s | ${siteName}` },
+  title: { default: `${siteName}: Learn Algorithms and System Design Visually`, template: `%s | ${siteName}` },
   openGraph: { siteName, type: "website" },
   twitter: { card: "summary_large_image" },
   description:
-    "Free animated lessons that show how algorithms work. Go one step at a time, forwards or back, and try each one on your own numbers.",
+    "Free animated lessons that show how algorithms and large systems work. Go one step at a time, forwards or back, and try each one on your own numbers.",
 };
 
 // Runs before first paint so a saved theme never flashes. No saved theme means the system setting applies.

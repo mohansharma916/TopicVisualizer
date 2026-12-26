@@ -364,10 +364,10 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 5: System Design
 
-- [ ] Server, database, cache, queue and load balancer pieces
-- [ ] Requests travelling along wires, with failure and overload states
-- [ ] Live metrics: latency, requests per second, hit rate
-- [ ] First six lessons: How a Request Travels, Load Balancing, Caching, Replication, Sharding, Message Queues
+- [x] Server, database, cache, queue and load balancer pieces
+- [x] Requests travelling along wires, with failure and overload states
+- [x] Live metrics: latency, requests per second, hit rate
+- [x] First six lessons: How a Request Travels, Load Balancing, Caching, Replication, Sharding, Message Queues
 
 **Done when:** both subjects run on the same player with no subject-specific code inside it.
 

@@ -12,6 +12,14 @@ export type Block = {
   text?: string;
   /** Drawn as a cylinder, for the nodes of trees and graphs. */
   round?: boolean;
+  /** Drawn as a machine. */
+  piece?: "server" | "database" | "cache" | "balancer" | "phone";
+  /** A machine that has stopped: it shakes as it fails, and its lights go out. */
+  down?: boolean;
+  /** Makes this a message, resting at the block with this id. It travels between blocks along the lines that join them. */
+  host?: string;
+  /** The block a new message sets out from. */
+  from?: string;
 };
 export type Platform = { kind: "platform"; id: string; at: Point; size: [width: number, depth: number] };
 export type Label = { kind: "label"; id: string; at: Point; text: string };
@@ -27,17 +35,18 @@ export type Scene = {
   focus?: string[];
 };
 
-/** Where one entity is right now: position, size and opacity. */
-export type Pose = { x: number; y: number; z: number; w: number; d: number; h: number; o: number };
+/** Where one entity is right now: position, size, opacity, how far it is switched off, and its host if it is a message. */
+export type Pose = { x: number; y: number; z: number; w: number; d: number; h: number; o: number; off: number; host?: string };
 export type Poses = Map<string, Pose>;
 export type View = { x: number; y: number; w: number; h: number };
 
 export function restPose(entity: Entity): Pose {
-  if (entity.kind === "arrow") return { x: 0, y: 0, z: 0, w: 0, d: 0, h: 0, o: 1 };
+  if (entity.kind === "arrow") return { x: 0, y: 0, z: 0, w: 0, d: 0, h: 0, o: 1, off: 0 };
   const [x, y, z = 0] = entity.at;
   const size = entity.kind === "block" ? (entity.size ?? [1, 1, 0.9]) : entity.kind === "platform" ? entity.size : [0, 0];
   const [w, d, h = 0] = size;
-  return { x, y, z, w, d, h, o: 1 };
+  const pose = { x, y, z, w, d, h, o: 1, off: 0 };
+  return entity.kind === "block" ? { ...pose, off: entity.down ? 1 : 0, host: entity.host } : pose;
 }
 
 /** Rest poses for a whole scene. Throws on mistakes that would otherwise draw a wrong picture. */
@@ -49,6 +58,11 @@ export function restPoses(scene: Scene): Poses {
   }
   const solid = new Set(scene.entities.filter((e) => e.kind === "block").map((e) => e.id));
   for (const entity of scene.entities) {
+    if (entity.kind === "block") {
+      for (const end of [entity.host, entity.from]) {
+        if (end && !solid.has(end)) throw new Error(`Message "${entity.id}" uses "${end}", which is not a block in this scene`);
+      }
+    }
     if (entity.kind !== "arrow") continue;
     for (const end of [entity.from, entity.to]) {
       if (!solid.has(end)) throw new Error(`Arrow "${entity.id}" points at "${end}", which is not a block in this scene`);
@@ -96,6 +110,58 @@ function roundSides(p: Pose) {
   return [side(135, 20), side(20, -45), { points: points(...arc(p, top, 0, 180), ...arc(p, top, 180, 360)) }];
 }
 
+type Corner = [u: number, v: number];
+
+/** The markings that tell machines apart: dark ones, and lit ones that go out when the machine stops. */
+function markings(piece: NonNullable<Block["piece"]>, p: Pose): Record<string, string>[] {
+  const [right, front, top] = [p.x + p.w, p.y + p.d, p.z + p.h];
+  const path = (corners: [number, number, number][]) => `M${points(...corners).replaceAll(" ", "L")}Z`;
+  // Places on the left side, right side and lid, from 0 to 1 each way.
+  const onLeft = ([u, v]: Corner): [number, number, number] => [p.x + u * p.w, front, p.z + v * p.h];
+  const onRight = ([u, v]: Corner): [number, number, number] => [right, front - u * p.d, p.z + v * p.h];
+  const onLid = ([u, v]: Corner): [number, number, number] => [p.x + u * p.w, p.y + v * p.d, top];
+  const box = (on: typeof onLid, u: number, v: number, w: number, h: number) =>
+    path([on([u, v]), on([u + w, v]), on([u + w, v + h]), on([u, v + h])]);
+  const lit = (d: string) => ({ d, opacity: String(round(1 - p.off)) });
+
+  switch (piece) {
+    case "server": {
+      const bays = [0.14, 0.4, 0.66];
+      return [
+        { d: bays.map((v) => box(onLeft, 0.14, v, 0.72, 0.16) + box(onRight, 0.14, v, 0.72, 0.16)).join("") },
+        lit(bays.map((v) => box(onLeft, 0.66, v + 0.05, 0.13, 0.06)).join("")),
+      ];
+    }
+    case "database": {
+      const ring = (v: number, h: number, from = 135, to = -45) =>
+        path([...arc(p, p.z + v * p.h, from, to), ...arc(p, p.z + (v + h) * p.h, to, from)]);
+      return [{ d: ring(0.3, 0.06) + ring(0.64, 0.06) }, lit([0.12, 0.46, 0.8].map((v) => ring(v, 0.08, 75, 62)).join(""))];
+    }
+    case "cache": {
+      const pins = [0.12, 0.34, 0.56, 0.78];
+      return [
+        { d: box(onLid, 0.18, 0.18, 0.64, 0.64) + pins.map((u) => box(onLeft, u, 0, 0.1, 0.45) + box(onRight, u, 0, 0.1, 0.45)).join("") },
+        lit(path((<Corner[]>[[0.52, 0.26], [0.3, 0.54], [0.47, 0.54], [0.46, 0.76], [0.7, 0.46], [0.52, 0.46]]).map(onLid))),
+      ];
+    }
+    case "balancer": {
+      // One way in from the left of the screen, three ways out to the right.
+      const at = (across: number, down: number): Corner => [0.5 + (across + down) / 2, 0.5 + (down - across) / 2];
+      const stroke = (from: number[], to: number[]) => {
+        const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+        const [sx, sy] = [(-(to[1] - from[1]) / long) * 0.06, ((to[0] - from[0]) / long) * 0.06];
+        return path([at(from[0] + sx, from[1] + sy), at(to[0] + sx, to[1] + sy), at(to[0] - sx, to[1] - sy), at(from[0] - sx, from[1] - sy)].map(onLid));
+      };
+      return [
+        { d: stroke([-0.72, 0], [0, 0]) },
+        lit(stroke([0, 0], [0.42, -0.42]) + stroke([0, 0], [0.72, 0]) + stroke([0, 0], [0.42, 0.42])),
+      ];
+    }
+    case "phone":
+      return [{ d: box(onLeft, 0.38, 0.04, 0.24, 0.04) }, lit(box(onLeft, 0.1, 0.13, 0.8, 0.78))];
+  }
+}
+
 function arrowPoints(a: Pose, b: Pose, drawn: number, plain?: boolean) {
   const [from, to] = [middle(a), middle(b)];
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
@@ -140,6 +206,7 @@ export function shapes(entity: Entity, pose: Pose, poses: Poses): Record<string,
         ...sides,
         // Text lies flat on a square lid, and stands upright on a round one, where it has no edges to follow.
         { transform: `matrix(${[...(entity.round ? [1, 0, 0, 1] : floorPlane), lid.x, lid.y].map((n) => Math.round(n * 1e4) / 1e4).join(" ")})` },
+        ...(entity.piece ? markings(entity.piece, pose) : []),
       ];
     }
     case "platform":

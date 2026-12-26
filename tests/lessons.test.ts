@@ -26,15 +26,35 @@ function hiddenTexts(scene: Scene) {
     .map((block) => block.text);
 }
 
+/** Whether a message can get from one block to another along the lines of a scene. */
+function isJoined(scene: Scene, from: string, to: string) {
+  const reached = new Set([from]);
+  for (const id of reached) {
+    for (const e of scene.entities) {
+      if (e.kind === "arrow" && e.from === id) reached.add(e.to);
+      if (e.kind === "arrow" && e.to === id) reached.add(e.from);
+    }
+  }
+  return reached.has(to);
+}
+
 function checkSteps(steps: Step[], code: string[]) {
   const arrows = new Map<string, string>();
+  let hosts = new Map<string, string>();
   for (const step of steps) {
     frameScene(step.scene); // throws on repeated ids, loose arrows and an empty picture
     expect(hiddenTexts(step.scene), `numbers hidden in "${step.title}"`).toEqual([]);
     expect(step.text.split(/\s+/).length, `words in "${step.title}"`).toBeLessThan(60);
     expect(step.title.length, step.title).toBeLessThanOrEqual(48);
     for (const line of step.lines ?? []) expect(code[line], `line ${line} in "${step.title}"`).toBeDefined();
+    const before = hosts;
+    hosts = new Map();
     for (const entity of step.scene.entities) {
+      if (entity.kind === "block" && entity.host) {
+        const from = before.get(entity.id) ?? entity.from;
+        if (from) expect(isJoined(step.scene, from, entity.host), `a line for message ${entity.id} in "${step.title}"`).toBe(true);
+        hosts.set(entity.id, entity.host);
+      }
       if (entity.kind !== "arrow") continue;
       // An arrow that keeps its id but changes its ends would jump instead of moving.
       const ends = `${entity.from} to ${entity.to}`;

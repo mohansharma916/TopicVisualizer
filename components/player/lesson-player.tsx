@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { Stage } from "@/components/scene/stage";
 import { lessonPath, subjects, type Lesson, type Step } from "@/lib/lesson";
 import { saveStep } from "@/lib/progress";
+import { Metric } from "./metric";
 import { OwnValues } from "./own-values";
 import { goToStep, useStep } from "./use-step";
 import styles from "./lesson-player.module.css";
@@ -192,7 +193,9 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
               {step.counters.map(({ label, value }) => (
                 <div key={label}>
                   <dt>{label}</dt>
-                  <dd>{value}</dd>
+                  <dd>
+                    <Metric value={value} />
+                  </dd>
                 </div>
               ))}
             </dl>

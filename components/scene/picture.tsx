@@ -6,13 +6,19 @@ function EntityShape({ entity, poses }: { entity: Entity; poses: Poses }) {
   switch (entity.kind) {
     case "block":
       return (
-        <g data-id={entity.id} data-tone={entity.tone ?? "base"} className={styles.block}>
+        <g data-id={entity.id} data-tone={entity.tone ?? "base"} data-piece={entity.piece} className={styles.block}>
           <polygon className={styles.left} {...attributes[0]} />
           <polygon className={styles.right} {...attributes[1]} />
           <polygon className={styles.top} {...attributes[2]} />
           <text {...attributes[3]} data-long={(entity.text?.length ?? 0) > 2 || undefined}>
             {entity.text}
           </text>
+          {entity.piece && (
+            <>
+              <path className={styles.dark} {...attributes[4]} />
+              <path className={styles.lit} {...attributes[5]} />
+            </>
+          )}
         </g>
       );
     case "platform":

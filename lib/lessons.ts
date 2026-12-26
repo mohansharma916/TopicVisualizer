@@ -4,6 +4,12 @@ import { lesson as breadthFirstSearch } from "@/content/algorithms/breadth-first
 import { lesson as linkedList } from "@/content/algorithms/linked-list";
 import { lesson as mergeSort } from "@/content/algorithms/merge-sort";
 import { lesson as twoPointers } from "@/content/algorithms/two-pointers";
+import { lesson as caching } from "@/content/system-design/caching";
+import { lesson as howARequestTravels } from "@/content/system-design/how-a-request-travels";
+import { lesson as loadBalancing } from "@/content/system-design/load-balancing";
+import { lesson as messageQueues } from "@/content/system-design/message-queues";
+import { lesson as replication } from "@/content/system-design/replication";
+import { lesson as sharding } from "@/content/system-design/sharding";
 import { lessonPath, subjects, type Lesson, type LessonLink, type Subject } from "./lesson";
 import type { Entity, Scene } from "./scene";
 
@@ -15,6 +21,12 @@ export const lessons: Lesson[] = [
   mergeSort,
   binaryTreeTraversal,
   breadthFirstSearch,
+  howARequestTravels,
+  loadBalancing,
+  caching,
+  replication,
+  sharding,
+  messageQueues,
 ];
 
 export const findLesson = (subject: string, slug: string) =>
