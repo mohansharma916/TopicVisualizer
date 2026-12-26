@@ -304,5 +304,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/algorithms/binary-search", why: "Now that the list is sorted, search it in a few looks." },
     { path: "/algorithms/recursion", why: "How a function can call itself, and why it stops." },
+    { path: "/algorithms/quick-sort", why: "Also splits and repeats, but needs no second list." },
   ],
 };

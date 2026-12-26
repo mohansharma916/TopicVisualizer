@@ -2,7 +2,7 @@ import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Entity, Point, Scene, Tone } from "@/lib/scene";
 import { count, counters, FLAT, line, listing, node, readNumbers, spot } from "../kit";
 
-type TreeNode = { id: string; value: number; left: TreeNode | null; right: TreeNode | null };
+export type TreeNode = { id: string; value: number; left: TreeNode | null; right: TreeNode | null };
 type Order = "in" | "pre" | "post";
 type Visit = { node: TreeNode; /** From the root down to this node: the calls still waiting. */ path: TreeNode[] };
 
@@ -41,7 +41,7 @@ const ACROSS = 2.2;
 const DOWN = 4.6;
 
 /** Every node gets its own column, in left-to-right order, so nothing overlaps whatever the tree's shape. */
-function layout(root: TreeNode) {
+export function layout(root: TreeNode) {
   const visits = traverse(root, "in");
   const middle = (visits.length - 1) / 2;
   const column = (i: number) => (i - middle) * ACROSS;
@@ -294,5 +294,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/algorithms/breadth-first-search", why: "Visits level by level, with a queue instead of recursion." },
     { path: "/algorithms/merge-sort", why: "Uses the same trick: solve the left, solve the right, combine." },
+    { path: "/algorithms/binary-search-tree", why: "Why this tree keeps smaller values on the left, and what that is good for." },
   ],
 };

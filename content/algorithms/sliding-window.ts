@@ -215,5 +215,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/algorithms/two-pointers", why: "Two markers again, but closing in from both ends." },
     { path: "/algorithms/big-o", why: "What O(n) and O(n × k) say about growth." },
+    { path: "/algorithms/prefix-sums", why: "For sums of any run, not only of one that moves along." },
   ],
 };

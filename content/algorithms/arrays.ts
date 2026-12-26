@@ -1,9 +1,6 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
-import type { Entity, Scene } from "@/lib/scene";
-import { cells, count, counters, GAP, looks, pointAt, positions, readNumber, readNumbers, type LookName } from "../kit";
+import { count, counters, pointAt, readNumber, readNumbers, shelf as draw, toItems, type Item } from "../kit";
 
-/** A number that keeps its identity while it moves from place to place. */
-type Item = { id: string; value: number };
 type Shift = { items: (Item | null)[]; moves: number };
 
 /** Makes room at a position, one move at a time from the back, and records each move. The array needs one free place at its end. */
@@ -30,29 +27,10 @@ export function closeGap(items: Item[], position: number): Shift[] {
   return record;
 }
 
-type Picture = { items: (Item | null)[]; places: number; look?: (item: Item, position: number) => LookName; waiting?: { item: Item; at: number }; extra?: Entity[] };
-
-function draw({ items, places, look = () => "waiting", waiting, extra = [] }: Picture): Scene {
-  const block = (item: Item, x: number, y: number, name: LookName): Entity => {
-    const { tone, height } = looks[name];
-    return { kind: "block", id: item.id, at: [x, y], size: [1, 1, height], tone, text: String(item.value) };
-  };
-  return {
-    entities: [
-      ...cells(places),
-      ...positions(places),
-      ...items.flatMap((item, i) => (item ? [block(item, i * GAP, 0, look(item, i))] : [])),
-      ...(waiting ? [block(waiting.item, waiting.at * GAP, -2.4, "active")] : []),
-      ...extra,
-    ],
-  };
-}
-
-const label = (values: number[]): Item[] => values.map((value, i) => ({ id: `n${i}`, value }));
 const START = 1000;
 const SIZE = 8;
 
-const items = label([14, 27, 5, 38, 9, 21]);
+const items = toItems([14, 27, 5, 38, 9, 21]);
 const PLACES = 7;
 const added: Item = { id: "new", value: 50 };
 const room = makeRoom(items, 2).at(-1)!;
@@ -139,7 +117,7 @@ export const build: BuildSteps = (values) => {
   if (typeof value === "string") return { error: value };
   const position = readNumber(values.position, "The place", 0, own.length);
   if (typeof position === "string") return { error: position };
-  const [ownItems, item] = [label(own), { id: "new", value }];
+  const [ownItems, item] = [toItems(own), { id: "new", value }];
   const shifts = makeRoom(ownItems, position);
   const places = own.length + 1;
   const last = shifts.at(-1) ?? { items: [...ownItems, null], moves: 0 };

@@ -1,13 +1,19 @@
 import { lesson as arrays } from "@/content/algorithms/arrays";
 import { lesson as bigO } from "@/content/algorithms/big-o";
 import { lesson as binarySearch } from "@/content/algorithms/binary-search";
+import { lesson as binarySearchTree } from "@/content/algorithms/binary-search-tree";
 import { lesson as binaryTreeTraversal } from "@/content/algorithms/binary-tree-traversal";
 import { lesson as breadthFirstSearch } from "@/content/algorithms/breadth-first-search";
 import { lesson as depthFirstSearch } from "@/content/algorithms/depth-first-search";
 import { lesson as hashTable } from "@/content/algorithms/hash-table";
+import { lesson as heap } from "@/content/algorithms/heap";
+import { lesson as heapSort } from "@/content/algorithms/heap-sort";
+import { lesson as insertionSort } from "@/content/algorithms/insertion-sort";
 import { lesson as linkedList } from "@/content/algorithms/linked-list";
 import { lesson as mergeSort } from "@/content/algorithms/merge-sort";
+import { lesson as prefixSums } from "@/content/algorithms/prefix-sums";
 import { lesson as queue } from "@/content/algorithms/queue";
+import { lesson as quickSort } from "@/content/algorithms/quick-sort";
 import { lesson as recursion } from "@/content/algorithms/recursion";
 import { lesson as slidingWindow } from "@/content/algorithms/sliding-window";
 import { lesson as stack } from "@/content/algorithms/stack";
@@ -55,13 +61,19 @@ export const lessons: Lesson[] = [
   binarySearch,
   twoPointers,
   slidingWindow,
+  prefixSums,
   linkedList,
   stack,
   queue,
   hashTable,
   recursion,
+  insertionSort,
   mergeSort,
+  quickSort,
   binaryTreeTraversal,
+  binarySearchTree,
+  heap,
+  heapSort,
   breadthFirstSearch,
   depthFirstSearch,
   howARequestTravels,

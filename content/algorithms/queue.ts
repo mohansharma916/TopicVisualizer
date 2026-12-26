@@ -312,5 +312,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/algorithms/stack", why: "The opposite rule: last in, first out." },
     { path: "/system-design/message-queues", why: "The same line, between programs instead of inside one." },
+    { path: "/algorithms/heap", why: "When the most urgent should go first, not the one who came first." },
   ],
 };

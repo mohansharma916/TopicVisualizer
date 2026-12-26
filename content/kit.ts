@@ -1,4 +1,4 @@
-import type { Arrow, Block, Entity, Point, Tone } from "@/lib/scene";
+import type { Arrow, Block, Entity, Point, Scene, Tone } from "@/lib/scene";
 
 /** Distance between neighbours in a row, wide enough that no block hides the next one's number. */
 export const GAP = 1.45;
@@ -48,6 +48,29 @@ export const pointAt = (id: string, position: number, text: string, look: LookNa
   at: [position * GAP + 0.5, 0.5, looks[look].height],
   text,
 });
+
+/** A number that keeps its identity while it moves from place to place. */
+export type Item = { id: string; value: number };
+export const toItems = (values: number[]): Item[] => values.map((value, i) => ({ id: `n${i}`, value }));
+
+type Shelf = { items: (Item | null)[]; places: number; look?: (item: Item, position: number) => LookName; /** Lifted out, behind a place. */ waiting?: { item: Item; at: number }; extra?: Entity[] };
+
+/** A row of numbered places. Some may be empty, and one number may wait behind the row. */
+export function shelf({ items, places, look = () => "waiting", waiting, extra = [] }: Shelf): Scene {
+  const block = (item: Item, x: number, y: number, name: LookName): Entity => {
+    const { tone, height } = looks[name];
+    return { kind: "block", id: item.id, at: [x, y], size: [1, 1, height], tone, text: String(item.value) };
+  };
+  return {
+    entities: [
+      ...cells(places),
+      ...positions(places),
+      ...items.flatMap((item, i) => (item ? [block(item, i * GAP, 0, look(item, i))] : [])),
+      ...(waiting ? [block(waiting.item, waiting.at * GAP, -2.4, "active")] : []),
+      ...extra,
+    ],
+  };
+}
 
 /** A floor position given as the learner sees it: units across and down the screen. */
 export const spot = (across: number, down: number): Point => [(across + down) / 2, (down - across) / 2];

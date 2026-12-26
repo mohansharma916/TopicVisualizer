@@ -437,6 +437,16 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 **Done when:** someone who sees a lesson beside the references finds ours as lively and as easy to look around in.
 
+### Phase 12: The rest of the curriculum
+
+Small batches, one subject at a time.
+
+- [x] Algorithms, first batch: Prefix Sums, Insertion Sort, Quick Sort, Binary Search Tree, Heap, Heap Sort
+- [ ] Algorithms: the other 22
+- [ ] System design: 18
+- [ ] Protocols: 10
+- [ ] Electronics: 11
+
 ---
 
 ## 9. Curriculum

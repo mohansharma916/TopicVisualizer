@@ -18,8 +18,8 @@ export const practices: Practice[] = [
     subject: "algorithms",
     seoTitle: "Algorithms Practice: Questions and Challenges",
     description:
-      "Test yourself on Big-O, searching, stacks, hash tables and graphs. Quick questions with reasons, and three coding challenges with solutions.",
-    intro: "Six quick questions, then three challenges to solve on paper or in your editor. Every one names the lesson that helps.",
+      "Test yourself on Big-O, searching, sorting, heaps, trees and graphs. Quick questions with reasons, and three coding challenges with solutions.",
+    intro: "Ten quick questions, then three challenges to solve on paper or in your editor. Every one names the lesson that helps.",
     questions: [
       {
         ask: "You look up one name among a million sorted names. How many does binary search read, at most?",
@@ -62,6 +62,34 @@ export const practices: Practice[] = [
         answer: 1,
         why: "It is sorted already, so each sum rules out one number. That is O(n).",
         lesson: "/algorithms/two-pointers",
+      },
+      {
+        ask: "A hospital always calls the most urgent patient, and new ones keep arriving. What fits best?",
+        options: ["A heap", "A queue", "An array, sorted again each time"],
+        answer: 0,
+        why: "It gives the most urgent in O(log n), and takes in a new patient just as quickly. A queue would call whoever came first.",
+        lesson: "/algorithms/heap",
+      },
+      {
+        ask: "A list of a million is in order, except for the last three entries. Which sort has the least to do?",
+        options: ["Heap sort", "Quick sort with the last number as pivot", "Insertion sort"],
+        answer: 2,
+        why: "Nearly every number is looked at once and stays. Only the three must travel, at most a million places each.",
+        lesson: "/algorithms/insertion-sort",
+      },
+      {
+        ask: "You know the sales of each day for ten years. People ask all day for the sum between two dates. What helps?",
+        options: ["Sorting the days", "Running totals", "A stack"],
+        answer: 1,
+        why: "The total at the end minus the total before the start gives any sum with two reads.",
+        lesson: "/algorithms/prefix-sums",
+      },
+      {
+        ask: "You add 1, 2, 3 and so on up to 1,000 to a plain binary search tree, in this order. How many looks can a search take?",
+        options: ["10", "About 32", "1,000"],
+        answer: 2,
+        why: "Each number hangs to the right of the last, so the tree is a line. A balanced tree would need 10.",
+        lesson: "/algorithms/binary-search-tree",
       },
     ],
     challenges: [
