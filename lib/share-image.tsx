@@ -13,11 +13,28 @@ const tones: Record<Tone, string[]> = {
 };
 const machine = ["#5877dc", "#3f5bb8", "#86a5ff"];
 
+const plastic = ["#414b67", "#30384f", "#56617f"];
 const parts: Partial<Record<string, string[]>> = {
-  led: tones.active,
-  lamp: ["#f3dc9a", "#d9bb6c", "#fff3cf"],
-  resistor: ["#d9b97c", "#b9975a", "#f2dcb0"],
+  battery: plastic,
+  switch: plastic,
+  transistor: plastic,
+  chip: plastic,
+  led: ["#e8553a", "#c43c22", "#ff8468"],
+  lamp: ["#aab4c6", "#8590a6", "#f6fbff"],
+  resistor: ["#dcc08a", "#bd9d63", "#f5e2b8"],
+  capacitor: ["#3a5cc0", "#2c4798", "#5b7fe0"],
 };
+const paints: Record<string, string> = {
+  lit: "#ffe58a",
+  hot: "#ff9d1c",
+  light: "#e4ebf7",
+  metal: "#ccd4e0",
+  copper: "#f0a35e",
+  "copper-side": "#bf6f33",
+  handle: "#e4593a",
+};
+/** Colours that let what is below shine through. */
+const clear: Record<string, [string, number]> = { dark: ["#13204f", 0.55], inside: ["#3a2430", 0.6], shine: ["#fff", 0.55] };
 
 const fillsOf = (entity: Entity) => {
   if (entity.kind !== "block") return tones.base;
@@ -29,10 +46,16 @@ function toSvg(scene: Scene) {
   const poses = restPoses(scene);
   const polygons = (entity: Entity, fills: string[]) => {
     const parts = shapes(entity, poses.get(entity.id)!, poses);
-    const [dark, lit] = parts.slice(4);
+    const layers = parts.slice(4).filter((layer) => layer.d);
+    const faces = ["left", "right", "top"];
     return (
       fills.map((fill, i) => `<polygon fill="${fill}" points="${parts[i].points}"/>`).join("") +
-      (dark ? `<path fill="#13204f" fill-opacity="0.55" d="${dark.d}"/><path fill="#ffe58a" opacity="${lit.opacity ?? 1}" d="${lit.d}"/>` : "")
+      layers
+        .map(({ "data-paint": paint, d, fill, opacity = 1 }) => {
+          const [colour, strength] = clear[paint] ?? [fill ?? paints[paint] ?? fills[faces.indexOf(paint)], 1];
+          return `<path fill-rule="evenodd" fill="${colour}" fill-opacity="${strength}" opacity="${opacity}" d="${d}"/>`;
+        })
+        .join("")
     );
   };
   const of = (kind: Entity["kind"]) => scene.entities.filter((e) => e.kind === kind);

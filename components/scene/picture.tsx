@@ -13,12 +13,8 @@ function EntityShape({ entity, poses, isPicked }: { entity: Entity; poses: Poses
           <text {...attributes[3]} data-long={(entity.text?.length ?? 0) > 2 || undefined}>
             {entity.text}
           </text>
-          {entity.piece && (
-            <>
-              <path className={styles.dark} {...attributes[4]} />
-              <path className={styles.lit} {...attributes[5]} />
-              {attributes[6] && <circle r="78" fill="url(#glow)" pointerEvents="none" {...attributes[6]} />}
-            </>
+          {attributes.slice(4).map((layer, i) =>
+            layer["data-paint"] === "glow" ? <circle key={i} r="78" fill="url(#glow)" pointerEvents="none" {...layer} /> : <path key={i} {...layer} />,
           )}
         </g>
       );

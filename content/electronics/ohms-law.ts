@@ -27,7 +27,7 @@ function stepsFor(volts: number, ohms: number): Step[] {
         wire("top", [[0, 2.5], [0, 0], [8, 0], [8, 2.5]], i),
         wire("bottom", [[8, 2.5], [8, 5], [0, 5], [0, 2.5]], i),
         ...part("battery", "battery", [0, 2.5], { facing: "-y", text: inVolts(v), label: inVolts(v) }),
-        ...part("resistor", "resistor", [8, 2.5], { facing: "y", label: inOhms(r), tone: v * i > LIMIT ? "active" : undefined }),
+        ...part("resistor", "resistor", [8, 2.5], { facing: "y", label: inOhms(r), ohms: r, tone: v * i > LIMIT ? "active" : undefined }),
         { kind: "label", id: "amps", at: [4.9, 5.9], text: `I = ${inAmps(i)}` },
       ],
     };

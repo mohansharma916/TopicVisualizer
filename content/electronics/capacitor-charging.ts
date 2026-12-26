@@ -42,7 +42,7 @@ function stepsFor(ohms: number, farads: number): Step[] {
       wire("w4", [[7, 7], [0, 7], [0, 3.4]], isDischarging ? 0 : amps, first),
       ...part("battery", "battery", [0, 3.4], { facing: "-y", text: inVolts(VOLTS), label: "battery" }),
       ...part("switch", "switch", [2, 0], { facing: "x", glow: open || isDischarging ? 0 : 1 }),
-      ...part("resistor", "resistor", [5, 0], { facing: "x", label: inOhms(ohms) }),
+      ...part("resistor", "resistor", [5, 0], { facing: "x", label: inOhms(ohms), ohms }),
       ...part("capacitor", "capacitor", [7, 4.2], { facing: "y", label: inVolts(volts), glow: volts / VOLTS }),
       ...(isDischarging
         ? [wire("flash", [[7, 0], [10.5, 0], [10.5, 7], [7, 7]], amps, flash), ...part("lamp", "lamp", [10.5, 4.2], { facing: "y", label: "lamp", glow: brightness(amps * amps * LAMP, 0.8) })]

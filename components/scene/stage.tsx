@@ -1,7 +1,7 @@
 "use client";
 
-import { animate } from "motion";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { runClock } from "@/lib/clock";
 import {
   drawOrder,
   frameScene,
@@ -85,10 +85,7 @@ export function Stage({ scene, description, from, speed = 1, instant, picked }: 
     const groups = new Map(
       Array.from(svg.current!.querySelectorAll<SVGGElement>("[data-id]"), (g) => [g.dataset.id!, g]),
     );
-    let isOver = false;
     const show = (time: number) => {
-      // Stopping the clock draws once more, but by then the picture holds the next scene's elements.
-      if (isOver) return;
       frame.current = plan.at(time);
       paint(svg.current!, groups, entities, frame.current);
     };
@@ -102,16 +99,7 @@ export function Stage({ scene, description, from, speed = 1, instant, picked }: 
       return;
     }
     show(0);
-    const clock = animate(0, plan.duration, {
-      duration: plan.duration / speed,
-      ease: "linear",
-      onUpdate: show,
-      onComplete: finish,
-    });
-    return () => {
-      isOver = true;
-      clock.stop();
-    };
+    return runClock(plan.duration / speed, (time) => show(time * speed), finish);
   }, [scene, entities, rest, speed, instant]);
 
   // The dots on wires and lines never stop for a new scene: only their speed changes.

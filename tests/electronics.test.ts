@@ -9,6 +9,7 @@ import { divide } from "@/content/electronics/voltage-divider";
 import { inAmps, inOhms, inVolts, wire } from "@/content/circuits";
 import type { BuildSteps } from "@/lib/lesson";
 import { lessons } from "@/lib/lessons";
+import { drawPart, resistorBands } from "@/lib/parts";
 import { frameScene } from "@/lib/scene";
 
 test("the lessons' numbers match answers worked out by hand", () => {
@@ -62,6 +63,29 @@ test.each(lessons.filter(({ subject }) => subject === "electronics"))("$slug: sl
         expect(JSON.stringify(step)).not.toMatch(/NaN|Infinity|undefined|e-\d/);
         expect(step.text.split(/\s+/).length, step.title).toBeLessThan(60);
       }
+    }
+  }
+});
+
+test("the rings of a resistor spell out its value", () => {
+  const names: Record<string, string> = { "#1d1d22": "black", "#7a4420": "brown", "#d0301c": "red", "#f27d16": "orange", "#f7cf1d": "yellow", "#2f9443": "green", "#8443b8": "violet", "#b98a17": "gold" };
+  const read = (ohms: number) => resistorBands(ohms).map((colour) => names[colour]).join(" ");
+  expect(read(470)).toBe("yellow violet brown gold");
+  expect(read(10_000)).toBe("brown black orange gold");
+  expect(read(4.7)).toBe("yellow violet gold gold");
+  expect(read(50)).toBe("green black black gold");
+  expect(read(1230)).toBe("brown red orange brown gold"); // three digits need a fifth ring
+  expect(read(1_000_000)).toBe("brown black green gold");
+});
+
+test("every part can be drawn from each side, and keeps its layers while it lights up", () => {
+  const pose = { x: 1, y: 2, z: 0, w: 1.4, d: 1.1, h: 0.9, o: 1 };
+  for (const piece of ["battery", "resistor", "led", "lamp", "switch", "capacitor", "transistor", "chip"] as const) {
+    for (const facing of ["x", "-x", "y", "-y"] as const) {
+      const [off, half, on] = [1, 0.5, 0].map((off) => drawPart(piece, { ...pose, off }, facing));
+      expect(JSON.stringify([off, half, on]), piece).not.toMatch(/NaN|Infinity|undefined|null/);
+      const paints = [off, half, on].map(({ layers }) => layers.map((layer) => layer["data-paint"]).join());
+      expect(new Set(paints).size, piece).toBe(1);
     }
   }
 });

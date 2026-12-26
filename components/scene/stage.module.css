@@ -19,22 +19,36 @@
   --number: #0d1a45;
 }
 
-.block:is([data-piece="led"], [data-piece="lamp"]) {
-  --top: #ff8f70;
-  --left: #e4593a;
-  --right: #bd3d22;
-}
-
-.block[data-piece="lamp"] {
-  --top: #fff3cf;
-  --left: #f3dc9a;
-  --right: #d9bb6c;
+.block:is([data-piece="battery"], [data-piece="transistor"], [data-piece="chip"], [data-piece="switch"]) {
+  --top: #56617f;
+  --left: #414b67;
+  --right: #30384f;
+  --number: #f4f7ff;
 }
 
 .block[data-piece="resistor"] {
-  --top: #f2dcb0;
-  --left: #d9b97c;
-  --right: #b9975a;
+  --top: #f5e2b8;
+  --left: #dcc08a;
+  --right: #bd9d63;
+}
+
+.block[data-piece="led"] {
+  --top: #ff8468;
+  --left: #e8553a;
+  --right: #c43c22;
+}
+
+/* A glass bulb on a metal base. */
+.block[data-piece="lamp"] {
+  --top: light-dark(#f6fbffd9, #c9d8ee73);
+  --left: #aab4c6;
+  --right: #8590a6;
+}
+
+.block[data-piece="capacitor"] {
+  --top: #5b7fe0;
+  --left: #3a5cc0;
+  --right: #2c4798;
 }
 
 .block[data-tone="active"] {
@@ -93,18 +107,67 @@
   fill: var(--right);
 }
 
-.dark {
+/* The layers drawn on a block: markings of machines, and the materials of electronic parts. */
+.block [data-paint] {
+  fill-rule: evenodd;
+}
+
+.block [data-paint="top"] {
+  fill: var(--top);
+}
+
+.block [data-paint="left"] {
+  fill: var(--left);
+}
+
+.block [data-paint="right"] {
+  fill: var(--right);
+}
+
+.block [data-paint="dark"] {
   fill: #13204f;
   fill-opacity: 0.55;
-  fill-rule: evenodd;
 }
 
-.lit {
+.block [data-paint="lit"] {
   fill: #ffe58a;
-  fill-rule: evenodd;
 }
 
-.live [data-piece="server"] .lit {
+.block [data-paint="hot"] {
+  fill: #ff9d1c;
+}
+
+.block [data-paint="inside"] {
+  fill: #3a2430;
+  fill-opacity: 0.6;
+}
+
+.block [data-paint="light"] {
+  fill: #e4ebf7;
+}
+
+.block [data-paint="metal"] {
+  fill: #ccd4e0;
+}
+
+.block [data-paint="copper"] {
+  fill: #f0a35e;
+}
+
+.block [data-paint="copper-side"] {
+  fill: #bf6f33;
+}
+
+.block [data-paint="handle"] {
+  fill: #e4593a;
+}
+
+.block [data-paint="shine"] {
+  fill: #fff;
+  fill-opacity: 0.55;
+}
+
+.live [data-piece="server"] [data-paint="lit"] {
   animation: blink 1.4s steps(1) infinite;
 }
 
@@ -224,7 +287,7 @@
 }
 
 /* Chosen in the list of parts: the moving dots can be looked at in peace. */
-.live[data-held] :is(.dots, .lit) {
+.live[data-held] :is(.dots, [data-paint="lit"]) {
   animation-play-state: paused;
 }
 

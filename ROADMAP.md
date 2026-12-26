@@ -432,7 +432,7 @@ New sites usually take months to earn search traffic. Social clips are the early
 - [x] Scene on a floor with grid and shadows, numbers on tiles with what they were before, and a timeline that names every step
 - [x] Parts of a picture can be chosen, are marked and explained; traffic can be held still
 - [x] System design: steady traffic, how busy each server is, more detailed machines
-- [ ] Electronics: more lifelike parts
+- [x] Electronics: more lifelike parts, drawn in `lib/parts.ts`. The rings of a resistor are its real colour code
 - [ ] System design: queues that visibly grow, and a server the learner can stop
 
 **Done when:** someone who sees a lesson beside the references finds ours as lively and as easy to look around in.

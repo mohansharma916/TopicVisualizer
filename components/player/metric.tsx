@@ -1,8 +1,12 @@
 "use client";
 
-import { animate } from "motion";
+import { cubicBezier } from "motion";
 import { useLayoutEffect, useRef } from "react";
+import { runClock } from "@/lib/clock";
 import { motionTokens } from "@/lib/motion";
+
+const { duration, ease } = motionTokens.camera;
+const eased = cubicBezier(...ease);
 
 /** Splits "1,550 ms" into the number and the words around it. */
 const parse = (value: string) => {
@@ -30,12 +34,11 @@ export function Metric({ value }: { value: string }) {
     const format = (n: number) =>
       to.before + n.toLocaleString("en", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + to.after;
     show(shown.current);
-    const count = animate(from.number, to.number, {
-      ...motionTokens.camera,
-      onUpdate: (n) => show(format(n)),
-      onComplete: () => show(value),
-    });
-    return () => count.stop();
+    return runClock(
+      duration,
+      (time) => show(format(from.number + (to.number - from.number) * eased(time / duration))),
+      () => show(value),
+    );
   }, [value]);
 
   return <span ref={element}>{value}</span>;

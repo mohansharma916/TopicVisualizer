@@ -51,7 +51,7 @@ function stepsFor(volts: number, ohms: number): Step[] {
         wire("w2", [[4, 0], [8, 0], [8, 2.5]], i),
         wire("w3", [[8, 2.5], [8, 5], [0, 5], [0, 2.5]], i),
         ...part("battery", "battery", [0, 2.5], { facing: "-y", text: inVolts(volts), label: "battery" }),
-        ...(r === null ? [] : part("resistor", "resistor", [4, 0], { facing: "x", label: inOhms(r) })),
+        ...(r === null ? [] : part("resistor", "resistor", [4, 0], { facing: "x", label: inOhms(r), ohms: r })),
         ...part("led", "led", [8, 2.5], { facing: backwards ? "-y" : "y", label: isGone ? "burnt" : backwards ? "wrong way" : "LED", glow: Math.sqrt(i / 0.02), down: isGone }),
       ],
       focus: ["battery", "w1", "w2", "w3"],

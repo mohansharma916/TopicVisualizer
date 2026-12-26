@@ -35,18 +35,18 @@ function stepsFor(base: number): Step[] {
       entities: [
         wire("w1", [[0, 2.4], [0, 0], [8, 0], [8, 1.6]], il, FULL),
         ...(hasTransistor
-          ? [wire("w2", [[8, 1.6], [8, 4.4]], il, FULL), wire("w3", [[8, 4.4], [8, 7]], il, FULL)]
+          ? [wire("w2", [[8, 1.6], [8, 4.4]], il, FULL), wire("w3", [[8, 4.4], [8, 8]], il, FULL)]
           : [wire("w2", [[8, 1.6], [8, 3]], 0)]),
-        wire("w4", [[8, 7], [3, 7]], il, FULL),
-        wire("w5", [[3, 7], [0, 7], [0, 2.4]], il, FULL),
+        wire("w4", [[8, 8], [3, 8]], il, FULL),
+        wire("w5", [[3, 8], [0, 8], [0, 2.4]], il, FULL),
         ...part("battery", "battery", [0, 2.4], { facing: "-y", text: inVolts(VOLTS), label: "battery" }),
         ...part("lamp", "lamp", [8, 1.6], { facing: "y", label: "lamp", glow: brightness(il * il * LAMP, 0.8) }),
         ...(hasBase
           ? [
-              wire("b1", [[3, 7], [3, 4.4], [5.2, 4.4]], ib, FULL / 20),
+              wire("b1", [[3, 8], [3, 4.4], [5.2, 4.4]], ib, FULL / 20),
               wire("b2", [[5.2, 4.4], [8, 4.4]], ib, FULL / 20),
-              ...part("battery", "pin", [3, 5.7], { facing: "-y", length: 1.4, label: isOn ? "pin on" : "pin off", tone: isOn ? "done" : "muted" }),
-              ...part("resistor", "rb", [5.2, 4.4], { facing: "x", label: inOhms(ohms) }),
+              ...part("chip", "pin", [3, 5.6], { facing: "-y", label: isOn ? "pin on" : "pin off", glow: isOn ? 1 : 0 }),
+              ...part("resistor", "rb", [5.2, 4.4], { facing: "x", label: inOhms(ohms), ohms }),
             ]
           : []),
         ...(hasTransistor ? part("transistor", "transistor", [8, 4.4], { facing: "y", label: "transistor", glow: il / most }) : []),

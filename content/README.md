@@ -54,7 +54,7 @@ Tell the lesson with `story()` from `network.ts`: each `step()` may add packets,
 
 ## Electronics lessons
 
-Never write a voltage or current by hand: `lib/circuit.ts` works them out. Give `input` a `range` to make sliders. They call `build` while the learner drags, and every step is computed again, so write texts that stay true over the whole range. The number of steps must not change. `circuits.ts` has the parts and the wires, whose dots move with the current. The schematic view is drawn from the same scene: give each part a `facing`, the way current goes through it.
+Never write a voltage or current by hand: `lib/circuit.ts` works them out. Give `input` a `range` to make sliders. They call `build` while the learner drags, and every step is computed again, so write texts that stay true over the whole range. The number of steps must not change. `circuits.ts` has the parts and the wires, whose dots move with the current. The schematic view is drawn from the same scene: give each part a `facing`, the way current goes through it, and each resistor its `ohms`, for its coloured rings. The parts are drawn in `lib/parts.ts`.
 
 ## Security lessons
 

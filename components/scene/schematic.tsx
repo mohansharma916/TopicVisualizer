@@ -31,6 +31,7 @@ const symbols: Record<ElectronicPart, (block: Block) => React.ReactNode> = {
     </>
   ),
   capacitor: () => <path d="M-32 0H-6 M-6 -18V18 M6 -18V18 M6 0H32" />,
+  chip: () => <path d="M-32 0H-14 M14 0H32 M-14 -13H14V13H-14Z M-14 -5V5" />,
   // Current goes in at the collector on the left and out at the emitter. The base comes from below.
   transistor: () => (
     <>

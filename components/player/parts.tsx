@@ -13,12 +13,13 @@ const about: Record<Piece, [name: string, text: string]> = {
   gate: ["Limiter", "Looks at every request, and lets it pass or sends it back."],
   battery: ["Battery", "Pushes the current around the circuit, out of its plus side."],
   switch: ["Switch", "Closes the circuit to let current through, and opens it to stop the current."],
-  resistor: ["Resistor", "Holds the current back. More ohms let less through."],
+  resistor: ["Resistor", "Holds the current back. The coloured rings are a code for its ohms."],
   lamp: ["Lamp", "Has a thin wire inside that glows when current heats it."],
   led: ["LED", "Gives light when current goes through it in the right direction."],
   capacitor: ["Capacitor", "Stores some charge, and gives it back when the voltage around it falls."],
   traffic: ["Traffic", "Each dot stands for many requests on their way. They stand still while you read this."],
   current: ["Current", "The dots are the current. More current, faster dots. They stand still while you read this."],
+  chip: ["Chip", "A small computer. A program switches its pin on and off, but the pin can give only a little current."],
   transistor: ["Transistor", "A switch without moving parts. A small current at its base lets a larger one through."],
 };
 
