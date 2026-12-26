@@ -18,4 +18,11 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
     intro:
       "System design is about making many machines work as one. In these lessons you follow messages between phones, servers and databases, and see what happens when there are too many of them or when a machine stops. New to this? Take them in order.",
   },
+  protocols: {
+    seoTitle: "Learn Network Protocols Visually, Packet by Packet",
+    description:
+      "Free animated lessons on DNS, TCP, UDP, HTTP, TLS and DHCP. Watch packets travel, open them, and see what every single byte means.",
+    intro:
+      "A protocol is an agreement on who says what, and when. In these lessons you follow real packets between a phone, a router and servers, as a map, as a list or as a sequence. Open any packet to see its bytes and what they mean.",
+  },
 };

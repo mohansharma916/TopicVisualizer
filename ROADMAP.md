@@ -385,11 +385,11 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 7: Protocols
 
-- [ ] Network map with router, resolver and server
-- [ ] Packet table in step with the animation
-- [ ] Sequence diagram view of the same data
-- [ ] Packet inspector: click a field, see its bytes
-- [ ] First six lessons: DNS, TCP, UDP, HTTP, TLS, DHCP
+- [x] Network map with router, resolver and server
+- [x] Packet table in step with the animation
+- [x] Sequence diagram view of the same data
+- [x] Packet inspector: click a field, see its bytes
+- [x] First six lessons: DNS, TCP, UDP, HTTP, TLS, DHCP
 
 **Done when:** map, table and sequence view all come from one list of packets, and the bytes are checked against real captures.
 

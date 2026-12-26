@@ -11,6 +11,7 @@ const sizes: Record<Piece, [number, number, number]> = {
   cache: [1.5, 1.5, 0.7],
   balancer: [1.6, 1.6, 0.8],
   phone: [1, 0.18, 1.7],
+  router: [1.7, 1.7, 0.5],
 };
 
 type Options = { tone?: Tone; down?: boolean; height?: number; text?: string; nameBeside?: boolean };
@@ -23,7 +24,7 @@ export function machine(piece: Piece, id: string, place: Place, name = "", { ton
     kind: "block",
     id,
     piece,
-    round: piece === "database",
+    round: piece === "database" || piece === "router",
     at: [x - w / 2, y - d / 2],
     size: [w, d, height ?? h],
     tone: down ? "muted" : tone,

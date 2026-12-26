@@ -13,7 +13,7 @@ export type Block = {
   /** Drawn as a cylinder, for the nodes of trees and graphs. */
   round?: boolean;
   /** Drawn as a machine. */
-  piece?: "server" | "database" | "cache" | "balancer" | "phone";
+  piece?: "server" | "database" | "cache" | "balancer" | "phone" | "router";
   /** A machine that has stopped: it shakes as it fails, and its lights go out. */
   down?: boolean;
   /** Makes this a message, resting at the block with this id. It travels between blocks along the lines that join them. */
@@ -155,6 +155,18 @@ function markings(piece: NonNullable<Block["piece"]>, p: Pose): Record<string, s
       return [
         { d: stroke([-0.72, 0], [0, 0]) },
         lit(stroke([0, 0], [0.42, -0.42]) + stroke([0, 0], [0.72, 0]) + stroke([0, 0], [0.42, 0.42])),
+      ];
+    }
+    case "router": {
+      // Two arrows in and two out, along the sides of the square around the lid.
+      const arrow = (from: Corner, to: Corner) => {
+        const [ux, uy] = [Math.sign(to[0] - from[0]), Math.sign(to[1] - from[1])];
+        const at = (back: number, side: number): Corner => [to[0] - ux * back - uy * side, to[1] - uy * back + ux * side];
+        return path([at(0.26, 0.035), at(0.12, 0.035), at(0.12, 0.09), at(0, 0), at(0.12, -0.09), at(0.12, -0.035), at(0.26, -0.035)].map(onLid));
+      };
+      return [
+        { d: arrow([0.5, 0.1], [0.5, 0.4]) + arrow([0.5, 0.9], [0.5, 0.6]) + arrow([0.6, 0.5], [0.9, 0.5]) + arrow([0.4, 0.5], [0.1, 0.5]) },
+        lit([80, 62, 44].map((angle) => path([...arc(p, p.z + 0.32 * p.h, angle, angle - 10), ...arc(p, p.z + 0.62 * p.h, angle - 10, angle)])).join("")),
       ];
     }
     case "phone":

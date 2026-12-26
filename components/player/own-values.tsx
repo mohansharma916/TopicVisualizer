@@ -1,18 +1,19 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
+import type { BuildSteps, Lesson } from "@/lib/lesson";
+import type { Run } from "./lesson-player";
 import styles from "./lesson-player.module.css";
 
 type Props = {
   lesson: Pick<Lesson, "subject" | "slug">;
   fields: NonNullable<Lesson["input"]>;
   isOwn: boolean;
-  onSteps: (steps: Step[] | null) => void;
+  onRun: (run: Run | null) => void;
 };
 
 /** Lets learners run the lesson's algorithm on their own values. */
-export function OwnValues({ lesson, fields, isOwn, onSteps }: Props) {
+export function OwnValues({ lesson, fields, isOwn, onRun }: Props) {
   const [error, setError] = useState<string | null>(null);
 
   async function run(event: FormEvent<HTMLFormElement>) {
@@ -31,7 +32,7 @@ export function OwnValues({ lesson, fields, isOwn, onSteps }: Props) {
       setError(result.error);
     } else {
       setError(null);
-      onSteps(result.steps);
+      onRun(result);
     }
   }
 
@@ -46,7 +47,7 @@ export function OwnValues({ lesson, fields, isOwn, onSteps }: Props) {
       ))}
       <button type="submit">Show the steps</button>
       {isOwn && (
-        <button type="button" onClick={() => onSteps(null)}>
+        <button type="button" onClick={() => onRun(null)}>
           Return to the lesson
         </button>
       )}

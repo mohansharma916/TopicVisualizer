@@ -16,7 +16,32 @@ export type Step = {
   /** Lines of the lesson's pseudocode this step is running, counted from 0. */
   lines?: number[];
   counters?: { label: string; value: string }[];
+  /** How many packets of the lesson's exchange have been sent by now. */
+  sent?: number;
+  /** The packet field this step is about, by name. The inspector opens at it. */
+  field?: string;
 };
+
+/** Part of a packet: its bytes, written as hex, and what they mean. */
+export type Field = { name: string; hex: string; value: string; note?: string };
+/** One protocol's share of a packet, such as its IPv4 header. */
+export type Layer = { name: string; fields: Field[] };
+export type Packet = {
+  from: string;
+  to: string;
+  /** Others who receive it too. */
+  also?: string[];
+  /** Dropped on the way. */
+  lost?: boolean;
+  /** When it was sent, in milliseconds. */
+  at: number;
+  /** A few letters, written on the packet on the map. */
+  short: string;
+  info: string;
+  layers: Layer[];
+};
+/** Everything that is sent in a lesson. The map, the packet table and the sequence view all show this one list. */
+export type Exchange = { hosts: { id: string; name: string }[]; packets: Packet[] };
 
 export type Note = {
   title: string;
@@ -37,6 +62,7 @@ export type Lesson = {
   intro: string;
   code: string[];
   steps: Step[];
+  exchange?: Exchange;
   notes: Note[];
   /** Other words people search for. */
   keywords: string[];
@@ -46,7 +72,7 @@ export type Lesson = {
   input?: { name: string; label: string; value: string }[];
 };
 
-export type BuildSteps = (values: Record<string, string>) => { steps: Step[] } | { error: string };
+export type BuildSteps = (values: Record<string, string>) => { steps: Step[]; exchange?: Exchange } | { error: string };
 
 export const lessonPath = (lesson: Pick<Lesson, "subject" | "slug">) => `/${lesson.subject}/${lesson.slug}`;
 

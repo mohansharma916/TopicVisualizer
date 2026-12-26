@@ -66,6 +66,27 @@
   touch-action: pan-y pinch-zoom;
 }
 
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+
+.views {
+  display: flex;
+}
+
+.player .views button {
+  border-color: transparent;
+}
+
+.player .views button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* Step bar */
 
 .bar {

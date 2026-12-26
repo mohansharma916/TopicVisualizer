@@ -46,3 +46,7 @@ List the fields in `input` and export `build`, which returns steps or an error m
 Repeated ids, arrows to missing blocks, messages with no line to travel along, hidden numbers, text length, code lines that do not exist or do not fit, search title and description, that related lessons exist, and that the suggested values work.
 
 They cannot check whether it is true or clear. Check facts against a textbook or specification, test the algorithm and the printed code, and ask someone new to the topic to explain it back.
+
+## Protocol lessons
+
+Tell the lesson with `story()` from `network.ts`: each `step()` may add packets, and the map, the packet table and the sequence view all come from that one list. Build the bytes with `packets.ts`, never by hand. `tests/packets.test.ts` compares the builder with recordings by others and checks lengths and checksums in every lesson. Use addresses from the example ranges only.

@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { Stage } from "@/components/scene/stage";
-import { lessonPath, subjects, type Lesson, type Step } from "@/lib/lesson";
+import { lessonPath, subjects, type Exchange, type Lesson, type Step } from "@/lib/lesson";
 import { saveStep } from "@/lib/progress";
 import { Metric } from "./metric";
 import { OwnValues } from "./own-values";
+import { PacketPanel, SequenceView } from "./packets";
 import { goToStep, useStep } from "./use-step";
 import styles from "./lesson-player.module.css";
 
@@ -23,6 +24,9 @@ function moveTo(step: number, total: number, saveAs: string | null) {
   if (saveAs) saveStep(saveAs, step, total);
 }
 
+/** The steps of a lesson, or of the learner's own values. */
+export type Run = { steps: Step[]; exchange?: Exchange };
+
 type Props = {
   lesson: Omit<Lesson, "notes" | "related" | "keywords">;
   /** Where to go after the last step. */
@@ -31,9 +35,9 @@ type Props = {
 
 export function LessonPlayer({ lesson, next: nextPage }: Props) {
   const path = lessonPath(lesson);
-  const [ownSteps, setOwnSteps] = useState<Step[] | null>(null);
-  const steps = ownSteps ?? lesson.steps;
-  const saveAs = ownSteps ? null : path;
+  const [own, setOwn] = useState<Run | null>(null);
+  const { steps, exchange } = own ?? lesson;
+  const saveAs = own ? null : path;
   const index = useStep(path, steps.length);
   const step = steps[index];
   const isLast = index === steps.length - 1;
@@ -41,6 +45,7 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [replays, setReplays] = useState(0);
+  const [asSequence, setAsSequence] = useState(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   function go(to: number) {
@@ -94,9 +99,9 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
     if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
   }
 
-  function show(own: Step[] | null) {
+  function show(run: Run | null) {
     setPlaying(false);
-    setOwnSteps(own);
+    setOwn(run);
     goToStep(0);
   }
 
@@ -106,7 +111,19 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
         <nav aria-label="Breadcrumb" className={styles.trail}>
           <Link href={`/${lesson.subject}`}>{subjects[lesson.subject]}</Link>
         </nav>
-        <h1>{lesson.title}</h1>
+        <div className={styles.heading}>
+          <h1>{lesson.title}</h1>
+          {exchange && (
+            <div className={styles.views} role="group" aria-label="View">
+              <button type="button" aria-pressed={!asSequence} onClick={() => setAsSequence(false)}>
+                Map
+              </button>
+              <button type="button" aria-pressed={asSequence} onClick={() => setAsSequence(true)}>
+                Sequence
+              </button>
+            </div>
+          )}
+        </div>
         <p className={styles.intro}>{lesson.intro}</p>
         <div
           className={styles.stage}
@@ -116,13 +133,17 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
           }}
           onTouchEnd={onTouchEnd}
         >
-          <Stage
-            key={replays}
-            scene={step.scene}
-            from={replays > 0 ? steps[index - 1]?.scene : undefined}
-            description={`${step.title}. ${step.text}`}
-            speed={speed}
-          />
+          {exchange && asSequence ? (
+            <SequenceView key={replays} exchange={exchange} sent={step.sent!} />
+          ) : (
+            <Stage
+              key={replays}
+              scene={step.scene}
+              from={replays > 0 ? steps[index - 1]?.scene : undefined}
+              description={`${step.title}. ${step.text}`}
+              speed={speed}
+            />
+          )}
         </div>
 
         <div className={styles.bar}>
@@ -154,9 +175,9 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
           </button>
         </div>
 
-        {lesson.input && (
-          <OwnValues lesson={lesson} fields={lesson.input} isOwn={ownSteps !== null} onSteps={show} />
-        )}
+        {exchange && <PacketPanel exchange={exchange} sent={step.sent!} field={step.field} />}
+
+        {lesson.input && <OwnValues lesson={lesson} fields={lesson.input} isOwn={own !== null} onRun={show} />}
       </div>
 
       <div className={styles.column}>
@@ -171,7 +192,7 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
               <strong>{calloutTitles[step.callout.kind]}</strong> {step.callout.text}
             </p>
           )}
-          {isLast && !ownSteps && (
+          {isLast && !own && (
             <Link href={nextPage.path} className={styles.after}>
               {nextPage.label}
             </Link>

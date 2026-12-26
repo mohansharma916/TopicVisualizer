@@ -12,6 +12,12 @@ import { lesson as recursion } from "@/content/algorithms/recursion";
 import { lesson as slidingWindow } from "@/content/algorithms/sliding-window";
 import { lesson as stack } from "@/content/algorithms/stack";
 import { lesson as twoPointers } from "@/content/algorithms/two-pointers";
+import { lesson as dhcp } from "@/content/protocols/dhcp";
+import { lesson as dns } from "@/content/protocols/dns";
+import { lesson as http } from "@/content/protocols/http";
+import { lesson as tcp } from "@/content/protocols/tcp";
+import { lesson as tls } from "@/content/protocols/tls";
+import { lesson as udp } from "@/content/protocols/udp";
 import { lesson as caching } from "@/content/system-design/caching";
 import { lesson as howARequestTravels } from "@/content/system-design/how-a-request-travels";
 import { lesson as loadBalancing } from "@/content/system-design/load-balancing";
@@ -43,6 +49,12 @@ export const lessons: Lesson[] = [
   replication,
   sharding,
   messageQueues,
+  dns,
+  tcp,
+  udp,
+  http,
+  tls,
+  dhcp,
 ];
 
 export const findLesson = (subject: string, slug: string) =>
