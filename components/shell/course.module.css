@@ -66,6 +66,10 @@
   --accent: var(--security);
 }
 
+.folder[data-subject="ai"] {
+  --accent: var(--ai);
+}
+
 .folder summary {
   display: flex;
   align-items: center;

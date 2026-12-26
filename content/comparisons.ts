@@ -337,4 +337,44 @@ export const comparisons: CheatSheet[] = [
       },
     ],
   },
+  {
+    slug: "langchain-vs-langgraph",
+    subject: "ai",
+    title: "LangChain vs LangGraph",
+    seoTitle: "LangChain vs LangGraph: Which One Do You Need?",
+    description:
+      "LangChain gives you a ready-made agent. LangGraph lets you draw the steps yourself. Compare what each is for, and see why many programs use both.",
+    intro:
+      "Both come from the same company and work together. LangChain has ready-made parts: models, tools and a finished agent loop. LangGraph is the engine below, on which you build your own order of steps. The agent of LangChain runs on LangGraph too.",
+    cover: "/ai/langgraph",
+    compared: ["/ai/langchain", "/ai/langgraph"],
+    tables: [
+      {
+        title: "Side by side",
+        columns: ["What", "LangChain", "LangGraph"],
+        rows: [
+          ["You write", "Tools and a prompt", "Nodes, edges and a state"],
+          ["Who chooses the next step", "The LLM", "Your edges, which may ask an LLM"],
+          ["First agent", "A few lines", "Some more lines"],
+          ["Models of many providers", "Yes, that is its job", "Bring your own, or use LangChain"],
+          ["Pause for a person", "With middleware", "With interrupt, at any place"],
+          ["Goes on after a crash", "With a checkpointer", "With a checkpointer"],
+          ["Works without the other", "No, it runs on LangGraph", "Yes"],
+        ],
+        note: "Checked with LangChain 1.7 and LangGraph 1.3. Both change often.",
+      },
+      {
+        title: "Which one to use",
+        columns: ["You want", "Use"],
+        rows: [
+          ["A chatbot with a few tools", "LangChain"],
+          ["To change between providers easily", "LangChain"],
+          ["A check that can never be skipped", "LangGraph"],
+          ["Fixed steps, with an LLM in some of them", "LangGraph"],
+          ["An agent as one step of a larger process", "Both"],
+          ["One question to one model", "Neither, use the provider's library"],
+        ],
+      },
+    ],
+  },
 ];

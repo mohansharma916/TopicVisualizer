@@ -68,6 +68,10 @@
   --accent: var(--security);
 }
 
+.player[data-subject="ai"] {
+  --accent: var(--ai);
+}
+
 /* Buttons are painted blocks: they have a side, and go down when pressed. */
 .player button {
   --side: var(--line);

@@ -39,4 +39,11 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
     intro:
       "Security is about what happens when somebody does not play by the rules. These lessons show an attack from the side of the defender: how it works, why it was possible, and what closes the hole. Whatever belongs to the attacker is red. Try things only on what is yours.",
   },
+  ai: {
+    seoTitle: "Learn AI and LLMs Visually, Step by Step",
+    description:
+      "Free animated lessons on tokens, how an LLM writes, embeddings, RAG, AI agents, LangChain and LangGraph. See what happens inside, and try it.",
+    intro:
+      "An LLM writes texts, answers questions and runs tools, and it is easy to believe that it thinks like us. These lessons open it up: what it reads, how it picks each word, how you give it facts and tools, and where it goes wrong. New to this? Take them in order.",
+  },
 };

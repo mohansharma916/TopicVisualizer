@@ -1,7 +1,7 @@
 # TopicVisualizer Roadmap
 
 One site that teaches many technical subjects through animated, step-by-step visuals.
-Five subjects: Algorithms, System Design, Protocols, Electronics, Cybersecurity.
+Six subjects: Algorithms, System Design, Protocols, Electronics, Cybersecurity, AI and LLMs.
 
 Phases are in order. A phase is finished only when every item under **Done when** is true.
 
@@ -447,12 +447,14 @@ Small batches, one subject at a time.
 - [ ] System design: 18
 - [ ] Protocols: 10
 - [ ] Electronics: 11
+- [x] AI and LLMs, first batch: Tokens, How an LLM Writes, Embeddings, RAG, AI Agents and Tool Calling, LangChain, LangGraph
+- [ ] AI and LLMs: the other 14
 
 ---
 
 ## 9. Curriculum
 
-Target: 114 lessons. **Bold** lessons are in the first public launch.
+Target: 135 lessons. **Bold** lessons are in the first public launch.
 
 ### Algorithms (42)
 
@@ -505,6 +507,15 @@ Target: 114 lessons. **Bold** lessons are in the first public launch.
 | Encryption | Public-Key Encryption, Digital Signatures, Man in the Middle |
 | Attacks on websites | SQL Injection, Cross-Site Scripting, Cross-Site Request Forgery, Access Control, Supply Chain Attacks |
 | Networks | Rate Limiting, Firewalls |
+
+### AI and LLMs (21)
+
+| Section | Lessons |
+|---|---|
+| Inside an LLM | Tokens, How an LLM Writes, Neural Networks, How a Model Learns, Attention, Training an LLM, Context Window |
+| Giving it facts | Embeddings, Vector Search, RAG, Fine-Tuning |
+| Building with it | Writing Prompts, Structured Output, AI Agents and Tool Calling, MCP, LangChain, LangGraph, Several Agents Together, Agent Memory |
+| Keeping it honest | Testing AI Answers, Prompt Injection |
 
 ---
 

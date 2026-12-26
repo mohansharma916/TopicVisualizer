@@ -1,3 +1,10 @@
+import { lesson as aiAgents } from "@/content/ai/ai-agents";
+import { lesson as embeddings } from "@/content/ai/embeddings";
+import { lesson as howAnLlmWrites } from "@/content/ai/how-an-llm-writes";
+import { lesson as langchain } from "@/content/ai/langchain";
+import { lesson as langgraph } from "@/content/ai/langgraph";
+import { lesson as retrievalAugmentedGeneration } from "@/content/ai/retrieval-augmented-generation";
+import { lesson as tokens } from "@/content/ai/tokens";
 import { lesson as arrays } from "@/content/algorithms/arrays";
 import { lesson as bigO } from "@/content/algorithms/big-o";
 import { lesson as binarySearch } from "@/content/algorithms/binary-search";
@@ -121,6 +128,13 @@ export const lessons: Lesson[] = [
   supplyChainAttacks,
   rateLimiting,
   firewalls,
+  tokens,
+  howAnLlmWrites,
+  embeddings,
+  retrievalAugmentedGeneration,
+  aiAgents,
+  langchain,
+  langgraph,
 ];
 
 export const findLesson = (subject: string, slug: string) =>

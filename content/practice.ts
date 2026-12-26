@@ -558,4 +558,119 @@ def login(name, password):
       },
     ],
   },
+  {
+    subject: "ai",
+    seoTitle: "AI and LLM Practice: Questions and Challenges",
+    description:
+      "Test yourself on tokens, temperature, embeddings, RAG, agents, LangChain and LangGraph. Quick questions with reasons, and three tasks to think through.",
+    intro: "Nine quick questions, then three tasks: work out what a chatbot costs, find the holes in an agent, and repair one that gives wrong answers.",
+    questions: [
+      {
+        ask: "An LLM gets the letters of a long word wrong. What is the most likely reason?",
+        options: ["The temperature is too low", "It sees tokens, not letters", "The word is in no dictionary"],
+        answer: 1,
+        why: "The word reaches it as a few numbers. How each piece is spelled is not part of them.",
+        lesson: "/ai/tokens",
+      },
+      {
+        ask: "Your text costs twice as much in one language as in another, though it says the same. Why?",
+        options: ["Some languages are cut into more tokens", "Translations are charged extra", "Longer words always cost more"],
+        answer: 0,
+        why: "You pay for each token. Languages that were rare when the list was learned are cut into smaller pieces.",
+        lesson: "/ai/tokens",
+      },
+      {
+        ask: "You set the temperature to 0. What can you count on?",
+        options: ["The answer is true", "The answer is short", "It takes the likeliest token each time"],
+        answer: 2,
+        why: "If the likeliest answer is wrong, you now get it wrong every time. Temperature changes the dice, not the knowledge.",
+        lesson: "/ai/how-an-llm-writes",
+      },
+      {
+        ask: "Your search by meaning finds “We don't ship to Norway” for the question “Do you ship to Norway?”. Is it broken?",
+        options: ["Yes, it says the opposite", "No, it is about the same thing", "Yes, the words differ"],
+        answer: 1,
+        why: "Embeddings bring texts on the same topic. This one even holds the answer. Reading it is the job of the LLM.",
+        lesson: "/ai/embeddings",
+      },
+      {
+        ask: "You change to a new embedding model. What about the texts you have stored?",
+        options: ["Nothing, numbers are numbers", "Round the numbers", "Embed them all again"],
+        answer: 2,
+        why: "Each model draws its own map. A place on one means nothing on the other.",
+        lesson: "/ai/embeddings",
+      },
+      {
+        ask: "The prices in your shop change every day. How should a chatbot know them?",
+        options: ["Look them up for each question", "Train the model every night", "Tell it to be careful"],
+        answer: 0,
+        why: "Found and sent along, the price is always today's. Training is slow and dear, and facts don't stick reliably.",
+        lesson: "/ai/retrieval-augmented-generation",
+      },
+      {
+        ask: "An LLM writes: delete_file(\"plan.txt\"). What has happened to the file?",
+        options: ["It is gone", "Nothing yet", "It is in the bin"],
+        answer: 1,
+        why: "The LLM wrote a request. Your program can run it, refuse it, or ask a person first.",
+        lesson: "/ai/ai-agents",
+      },
+      {
+        ask: "Your LangChain agent never uses the tool you gave it. What do you look at first?",
+        options: ["The sentence that describes the tool", "The speed of the tool", "The number of threads"],
+        answer: 0,
+        why: "The LLM chooses by the name, the types and this sentence. It never sees the code.",
+        lesson: "/ai/langchain",
+      },
+      {
+        ask: "A payment must always be approved by a person. Where do you put this rule?",
+        options: ["In the prompt, in capital letters", "In the description of the tool", "In the graph, as a step before paying"],
+        answer: 2,
+        why: "An LLM may ignore a sentence. It can't take a way that does not exist.",
+        lesson: "/ai/langgraph",
+      },
+    ],
+    challenges: [
+      {
+        title: "What does the chatbot cost?",
+        task: "Your handbook has 200 pages, with about 600 tokens each. 1,000 customers ask one question a day. Say 1 million tokens cost $1. What do you pay a day if you send the whole handbook each time? And with RAG, if you send four parts of 300 tokens?",
+        solution: [
+          "The handbook has 200 × 600 = 120,000 tokens. A thousand questions make 120 million tokens, so $120 a day.",
+          "Four parts have 1,200 tokens. A thousand questions make 1.2 million tokens, so $1.20 a day. That is a hundredth.",
+          "The questions, the answers and the embeddings cost something too, but little next to this. Look up the real prices: answers usually cost more for each token than questions, and providers often charge less for a beginning that stays the same.",
+        ],
+        lesson: "/ai/retrieval-augmented-generation",
+      },
+      {
+        title: "Find the holes in this agent",
+        task: "A colleague shows you an agent that answers mails to the company. What can go wrong? There are at least four holes.",
+        given: `messages = [{"role": "user", "content": mail.text}]
+while True:
+    reply = llm(messages, tools)
+    if "tool" not in reply:
+        break
+    result = eval(f"{reply['tool']}(**{reply['args']})")
+    messages.append({"role": "tool", "content": str(result)})
+send_mail(mail.sender, reply["text"])`,
+        solution: [
+          "There is no limit. If the LLM keeps asking for tools, the loop runs, and costs money, for ever.",
+          "It uses eval, so whatever the LLM writes is run as a program. Look the tool up by its name in a fixed list instead.",
+          "The mail comes from a stranger, and its text can give orders to the LLM. So the agent must have only tools that are harmless even if a stranger chooses what they do.",
+          "The answer goes out without anybody reading it. Let a person approve it, at least at first.",
+          "Also: the reply of the LLM is never added to the messages, so it does not know what it has asked for. And if a tool fails, the whole program ends.",
+        ],
+        lesson: "/ai/ai-agents",
+      },
+      {
+        title: "It gives wrong answers",
+        task: "Your RAG chatbot says that returns are possible within 14 days. The handbook says 30. In which order do you look for the mistake?",
+        solution: [
+          "First look at the parts that were found for this question. If the rule about 30 days is not among them, the search is the problem, and no better model will help.",
+          "Perhaps an old handbook with 14 days is still in the store. Or the rule was cut in two. Or customers say “send back”, and only the search by words was used.",
+          "If the right part was there, look at the prompt. Does it say to answer only from the texts? Were there so many parts that the right one got lost? Did two of them say different things?",
+          "Then write the question and the right answer into a list, and run this list after every change. Otherwise you repair one answer and break three others.",
+        ],
+        lesson: "/ai/retrieval-augmented-generation",
+      },
+    ],
+  },
 ];

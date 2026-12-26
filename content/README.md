@@ -64,6 +64,10 @@ Never write a voltage or current by hand: `lib/circuit.ts` works them out. Give 
 
 Tell them from the side of the defender: how the attack works, why it was possible, what closes the hole, and a second wall. Show attacks only on the made-up systems of the lesson, never against real products or addresses, and never more than is needed to understand the defence. Whatever belongs to the attacker is red. `security.ts` has `theatre()` for the machines, `note()` for messages with words on them, and tables. Fingerprints, codes and keys must be real: `tests/security.test.ts` calculates them again, and compares the small SQL model with a real database.
 
+## AI lessons
+
+`tests/ai.test.ts` runs the small models of the lessons: the tokenizer, the word game, the searches, the agent loop and the graph. Say when something is made up or simpler than the real thing. Numbers about real tokenizers and names from LangChain and LangGraph go out of date: look them up in the official documentation, run the printed code with the current version, and say in the lesson which version it was. `ai.ts` has the block for an LLM, which is a program and not a machine.
+
 ## Questions
 
 Every lesson has `questions`, each asked at the step with the title `after`. Ask about what the next step shows, never about what this step already says. Two or three short answers, one of them right, and a reason that is worth reading. Put the right answer in a different place each time.
