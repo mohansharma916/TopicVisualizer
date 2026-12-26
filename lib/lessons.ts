@@ -25,6 +25,14 @@ import { lesson as http } from "@/content/protocols/http";
 import { lesson as tcp } from "@/content/protocols/tcp";
 import { lesson as tls } from "@/content/protocols/tls";
 import { lesson as udp } from "@/content/protocols/udp";
+import { lesson as crossSiteRequestForgery } from "@/content/security/cross-site-request-forgery";
+import { lesson as crossSiteScripting } from "@/content/security/cross-site-scripting";
+import { lesson as digitalSignatures } from "@/content/security/digital-signatures";
+import { lesson as passwordHashing } from "@/content/security/password-hashing";
+import { lesson as publicKeyEncryption } from "@/content/security/public-key-encryption";
+import { lesson as rateLimiting } from "@/content/security/rate-limiting";
+import { lesson as sqlInjection } from "@/content/security/sql-injection";
+import { lesson as twoFactorCodes } from "@/content/security/two-factor-codes";
 import { lesson as caching } from "@/content/system-design/caching";
 import { lesson as howARequestTravels } from "@/content/system-design/how-a-request-travels";
 import { lesson as loadBalancing } from "@/content/system-design/load-balancing";
@@ -69,6 +77,14 @@ export const lessons: Lesson[] = [
   voltageDivider,
   capacitorCharging,
   transistorSwitch,
+  passwordHashing,
+  twoFactorCodes,
+  publicKeyEncryption,
+  digitalSignatures,
+  sqlInjection,
+  crossSiteScripting,
+  crossSiteRequestForgery,
+  rateLimiting,
 ];
 
 export const findLesson = (subject: string, slug: string) =>

@@ -32,4 +32,11 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
     intro:
       "Electronics is about guiding tiny charges through a loop. In these lessons you see them move, and every number is calculated for the circuit you are looking at. Drag the sliders and try to break things: here, it costs nothing. New to this? Take them in order.",
   },
+  security: {
+    seoTitle: "Learn Cybersecurity Visually, Step by Step",
+    description:
+      "Free animated lessons on password hashing, two-factor codes, encryption, SQL injection, XSS and CSRF. See each attack, then what stops it.",
+    intro:
+      "Security is about what happens when somebody does not play by the rules. These lessons show an attack from the side of the defender: how it works, why it was possible, and what closes the hole. Whatever belongs to the attacker is red. Try things only on what is yours.",
+  },
 };

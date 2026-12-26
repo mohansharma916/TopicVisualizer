@@ -55,6 +55,10 @@ Tell the lesson with `story()` from `network.ts`: each `step()` may add packets,
 
 Never write a voltage or current by hand: `lib/circuit.ts` works them out. Give `input` a `range` to make sliders. They call `build` while the learner drags, and every step is computed again, so write texts that stay true over the whole range. The number of steps must not change. `circuits.ts` has the parts and the wires, whose dots move with the current. The schematic view is drawn from the same scene: give each part a `facing`, the way current goes through it.
 
+## Security lessons
+
+Tell them from the side of the defender: how the attack works, why it was possible, what closes the hole, and a second wall. Show attacks only on the made-up systems of the lesson, never against real products or addresses, and never more than is needed to understand the defence. Whatever belongs to the attacker is red. `security.ts` has `theatre()` for the machines, `note()` for messages with words on them, and tables. Fingerprints, codes and keys must be real: `tests/security.test.ts` calculates them again, and compares the small SQL model with a real database.
+
 ## Questions
 
 Every lesson has `questions`, each asked at the step with the title `after`. Ask about what the next step shows, never about what this step already says. Two or three short answers, one of them right, and a reason that is worth reading. Put the right answer in a different place each time.

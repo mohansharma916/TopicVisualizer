@@ -1,7 +1,7 @@
 # TopicVisualizer Roadmap
 
 One site that teaches many technical subjects through animated, step-by-step visuals.
-Four subjects: Algorithms, System Design, Protocols, Electronics.
+Five subjects: Algorithms, System Design, Protocols, Electronics, Cybersecurity.
 
 Phases are in order. A phase is finished only when every item under **Done when** is true.
 
@@ -408,7 +408,7 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 - [x] "Predict the next step" questions inside lessons: two in each
 - [x] Practice problems and challenges: one page for each subject
-- [x] Comparison pages: seven
+- [x] Comparison pages: nine
 - [x] Embeddable player: `/embed/<subject>/<lesson>`, with a line to copy on every lesson page
 - [ ] After launch: see which of these are used, and remove the others. Answers are counted as "Question answered"; the rest shows in page views
 - [ ] Languages: decided against for now, English only
@@ -416,11 +416,20 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 **Done when:** each addition is measured and kept only if learners use it.
 
+### Phase 10: Cybersecurity
+
+- [x] Fifth subject, told from the side of the defender
+- [x] First eight lessons: Password Hashing, Two-Factor Codes, Public-Key Encryption, Digital Signatures, SQL Injection, Cross-Site Scripting, Cross-Site Request Forgery, Rate Limiting
+- [x] Practice page, two comparisons and a web security checklist
+- [ ] Next: Man in the Middle, Phishing and Passkeys, Firewalls, Access Control, Sessions, Supply Chain Attacks
+
+**Done when:** every hash, code and key is calculated again by the tests, and each attack is shown together with what stops it.
+
 ---
 
 ## 9. Curriculum
 
-Target: 100 lessons. **Bold** lessons are in the first public launch.
+Target: 114 lessons. **Bold** lessons are in the first public launch.
 
 ### Algorithms (42)
 
@@ -465,7 +474,10 @@ Target: 100 lessons. **Bold** lessons are in the first public launch.
 | Control | Switches, Transistor as a Switch, Transistor as an Amplifier, Light Sensor |
 | Digital | Logic Gates, 555 Timer |
 
----|---|
+### Cybersecurity (14)
+
+| Section | Lessons |
+|---|---|
 | Passwords and logins | Password Hashing, Two-Factor Codes, Sessions, Phishing and Passkeys |
 | Encryption | Public-Key Encryption, Digital Signatures, Man in the Middle |
 | Attacks on websites | SQL Injection, Cross-Site Scripting, Cross-Site Request Forgery, Access Control, Supply Chain Attacks |

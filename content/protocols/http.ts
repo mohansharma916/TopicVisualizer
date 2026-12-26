@@ -232,5 +232,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/protocols/tls", why: "How the same messages are hidden from everyone on the way: the S in HTTPS." },
     { path: "/system-design/caching", why: "Keeping copies, and knowing when they are out of date." },
+    { path: "/security/cross-site-request-forgery", why: "What can go wrong because browsers send cookies by themselves." },
   ],
 };

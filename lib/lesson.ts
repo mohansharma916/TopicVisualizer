@@ -5,6 +5,7 @@ export const subjects = {
   "system-design": "System Design",
   protocols: "Protocols",
   electronics: "Electronics",
+  security: "Cybersecurity",
 };
 export type Subject = keyof typeof subjects;
 

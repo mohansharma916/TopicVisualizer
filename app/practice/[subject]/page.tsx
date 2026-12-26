@@ -66,10 +66,15 @@ export default async function PracticePage(props: Props) {
       </section>
       <section>
         <h2>Challenges</h2>
-        {challenges.map(({ title, task, solution, code, lesson }) => (
+        {challenges.map(({ title, task, given, solution, code, lesson }) => (
           <article key={title} className={styles.challenge}>
             <h3>{title}</h3>
             <p>{task}</p>
+            {given && (
+              <pre tabIndex={0}>
+                <code>{given}</code>
+              </pre>
+            )}
             <details>
               <summary>Show a solution</summary>
               {solution.map((text) => (

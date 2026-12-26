@@ -8,7 +8,7 @@ export type Practice = {
   /** Each with the address of the lesson that explains it. */
   questions: (Question & { lesson: string })[];
   /** Larger tasks to think about, with a worked solution. */
-  challenges: { title: string; task: string; solution: string[]; code?: string; lesson: string }[];
+  challenges: { title: string; task: string; /** Code that belongs to the task. */ given?: string; solution: string[]; code?: string; lesson: string }[];
 };
 
 export const practicePath = ({ subject }: Pick<Practice, "subject">) => `/practice/${subject}`;
@@ -371,6 +371,99 @@ curl -v https://shop.example/`,
           "The divider lets 9 V divided by 15 kΩ flow, which is 0.6 mA. 500 divided by 0.6 is 833 hours. After 35 days the battery is empty, although nothing ever happened. This is why devices switch such parts off when they are not needed.",
         ],
         lesson: "/electronics/ohms-law",
+      },
+    ],
+  },
+  {
+    subject: "security",
+    seoTitle: "Cybersecurity Practice: Questions and Challenges",
+    description:
+      "Test yourself on passwords, encryption, SQL injection, XSS and CSRF. Quick questions with reasons, and three tasks: review a login, read a link.",
+    intro: "Six quick questions, then three tasks from the side of the defender: find the holes in a login, judge a message, and plan a safe way back in.",
+    questions: [
+      {
+        ask: "You click “forgot my password”, and a site sends you your old one. What does this tell you?",
+        options: ["The site stores passwords readable", "The site has a very good memory", "Your password was weak"],
+        answer: 0,
+        why: "From a proper hash, nobody can get the password back, not even the site. Never use that password again.",
+        lesson: "/security/password-hashing",
+      },
+      {
+        ask: "Two people have the same password, but the stored fingerprints differ. Why?",
+        options: ["One of them is wrong", "Each has a different salt", "The hash function is random"],
+        answer: 1,
+        why: "The salt is mixed in before the fingerprint is made, and it is different for everyone.",
+        lesson: "/security/password-hashing",
+      },
+      {
+        ask: "You search a shop for O'Neil, and get a database error. What is probably wrong?",
+        options: ["The shop has no such product", "The database is too busy", "Your text is glued into a command"],
+        answer: 2,
+        why: "The quote in the name ended the value. The same hole lets an attacker add commands.",
+        lesson: "/security/sql-injection",
+      },
+      {
+        ask: "You want to send Ben a secret. Which key do you lock it with?",
+        options: ["Your private key", "Ben's public key", "Ben's private key"],
+        answer: 1,
+        why: "Then only his private key opens it, and he has never given that to anyone.",
+        lesson: "/security/public-key-encryption",
+      },
+      {
+        ask: "Somebody writes <b>hi</b> in a comment, and the page shows hi in bold. Is that a problem?",
+        options: ["Yes, the page obeys what visitors write", "No, it only looks nicer"],
+        answer: 0,
+        why: "If <b> works, <script> may work too. The comment should have appeared just as it was typed.",
+        lesson: "/security/cross-site-scripting",
+      },
+      {
+        ask: "On a site, opening the link /delete?photo=7 deletes a photo. What can another site do?",
+        options: ["Nothing, it does not know your password", "Read all your photos", "Delete your photo when you visit it"],
+        answer: 2,
+        why: "It only has to lead your browser to that link. The browser adds your cookie by itself.",
+        lesson: "/security/cross-site-request-forgery",
+      },
+    ],
+    challenges: [
+      {
+        title: "Review this login",
+        task: "A friend shows you the login of a new shop, and asks if it is safe. There are at least five holes in these lines. Which ones do you find?",
+        given: `@app.get("/login")
+def login(name, password):
+    user = db.execute(
+        f"SELECT * FROM users WHERE name = '{name}' "
+        f"AND password = '{password}'").fetchone()
+    if user:
+        return f"<h1>Welcome {name}</h1>"
+    return f"<p>Wrong password for {name}</p>"`,
+        solution: [
+          "It is a GET request, so the password stands in the address. From there it gets into the browser's history and into log files. Use POST.",
+          "Name and password are glued into the SQL command. Whoever types ' OR '1'='1 is let in. Send them as separate values.",
+          "The password is compared inside the database, so it is stored readable. Store a salt and a slow hash.",
+          "The name goes into the page without escaping, so a link with a script in the name runs it. Escape it.",
+          "Nothing counts wrong tries, so a program can guess for ever. Add a limit. And even then, one second factor would protect people whose password is known.",
+        ],
+        lesson: "/security/sql-injection",
+      },
+      {
+        title: "A message from your bank",
+        task: "You get a text message: “Your account is blocked! Confirm within 2 hours: https://yourbank.example.login-check.test/confirm”. What do you check, and what do you do?",
+        solution: [
+          "Read the name of a site from its end, up to the first single slash. Here it ends in login-check.test. That is the site, and whoever owns it can put anything in front, also the name of your bank.",
+          "The hurry is a sign as well. It should stop you from thinking.",
+          "Do not follow the link, and do not answer. Open your bank as you always do, or call the number on your card. A password manager or a passkey helps too: neither offers anything on a site with another name.",
+        ],
+        lesson: "/security/two-factor-codes",
+      },
+      {
+        title: "Plan “forgot my password”",
+        task: "Your site needs a way back in for people who forgot their password. It must not become a way in for others. What do you send, what do you store, and what do you answer?",
+        solution: [
+          "Send a link with a long random number to the address you already know. It works once, and only for a short time, such as an hour. Never send a password.",
+          "Store only a fingerprint of that number. If somebody steals the table, the links in it are useless. Here a fast hash is fine, because nobody can guess a long random number.",
+          "Always answer the same: “If we know this address, we have sent a message.” Otherwise anyone can find out who is a customer. Limit how often it can be used, and after a change, log out all other devices.",
+        ],
+        lesson: "/security/rate-limiting",
       },
     ],
   },

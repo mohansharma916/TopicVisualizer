@@ -263,4 +263,78 @@ export const comparisons: CheatSheet[] = [
       },
     ],
   },
+  {
+    slug: "hashing-vs-encryption",
+    subject: "security",
+    title: "Hashing vs Encryption",
+    seoTitle: "Hashing vs Encryption: The Difference",
+    description:
+      "Encryption can be undone with a key, a hash cannot be undone at all. Compare what each is for, and why passwords must be hashed.",
+    intro:
+      "Encryption hides a text so that somebody with the key can read it again. Hashing makes a short fingerprint, and there is no way back. Encrypt what you need to read later. Hash what you only need to recognise.",
+    cover: "/security/password-hashing",
+    compared: ["/security/password-hashing", "/security/public-key-encryption"],
+    tables: [
+      {
+        title: "Side by side",
+        columns: ["What", "Hashing", "Encryption"],
+        rows: [
+          ["Can you get the text back?", "No", "Yes, with the key"],
+          ["Needs a key", "No", "Yes"],
+          ["Length of the result", "Always the same", "Grows with the text"],
+          ["Same text, same result?", "Yes. That is why passwords get a salt", "No, if it is done right"],
+          ["Shows changes", "Yes, if you got the hash in a safe way", "Only some methods, such as AES-GCM"],
+          ["Examples", "SHA-256, Argon2id", "AES, RSA, ChaCha20"],
+        ],
+      },
+      {
+        title: "Which one to use",
+        columns: ["You want to", "Use"],
+        rows: [
+          ["Store passwords", "A slow hash with a salt, such as Argon2id"],
+          ["Send a message that only Ben can read", "Encryption"],
+          ["Store a phone number you must call later", "Encryption"],
+          ["Check that a download is complete", "A hash, such as SHA-256"],
+          ["Prove who made a file", "A signature, which uses both ideas"],
+        ],
+        note: "Base64 is neither of the two. It only writes bytes as letters, and anyone can read them back.",
+      },
+    ],
+  },
+  {
+    slug: "symmetric-vs-public-key-encryption",
+    subject: "security",
+    title: "Symmetric vs Public-Key",
+    seoTitle: "Symmetric vs Asymmetric Encryption Compared",
+    description:
+      "One shared key is fast but hard to hand over. Two keys solve that but are slow. See how they differ, and why HTTPS uses both ideas together.",
+    intro:
+      "Symmetric encryption uses one key for locking and opening. Public-key encryption, also called asymmetric, has one key for each. The first is fast, the second lets strangers start. Real systems use both together.",
+    cover: "/security/public-key-encryption",
+    compared: ["/security/public-key-encryption", "/protocols/tls"],
+    tables: [
+      {
+        title: "Side by side",
+        columns: ["What", "Symmetric", "Public-key"],
+        rows: [
+          ["Keys", "One, and both sides have it", "Two: one is public, one is private"],
+          ["Getting the key to the other side", "The hard part", "Easy, it may be seen"],
+          ["Speed", "Very fast", "Slow"],
+          ["Usual length of a key", "128 or 256 bits", "2,048 bits or more for RSA, 256 for elliptic curves"],
+          ["Can it sign?", "No, both sides have the same key", "Yes, with the private key"],
+          ["Examples", "AES, ChaCha20", "RSA, elliptic curves"],
+        ],
+      },
+      {
+        title: "Which one to use",
+        columns: ["You want to", "Use"],
+        rows: [
+          ["Lock the disk of your laptop", "Symmetric"],
+          ["Agree on a key with a stranger", "Public-key"],
+          ["Send a film in secret", "Both: a public key for the small key, that one for the film"],
+          ["Prove that an update is genuine", "Public-key, as a signature"],
+        ],
+      },
+    ],
+  },
 ];

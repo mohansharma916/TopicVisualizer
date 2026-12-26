@@ -229,4 +229,55 @@ export const cheatSheets: CheatSheet[] = [
       },
     ],
   },
+  {
+    slug: "web-security",
+    subject: "security",
+    title: "Web Security Checklist",
+    seoTitle: "Web Security Cheat Sheet: Attacks and Defences",
+    description:
+      "The common attacks on websites and what stops each one, plus a checklist for logins, cookies and headers, with animated lessons.",
+    intro:
+      "Most break-ins use a few well-known mistakes. This page lists them with the defence that really closes the hole, and a second wall in case somebody forgets the first.",
+    cover: "/security/sql-injection",
+    tables: [
+      {
+        title: "Attacks and what stops them",
+        columns: ["Attack", "What happens", "What stops it", "Second wall"],
+        rows: [
+          [lesson("SQL injection", "sql-injection", "security"), "Typed text becomes a database command", "Parameterised queries", "A database account with few rights"],
+          [lesson("Cross-site scripting", "cross-site-scripting", "security"), "Text from a visitor runs as a program", "Escape text where it goes out", "Content security policy"],
+          [lesson("Request forgery", "cross-site-request-forgery", "security"), "Another site sends orders with your cookie", "A token in every form", "SameSite cookies"],
+          [lesson("Stolen password table", "password-hashing", "security"), "All passwords can be read or guessed", "A slow hash with a salt", "A second factor"],
+          [lesson("Guessing passwords", "rate-limiting", "security"), "A program tries many of them", "Limits for each address and account", "A second factor"],
+          [lesson("Reading along", "tls", "protocols"), "Others on the network see everything", "HTTPS on every page", "Strict-Transport-Security"],
+          ["Looking at other people's pages", "/order/7 becomes /order/8 in the address", "Check on the server who may see it, every time", "Numbers that cannot be guessed"],
+          ["Old libraries", "A known hole is used", "Update often", "Use fewer of them"],
+        ],
+        note: "Missing checks on who may see or do something come first in the OWASP Top 10 of 2025, the best-known list of such mistakes.",
+      },
+      {
+        title: "Settings worth having",
+        columns: ["Setting", "Value to start with", "What it does"],
+        rows: [
+          ["Login cookie", "Secure; HttpOnly; SameSite=Lax", "Only over HTTPS, hidden from scripts, kept from other sites"],
+          ["Strict-Transport-Security", "max-age=31536000", "The browser uses only HTTPS for a year"],
+          ["Content-Security-Policy", "default-src 'self'", "Runs and loads only what comes from your own site"],
+          ["X-Content-Type-Options", "nosniff", "The browser does not guess what a file is"],
+          ["Referrer-Policy", "strict-origin-when-cross-origin", "Other sites do not see your full addresses"],
+        ],
+        note: "Try a content security policy with Content-Security-Policy-Report-Only first. It reports what would break, without breaking it.",
+      },
+      {
+        title: "Checklist for a login",
+        columns: ["Do", "Do not"],
+        rows: [
+          ["Allow long passwords, and let people paste them", "Ask for a special character and a new password every few months"],
+          ["Refuse passwords that are known from thefts", "Store or log a password anywhere"],
+          ["Say “name or password is wrong”", "Say which of the two is wrong"],
+          [lesson("Offer passkeys or a second factor", "two-factor-codes", "security"), "Rely on questions such as your first pet"],
+          ["Give a new session number after the login", "Put it into the address"],
+        ],
+      },
+    ],
+  },
 ];

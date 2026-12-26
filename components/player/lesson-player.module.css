@@ -44,6 +44,10 @@
   --accent: var(--electronics);
 }
 
+.player[data-subject="security"] {
+  --accent: var(--security);
+}
+
 .player button {
   min-height: 44px;
   padding: 0 var(--space-4);

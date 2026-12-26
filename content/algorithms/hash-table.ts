@@ -285,5 +285,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/system-design/sharding", why: "The same calculation picks a whole machine instead of a bucket." },
     { path: "/algorithms/arrays", why: "Buckets are quick to reach because they are places in an array." },
+    { path: "/security/password-hashing", why: "Hashing with another goal: storing passwords so that nobody can read them." },
   ],
 };
