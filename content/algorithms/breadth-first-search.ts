@@ -285,4 +285,9 @@ export const lesson: Lesson = {
       ],
     },
   ],
+  keywords: ["bfs", "graph", "queue", "shortest path", "level order"],
+  related: [
+    { path: "/algorithms/linked-list", why: "How a queue can add at the back and take from the front quickly." },
+    { path: "/algorithms/binary-tree-traversal", why: "The depth-first way to visit everything." },
+  ],
 };

@@ -18,8 +18,8 @@ function toggleTheme() {
 
 export function ThemeToggle() {
   return (
-    <button type="button" className={styles.toggle} onClick={toggleTheme}>
-      Switch theme
+    <button type="button" className={styles.toggle} aria-label="Switch theme" onClick={toggleTheme}>
+      <span>Switch </span>theme
     </button>
   );
 }

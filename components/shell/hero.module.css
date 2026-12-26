@@ -1,0 +1,30 @@
+.scene {
+  position: relative;
+  height: clamp(240px, 46vw, 460px);
+}
+
+.scene button {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--text);
+  border-radius: 22px;
+  background: var(--bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  border-radius: 26px;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-decoration: none;
+}

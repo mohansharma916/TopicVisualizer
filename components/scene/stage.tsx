@@ -5,60 +5,15 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   drawOrder,
   frameScene,
-  restPose,
   restPoses,
   shapes,
   viewBox,
   type Entity,
-  type Poses,
   type Scene,
 } from "@/lib/scene";
 import { planTransition, type Frame } from "@/lib/transition";
+import { Layers } from "./picture";
 import styles from "./stage.module.css";
-
-function EntityShape({ entity, poses }: { entity: Entity; poses: Poses }) {
-  const attributes = shapes(entity, restPose(entity), poses);
-  switch (entity.kind) {
-    case "block":
-      return (
-        <g data-id={entity.id} data-tone={entity.tone ?? "base"} className={styles.block}>
-          <polygon className={styles.left} {...attributes[0]} />
-          <polygon className={styles.right} {...attributes[1]} />
-          <polygon className={styles.top} {...attributes[2]} />
-          <text {...attributes[3]} data-long={(entity.text?.length ?? 0) > 2 || undefined}>
-            {entity.text}
-          </text>
-        </g>
-      );
-    case "platform":
-      return (
-        <g data-id={entity.id} className={styles.platform}>
-          <polygon {...attributes[0]} />
-        </g>
-      );
-    case "arrow":
-      return (
-        <g data-id={entity.id} data-tone={entity.tone} className={styles.arrow}>
-          <polygon {...attributes[0]} />
-        </g>
-      );
-    case "pointer":
-      return (
-        <g data-id={entity.id} className={styles.words}>
-          <path d="M0 -28 L-9 -44 H9 Z" {...attributes[0]} />
-          <text y="-52" {...attributes[1]}>
-            {entity.text}
-          </text>
-        </g>
-      );
-    case "label":
-      return (
-        <g data-id={entity.id} className={styles.words}>
-          <text {...attributes[0]}>{entity.text}</text>
-        </g>
-      );
-  }
-}
 
 /** Skips unchanged values, so the browser only redraws what moved. */
 function setAttribute(element: Element, name: string, value: string) {
@@ -142,17 +97,9 @@ export function Stage({ scene, description, from, speed = 1 }: StageProps) {
     return () => clock.stop();
   }, [scene, entities, rest, speed]);
 
-  const poses = new Map(entities.map((e) => [e.id, restPose(e)]));
-  const byId = new Map(entities.map((e) => [e.id, e]));
-  const draw = (entity: Entity) => <EntityShape key={entity.id} entity={entity} poses={poses} />;
-  const blocks = drawOrder(entities.filter((e) => e.kind === "block").map((e) => e.id), poses);
-
   return (
     <svg ref={svg} className={styles.stage} viewBox={viewBox(rest.view)} role="img" aria-label={description}>
-      <g>{entities.filter((e) => e.kind === "platform").map(draw)}</g>
-      <g>{entities.filter((e) => e.kind === "arrow").map(draw)}</g>
-      <g data-layer="blocks">{blocks.map((id) => draw(byId.get(id)!))}</g>
-      <g>{entities.filter((e) => e.kind === "label" || e.kind === "pointer").map(draw)}</g>
+      <Layers entities={entities} />
     </svg>
   );
 }

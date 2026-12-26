@@ -38,6 +38,10 @@ export type Lesson = {
   code: string[];
   steps: Step[];
   notes: Note[];
+  /** Other words people search for. */
+  keywords: string[];
+  /** Lessons worth reading next, by address, and why. */
+  related: { path: string; why: string }[];
   /** Fields for learners to try their own values. The lesson file must then export a `build` function. */
   input?: { name: string; label: string; value: string }[];
 };
@@ -45,3 +49,6 @@ export type Lesson = {
 export type BuildSteps = (values: Record<string, string>) => { steps: Step[] } | { error: string };
 
 export const lessonPath = (lesson: Pick<Lesson, "subject" | "slug">) => `/${lesson.subject}/${lesson.slug}`;
+
+/** What the header, search and lesson lists need. Small, because every page carries it. */
+export type LessonLink = { path: string; title: string; subject: Subject; keywords: string[]; steps: number };

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/player/lesson-player";
-import { lessonPath } from "@/lib/lesson";
-import { findLesson, lessons } from "@/lib/lessons";
-import { siteUrl } from "@/lib/site";
+import { JsonLd } from "@/components/shell/json-ld";
+import { FinishedCount, LessonList } from "@/components/shell/lesson-list";
+import { lessonPath, subjects } from "@/lib/lesson";
+import { findLesson, lessonLinks, lessons } from "@/lib/lessons";
+import { absolute, breadcrumbs, siteName } from "@/lib/site";
 import styles from "./page.module.css";
 
 export const dynamicParams = false;
@@ -24,32 +27,46 @@ export async function generateMetadata({ params }: PageProps<"/[subject]/[lesson
     title: { absolute: lesson.seoTitle },
     description: lesson.description,
     alternates: { canonical: url },
-    openGraph: { type: "article", url, title: lesson.seoTitle, description: lesson.description },
-    twitter: { card: "summary_large_image" },
+    openGraph: { type: "article", siteName, url, title: lesson.seoTitle, description: lesson.description },
   };
 }
 
 export default async function LessonPage({ params }: PageProps<"/[subject]/[lesson]">) {
-  const { notes, ...lesson } = await lessonFrom(params);
+  const { notes, related, keywords, ...lesson } = await lessonFrom(params);
+  const path = lessonPath(lesson);
+  const subject = subjects[lesson.subject];
+  const siblings = lessonLinks.filter((link) => link.subject === lesson.subject);
+  const at = siblings.findIndex((link) => link.path === path);
+  const [previous, next] = [siblings[at - 1], siblings[at + 1]];
   const structuredData = {
-    "@context": "https://schema.org",
     "@type": "LearningResource",
     name: lesson.title,
     description: lesson.description,
-    url: new URL(lessonPath(lesson), siteUrl).href,
+    url: absolute(path),
     learningResourceType: "Interactive lesson",
     teaches: lesson.title,
+    keywords,
     inLanguage: "en",
     isAccessibleForFree: true,
   };
 
   return (
     <main className={styles.main}>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+      <JsonLd data={structuredData} />
+      <JsonLd data={breadcrumbs([{ name: subject, path: `/${lesson.subject}` }, { name: lesson.title, path }])} />
+      <nav className={styles.sidebar} aria-label={`${subject} lessons`}>
+        <LessonList lessons={siblings} />
+        <FinishedCount lessons={siblings} />
+      </nav>
+      <LessonPlayer
+        key={path}
+        lesson={lesson}
+        next={
+          next
+            ? { path: next.path, label: `Next lesson: ${next.title}` }
+            : { path: `/${lesson.subject}`, label: `See all ${subject} lessons` }
+        }
       />
-      <LessonPlayer lesson={lesson} />
       <article className={styles.notes}>
         <section>
           <h2>{lesson.title}, step by step</h2>
@@ -85,6 +102,21 @@ export default async function LessonPage({ params }: PageProps<"/[subject]/[less
             ))}
           </section>
         ))}
+        <section>
+          <h2>Where to go next</h2>
+          <ul className={styles.related}>
+            {related.map((link) => (
+              <li key={link.path}>
+                <Link href={link.path}>{lessonLinks.find(({ path }) => path === link.path)!.title}</Link>
+                <p>{link.why}</p>
+              </li>
+            ))}
+          </ul>
+          <nav className={styles.neighbours} aria-label="Previous and next lesson">
+            {previous && <Link href={previous.path}>Previous lesson: {previous.title}</Link>}
+            {next && <Link href={next.path}>Next lesson: {next.title}</Link>}
+          </nav>
+        </section>
       </article>
     </main>
   );

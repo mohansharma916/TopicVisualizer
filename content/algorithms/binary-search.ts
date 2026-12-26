@@ -278,4 +278,9 @@ export const lesson: Lesson = {
       ],
     },
   ],
+  keywords: ["find", "sorted array", "log n", "divide"],
+  related: [
+    { path: "/algorithms/merge-sort", why: "Binary search needs a sorted list. This is one way to get it." },
+    { path: "/algorithms/binary-tree-traversal", why: "The same halving idea, built into the shape of the data." },
+  ],
 };

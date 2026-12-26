@@ -264,8 +264,8 @@ Phases overlap by about 30%. A normal step settles within 1.8 seconds. A long jo
 - [x] The full text of every step in the HTML, shown as a readable "Lesson notes" section under the player
 - [x] Steps use `#step-3` links, so they never create duplicate pages
 - [x] Unique title, description and canonical URL for each page
-- [ ] `sitemap.ts` and `robots.ts` generated from the lesson list
-- [ ] Structured data: `BreadcrumbList` on all pages, `LearningResource` on lessons, `Course` on subject pages
+- [x] `sitemap.ts` and `robots.ts` generated from the lesson list
+- [x] Structured data: `BreadcrumbList` on all pages, `LearningResource` on lessons, `Course` on subject pages
 - [x] A share image per lesson, showing its own scene
 - [x] One `h1` per page, note sections as `h2`, steps as `h3`
 - [x] SVG stages have a text title and description
@@ -352,13 +352,13 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 4: The site around the lessons
 
-- [ ] Home page with a live animated scene
-- [ ] Subject pages
-- [ ] Sidebar, saved progress, "continue where you left off"
-- [ ] Search with ⌘K
-- [ ] Previous, next and related lessons
-- [ ] Sitemap, structured data, share images
-- [ ] Privacy-friendly analytics: lesson started, step reached, lesson finished
+- [x] Home page with a live animated scene
+- [x] Subject pages
+- [x] Sidebar, saved progress, "continue where you left off"
+- [x] Search with ⌘K
+- [x] Previous, next and related lessons
+- [x] Sitemap, structured data, share images
+- [x] Privacy-friendly analytics: lesson started, step reached, lesson finished
 
 **Done when:** a visitor landing on any lesson from Google can find the next one, and Lighthouse SEO and accessibility both score at least 95.
 

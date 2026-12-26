@@ -9,6 +9,16 @@
   transition: border-color var(--motion-press);
 }
 
+.toggle::first-letter {
+  text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+  .toggle span {
+    display: none;
+  }
+}
+
 .toggle:hover {
   border-color: var(--text-muted);
 }

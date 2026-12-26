@@ -284,4 +284,9 @@ export const lesson: Lesson = {
       ],
     },
   ],
+  keywords: ["sorting", "divide and conquer", "recursion", "n log n", "stable sort"],
+  related: [
+    { path: "/algorithms/binary-search", why: "Now that the list is sorted, search it in a few looks." },
+    { path: "/algorithms/binary-tree-traversal", why: "Another function that calls itself on each half." },
+  ],
 };

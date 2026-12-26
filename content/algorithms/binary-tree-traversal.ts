@@ -274,4 +274,9 @@ export const lesson: Lesson = {
       ],
     },
   ],
+  keywords: ["in-order", "pre-order", "post-order", "inorder", "preorder", "postorder", "recursion", "bst", "binary search tree", "dfs"],
+  related: [
+    { path: "/algorithms/breadth-first-search", why: "Visits level by level, with a queue instead of recursion." },
+    { path: "/algorithms/merge-sort", why: "Uses the same trick: solve the left, solve the right, combine." },
+  ],
 };

@@ -12,8 +12,9 @@ function subscribe(onChange: () => void) {
 }
 
 /** The current step, kept in the address as #step-3 so any step can be linked to. Counted from 0. */
-export function useStep(total: number) {
-  const hash = useSyncExternalStore(subscribe, () => location.hash, () => "");
+export function useStep(path: string, total: number) {
+  // When moving between lessons, the new one renders before the address changes. The old lesson's step is not ours.
+  const hash = useSyncExternalStore(subscribe, () => (location.pathname === path ? location.hash : ""), () => "");
   const wanted = Number(/^#step-(\d+)$/.exec(hash)?.[1] ?? 1) - 1;
   return Math.min(Math.max(wanted, 0), total - 1);
 }

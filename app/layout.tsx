@@ -1,8 +1,9 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Gabarito, Geist_Mono } from "next/font/google";
 import { Header } from "@/components/shell/header";
 import { motionCssVars } from "@/lib/motion";
-import { siteUrl } from "@/lib/site";
+import { siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const sans = Gabarito({ variable: "--font-sans", subsets: ["latin"] });
@@ -10,9 +11,11 @@ const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
-  title: { default: "TopicVisualizer", template: "%s | TopicVisualizer" },
+  title: { default: `${siteName}: Algorithms Explained in Moving Pictures`, template: `%s | ${siteName}` },
+  openGraph: { siteName, type: "website" },
+  twitter: { card: "summary_large_image" },
   description:
-    "Learn algorithms, system design, protocols and electronics through step-by-step animated visuals.",
+    "Free animated lessons that show how algorithms work. Go one step at a time, forwards or back, and try each one on your own numbers.",
 };
 
 // Runs before first paint so a saved theme never flashes. No saved theme means the system setting applies.
@@ -32,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <Header />
         {children}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

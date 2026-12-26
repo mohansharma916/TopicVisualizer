@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { Stage } from "@/components/scene/stage";
-import type { Lesson, Step } from "@/lib/lesson";
+import { lessonPath, subjects, type Lesson, type Step } from "@/lib/lesson";
+import { saveStep } from "@/lib/progress";
 import { OwnValues } from "./own-values";
 import { goToStep, useStep } from "./use-step";
 import styles from "./lesson-player.module.css";
@@ -14,10 +16,24 @@ const SWIPE = 50;
 /** Time to watch and read a step before Play moves on, in milliseconds. */
 const readingTime = (step: Step) => 2000 + `${step.text} ${step.callout?.text ?? ""}`.split(" ").length * 280;
 
-export function LessonPlayer({ lesson }: { lesson: Omit<Lesson, "notes"> }) {
+/** Moves to a step and, for the lesson's own steps, remembers how far the learner got. */
+function moveTo(step: number, total: number, saveAs: string | null) {
+  goToStep(step);
+  if (saveAs) saveStep(saveAs, step, total);
+}
+
+type Props = {
+  lesson: Omit<Lesson, "notes" | "related" | "keywords">;
+  /** Where to go after the last step. */
+  next: { path: string; label: string };
+};
+
+export function LessonPlayer({ lesson, next: nextPage }: Props) {
+  const path = lessonPath(lesson);
   const [ownSteps, setOwnSteps] = useState<Step[] | null>(null);
   const steps = ownSteps ?? lesson.steps;
-  const index = useStep(steps.length);
+  const saveAs = ownSteps ? null : path;
+  const index = useStep(path, steps.length);
   const step = steps[index];
   const isLast = index === steps.length - 1;
 
@@ -28,7 +44,7 @@ export function LessonPlayer({ lesson }: { lesson: Omit<Lesson, "notes"> }) {
 
   function go(to: number) {
     setPlaying(false);
-    if (to >= 0 && to < steps.length) goToStep(to);
+    if (to >= 0 && to < steps.length) moveTo(to, steps.length, saveAs);
   }
   const next = () => go(isLast ? 0 : index + 1);
   const replay = () => {
@@ -42,7 +58,7 @@ export function LessonPlayer({ lesson }: { lesson: Omit<Lesson, "notes"> }) {
   useEffect(() => {
     if (!playing) return;
     const timer = setTimeout(() => {
-      goToStep(index + 1);
+      moveTo(index + 1, steps.length, saveAs);
       if (index + 1 === steps.length - 1) setPlaying(false);
     }, readingTime(steps[index]) / speed);
     const pause = () => setPlaying(false);
@@ -51,12 +67,12 @@ export function LessonPlayer({ lesson }: { lesson: Omit<Lesson, "notes"> }) {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", pause);
     };
-  }, [playing, index, speed, steps]);
+  }, [playing, index, speed, steps, saveAs]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       const target = event.target as HTMLElement;
-      if (event.ctrlKey || event.metaKey || event.altKey || target.closest("input, select, textarea")) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || target.closest("input, select, textarea, dialog")) return;
       if (event.key === "ArrowRight") go(index + 1);
       else if (event.key === "ArrowLeft") go(index - 1);
       else if (event.key === "r" || event.key === "R") replay();
@@ -86,6 +102,9 @@ export function LessonPlayer({ lesson }: { lesson: Omit<Lesson, "notes"> }) {
   return (
     <section className={styles.player} data-subject={lesson.subject} aria-label={`${lesson.title}, interactive lesson`}>
       <div className={styles.column}>
+        <nav aria-label="Breadcrumb" className={styles.trail}>
+          <Link href={`/${lesson.subject}`}>{subjects[lesson.subject]}</Link>
+        </nav>
         <h1>{lesson.title}</h1>
         <p className={styles.intro}>{lesson.intro}</p>
         <div
@@ -150,6 +169,11 @@ export function LessonPlayer({ lesson }: { lesson: Omit<Lesson, "notes"> }) {
             <p className={styles.callout} data-kind={step.callout.kind}>
               <strong>{calloutTitles[step.callout.kind]}</strong> {step.callout.text}
             </p>
+          )}
+          {isLast && !ownSteps && (
+            <Link href={nextPage.path} className={styles.after}>
+              {nextPage.label}
+            </Link>
           )}
         </div>
 

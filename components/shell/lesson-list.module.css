@@ -1,0 +1,42 @@
+.group ul {
+  display: grid;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.subject {
+  padding: var(--space-2) var(--space-3);
+  font-weight: 700;
+}
+
+.group a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.group a:hover,
+.group a[aria-current] {
+  background: var(--surface);
+}
+
+.group a[aria-current] {
+  font-weight: 700;
+}
+
+.status {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.finished {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}

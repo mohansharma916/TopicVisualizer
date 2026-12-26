@@ -4,7 +4,8 @@ import { lesson as breadthFirstSearch } from "@/content/algorithms/breadth-first
 import { lesson as linkedList } from "@/content/algorithms/linked-list";
 import { lesson as mergeSort } from "@/content/algorithms/merge-sort";
 import { lesson as twoPointers } from "@/content/algorithms/two-pointers";
-import type { Lesson } from "./lesson";
+import { lessonPath, subjects, type Lesson, type LessonLink, type Subject } from "./lesson";
+import type { Entity, Scene } from "./scene";
 
 /** Every published lesson, in teaching order. */
 export const lessons: Lesson[] = [
@@ -18,3 +19,22 @@ export const lessons: Lesson[] = [
 
 export const findLesson = (subject: string, slug: string) =>
   lessons.find((lesson) => lesson.subject === subject && lesson.slug === slug);
+
+export const lessonLinks: LessonLink[] = lessons.map((lesson) => ({
+  path: lessonPath(lesson),
+  title: lesson.title,
+  subject: lesson.subject,
+  keywords: lesson.keywords,
+  steps: lesson.steps.length,
+}));
+
+/** Subjects with at least one lesson, in order. */
+export const openSubjects = (Object.keys(subjects) as Subject[]).filter((subject) =>
+  lessons.some((lesson) => lesson.subject === subject),
+);
+
+/** The picture that stands for a lesson: the first one where something is being looked at. */
+export function coverScene(lesson: Lesson): Scene {
+  const isActive = (entity: Entity) => entity.kind === "block" && entity.tone === "active";
+  return (lesson.steps.find((step) => step.scene.entities.some(isActive)) ?? lesson.steps[0]).scene;
+}

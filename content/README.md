@@ -1,9 +1,9 @@
 # Writing a lesson
 
-A lesson is one file. The player, page, search data and share image are built from it.
+A lesson is one file. The player, page, search, sitemap and share image are built from it.
 
 1. Create `content/<subject>/<slug>.ts` and export `lesson`. `algorithms/two-pointers.ts` is a good one to copy.
-2. Add it to the list in `lib/lessons.ts`. The order there is the teaching order.
+2. Add it to the list in `lib/lessons.ts`. The order there is the teaching order, and decides the previous and next lessons. The first lesson of a subject also needs that subject's text in `lib/subjects.ts`.
 3. Run `pnpm test`, then look at every step with `pnpm dev`.
 
 ## Steps
@@ -32,8 +32,13 @@ A scene lists everything on screen. The player works out the movement between tw
 
 List the fields in `input` and export `build`, which returns steps or an error message. The message should say what to type instead.
 
+## Finding the lesson
+
+- `keywords`: other words people would type for this topic, such as `bfs` for Breadth-First Search. Site search uses them.
+- `related`: one to three lessons worth reading next, each with a short reason.
+
 ## What the tests check for you
 
-Repeated ids, arrows to missing blocks, hidden numbers, text length, code lines that do not exist or do not fit, search title and description, and that the suggested values work.
+Repeated ids, arrows to missing blocks, hidden numbers, text length, code lines that do not exist or do not fit, search title and description, that related lessons exist, and that the suggested values work.
 
 They cannot check whether it is true or clear. Check facts against a textbook or specification, test the algorithm and the printed code, and ask someone new to the topic to explain it back.
