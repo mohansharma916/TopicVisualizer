@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/shell/json-ld";
 import { LessonCards } from "@/components/shell/lesson-cards";
 import { FinishedCount } from "@/components/shell/lesson-list";
+import { SheetLinks } from "@/components/shell/sheet-links";
+import { cheatSheets } from "@/content/cheatsheets";
 import { lessonPath, subjects } from "@/lib/lesson";
 import { lessonLinks, lessons, openSubjects } from "@/lib/lessons";
 import { absolute, breadcrumbs, siteName } from "@/lib/site";
@@ -61,6 +63,7 @@ export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
         <FinishedCount lessons={lessonLinks.filter((link) => link.subject === subject)} />
       </div>
       <LessonCards lessons={inSubject} />
+      <SheetLinks sheets={cheatSheets.filter((sheet) => sheet.subject === subject)} />
     </main>
   );
 }

@@ -323,7 +323,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["node", "pointer", "insert", "head", "next"],
   related: [
-    { path: "/algorithms/breadth-first-search", why: "Its queue is a classic use for a linked list." },
+    { path: "/algorithms/arrays", why: "The opposite trade: quick to reach, slow to insert." },
     { path: "/algorithms/binary-tree-traversal", why: "A tree is what you get when each node points to two others." },
   ],
 };

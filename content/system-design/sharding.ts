@@ -1,10 +1,8 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Entity, Scene, Tone } from "@/lib/scene";
-import { bars, count, counters, line, listing, readNumber } from "../kit";
+import { bars, count, counters, letterSum, letterSums, line, listing, readNames, readNumber } from "../kit";
 import { leftOf, machine, message, rightOf, type Place } from "../machines";
 
-/** Adds up a name's letters: A is 1, B is 2, up to Z for 26. Simple enough to check by hand. */
-export const letterSum = (name: string) => [...name.toUpperCase()].reduce((sum, letter) => sum + letter.charCodeAt(0) - 64, 0);
 export const shardFor = (name: string, shards: number) => letterSum(name) % shards;
 
 const people = ["Ann", "Ben", "Cat", "Dan", "Eve", "Jan", "Sam", "Zoe"];
@@ -53,7 +51,6 @@ const crowded = (): Scene => {
   };
 };
 
-const sums = (name: string) => [...name.toUpperCase()].map((letter) => letterSum(letter)).join(" + ");
 const moving = (users: string[], from: number, to: number) => users.filter((name) => shardFor(name, from) !== shardFor(name, to));
 const moved = moving(people, 3, 4);
 const by = (shards: number) => (name: string) => shardFor(name, shards);
@@ -83,7 +80,7 @@ const steps: Step[] = [
   },
   {
     title: "Let a calculation choose",
-    text: `Turn the name into a number, called a hash. We add up its letters, where A is 1 and Z is 26. Ann is ${sums("Ann")} = ${letterSum("Ann")}. Divide by 3 machines, and ${letterSum("Ann") % 3} is left over. So Ann lives in shard ${shardFor("Ann", 3)}.`,
+    text: `Turn the name into a number, called a hash. We add up its letters, where A is 1 and Z is 26. Ann is ${letterSums("Ann")} = ${letterSum("Ann")}. Divide by 3 machines, and ${letterSum("Ann") % 3} is left over. So Ann lives in shard ${shardFor("Ann", 3)}.`,
     scene: draw({ ...placed, users: ["Ann"], tone: () => "done" }),
     counters: counters({ [`${letterSum("Ann")} mod 3`]: shardFor("Ann", 3) }),
     lines: [0, 1, 2],
@@ -97,7 +94,7 @@ const steps: Step[] = [
   },
   {
     title: "Finding one user asks one machine",
-    text: `Eve logs in. The server does the same calculation: ${sums("Eve")} = ${letterSum("Eve")}, and ${letterSum("Eve") % 3} is left over. It goes straight to shard ${shardFor("Eve", 3)}, and the others are not disturbed.`,
+    text: `Eve logs in. The server does the same calculation: ${letterSums("Eve")} = ${letterSum("Eve")}, and ${letterSum("Eve") % 3} is left over. It goes straight to shard ${shardFor("Eve", 3)}, and the others are not disturbed.`,
     scene: draw({
       ...placed,
       tone: (name) => (name === "Eve" ? "done" : undefined),
@@ -153,12 +150,8 @@ const steps: Step[] = [
 export const build: BuildSteps = (values) => {
   const shards = readNumber(values.shards, "Machines", 2, 3);
   if (typeof shards === "string") return { error: shards };
-  const users = values.names.split(/[\s,]+/).filter(Boolean).map((name) => name[0].toUpperCase() + name.slice(1).toLowerCase());
-  if (users.length < 2 || users.length > 8) return { error: `Enter between 2 and 8 names. You entered ${users.length}.` };
-  const wrong = users.find((name) => !/^[A-Z][a-z]{0,3}$/.test(name));
-  if (wrong) return { error: `"${wrong.slice(0, 20)}" can't be used. Use names of up to 4 letters, from A to Z.` };
-  const twice = users.find((name, i) => users.indexOf(name) !== i);
-  if (twice) return { error: `${twice} is there twice. Use each name once.` };
+  const users = readNames(values.names, 2, 8);
+  if (typeof users === "string") return { error: users };
   const change = moving(users, shards, shards + 1);
   return {
     steps: [
@@ -166,7 +159,7 @@ export const build: BuildSteps = (values) => {
         const place = shardFor(name, shards);
         return {
           title: `${name} goes to shard ${place}`,
-          text: `${sums(name)}${name.length > 1 ? ` = ${letterSum(name)}` : ""}. Divide ${letterSum(name)} by ${shards}, and ${place} is left over.`,
+          text: `${letterSums(name)}${name.length > 1 ? ` = ${letterSum(name)}` : ""}. Divide ${letterSum(name)} by ${shards}, and ${place} is left over.`,
           scene: draw({ users: users.slice(0, i + 1), shards, where: by(shards), tone: (other) => (other === name ? "done" : undefined) }),
           counters: sizes(users.slice(0, i + 1), shards, by(shards)),
           lines: [0, 1, 2],
@@ -247,6 +240,6 @@ export const lesson: Lesson = {
   keywords: ["shard", "partition", "partitioning", "hash", "consistent hashing", "shard key", "hot spot", "database", "horizontal scaling"],
   related: [
     { path: "/system-design/replication", why: "Each shard also needs copies. This is how they are kept the same." },
-    { path: "/system-design/load-balancing", why: "Sharing out work when every machine can answer everything." },
+    { path: "/algorithms/hash-table", why: "The same calculation, inside one program." },
   ],
 };

@@ -191,7 +191,7 @@
 }
 
 .code {
-  overflow-x: auto;
+  overflow: hidden;
   padding: var(--space-3) 0;
   border-radius: var(--radius);
   background: var(--surface);
@@ -201,10 +201,9 @@
 }
 
 .code li {
-  width: max-content;
-  min-width: 100%;
   padding: 0 var(--space-3);
-  white-space: pre;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
   transition: background-color var(--motion-ui);
 }
 

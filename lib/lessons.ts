@@ -1,8 +1,16 @@
+import { lesson as arrays } from "@/content/algorithms/arrays";
+import { lesson as bigO } from "@/content/algorithms/big-o";
 import { lesson as binarySearch } from "@/content/algorithms/binary-search";
 import { lesson as binaryTreeTraversal } from "@/content/algorithms/binary-tree-traversal";
 import { lesson as breadthFirstSearch } from "@/content/algorithms/breadth-first-search";
+import { lesson as depthFirstSearch } from "@/content/algorithms/depth-first-search";
+import { lesson as hashTable } from "@/content/algorithms/hash-table";
 import { lesson as linkedList } from "@/content/algorithms/linked-list";
 import { lesson as mergeSort } from "@/content/algorithms/merge-sort";
+import { lesson as queue } from "@/content/algorithms/queue";
+import { lesson as recursion } from "@/content/algorithms/recursion";
+import { lesson as slidingWindow } from "@/content/algorithms/sliding-window";
+import { lesson as stack } from "@/content/algorithms/stack";
 import { lesson as twoPointers } from "@/content/algorithms/two-pointers";
 import { lesson as caching } from "@/content/system-design/caching";
 import { lesson as howARequestTravels } from "@/content/system-design/how-a-request-travels";
@@ -15,12 +23,20 @@ import type { Entity, Scene } from "./scene";
 
 /** Every published lesson, in teaching order. */
 export const lessons: Lesson[] = [
+  bigO,
+  arrays,
   binarySearch,
   twoPointers,
+  slidingWindow,
   linkedList,
+  stack,
+  queue,
+  hashTable,
+  recursion,
   mergeSort,
   binaryTreeTraversal,
   breadthFirstSearch,
+  depthFirstSearch,
   howARequestTravels,
   loadBalancing,
   caching,

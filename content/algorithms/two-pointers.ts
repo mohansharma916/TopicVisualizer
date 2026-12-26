@@ -237,6 +237,6 @@ export const lesson: Lesson = {
   keywords: ["pair sum", "two sum", "sorted array", "array"],
   related: [
     { path: "/algorithms/binary-search", why: "Another way to use a sorted list to skip most of the work." },
-    { path: "/algorithms/merge-sort", why: "Merging also moves a pointer along each of two lists." },
+    { path: "/algorithms/sliding-window", why: "Two markers that move the same way, to study neighbours." },
   ],
 };

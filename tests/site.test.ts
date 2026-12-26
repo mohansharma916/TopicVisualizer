@@ -1,5 +1,6 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import sitemap from "@/app/sitemap";
+import { cheatSheets, downtime, perSecond, sheetPath } from "@/content/cheatsheets";
 import { lessonLinks, lessons, openSubjects } from "@/lib/lessons";
 import { parseProgress, saveStep, unfinished } from "@/lib/progress";
 import { findLessons } from "@/lib/search";
@@ -72,6 +73,31 @@ test("every related lesson exists, is another lesson, and says why", () => {
 test("every open subject has page text, and the sitemap lists every page once", () => {
   for (const subject of openSubjects) expect(subjectPages[subject], subject).toBeDefined();
   const paths = sitemap().map(({ url }) => new URL(url).pathname);
-  expect(paths).toEqual(["/", ...openSubjects.map((s) => `/${s}`), ...lessonLinks.map(({ path }) => path)]);
+  expect(paths).toEqual(["/", ...openSubjects.map((s) => `/${s}`), ...lessonLinks.map(({ path }) => path), ...cheatSheets.map(sheetPath)]);
   expect(new Set(paths).size).toBe(paths.length);
+});
+
+test("cheat sheets link to real lessons, fill every column and have what search engines need", () => {
+  const paths = lessonLinks.map(({ path }) => path);
+  for (const { cover, tables, seoTitle, description, slug } of cheatSheets) {
+    expect(paths).toContain(cover);
+    expect(seoTitle.length, slug).toBeLessThanOrEqual(60);
+    expect(description.length, slug).toBeGreaterThanOrEqual(70);
+    expect(description.length, slug).toBeLessThanOrEqual(160);
+    for (const { columns, rows, title } of tables) {
+      for (const row of rows) {
+        expect(row, title).toHaveLength(columns.length);
+        for (const cell of row) if (typeof cell !== "string") expect(paths, title).toContain(cell.path);
+      }
+    }
+  }
+});
+
+test("calculated numbers on the cheat sheets", () => {
+  const year = 365 * 24 * 60;
+  expect([99, 99.9, 99.99, 99.999].map((p) => downtime(p, year))).toEqual(["3.65 days", "8.76 hours", "52.6 minutes", "5.26 minutes"]);
+  expect([99.9, 99.99].map((p) => downtime(p, 30 * 24 * 60))).toEqual(["43.2 minutes", "4.32 minutes"]);
+  expect(downtime(99.999, 24 * 60)).toBe("0.864 seconds");
+  expect([1_000_000, 100_000_000].map(perSecond)).toEqual(["12", "1,200"]);
+  expect([1000, 1_000_000].map((n) => Math.floor(n * Math.log10(2)) + 1)).toEqual([302, 301_030]);
 });

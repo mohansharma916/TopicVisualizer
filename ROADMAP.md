@@ -373,8 +373,8 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 6: Public launch
 
-- [ ] 20 finished lessons: 14 algorithms and 6 system design
-- [ ] Three cheatsheets
+- [x] 20 finished lessons: 14 algorithms and 6 system design
+- [x] Three cheatsheets: `/cheatsheets/big-o`, `/cheatsheets/which-algorithm` and `/cheatsheets/system-design-numbers`
 - [ ] Domain, Search Console, analytics
 - [ ] Test on Safari, Chrome, Firefox, a real iPhone and a real Android phone
 - [ ] Full keyboard and screen-reader pass

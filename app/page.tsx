@@ -3,7 +3,9 @@ import Link from "next/link";
 import { HeroScene, StartButton } from "@/components/shell/hero";
 import { JsonLd } from "@/components/shell/json-ld";
 import { LessonCards } from "@/components/shell/lesson-cards";
+import { SheetLinks } from "@/components/shell/sheet-links";
 import { lesson as binarySearch } from "@/content/algorithms/binary-search";
+import { cheatSheets } from "@/content/cheatsheets";
 import { listing } from "@/content/kit";
 import { subjects, type Subject } from "@/lib/lesson";
 import { lessonLinks, lessons, openSubjects } from "@/lib/lessons";
@@ -40,6 +42,7 @@ export default function Home() {
           <LessonCards lessons={lessons.filter((lesson) => lesson.subject === subject)} />
         </section>
       ))}
+      <SheetLinks sheets={cheatSheets} />
       {coming.length > 0 && <p className={styles.coming}>Coming next: {listing(coming.map((subject) => subjects[subject]))}.</p>}
     </main>
   );

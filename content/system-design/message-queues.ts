@@ -272,7 +272,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["queue", "producer", "consumer", "worker", "background job", "kafka", "rabbitmq", "sqs", "asynchronous", "idempotent", "retry"],
   related: [
-    { path: "/algorithms/breadth-first-search", why: "The same first-in, first-out line, inside a single program." },
+    { path: "/algorithms/queue", why: "The same first-in, first-out line, inside a single program." },
     { path: "/system-design/load-balancing", why: "Sharing work out at once, instead of letting it wait." },
   ],
 };

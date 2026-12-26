@@ -27,7 +27,7 @@ test("search opens with the keyboard, narrows down and opens a lesson", async ({
   await page.keyboard.type("zebra");
   await expect(search(page).getByRole("status")).toContainText("No lesson matches");
   await page.getByRole("searchbox").fill("two point");
-  await expect(search(page).getByRole("link")).toHaveCount(1);
+  await expect(search(page).getByRole("link").first()).toContainText("Two Pointers");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/two-pointers$/);
   await expect(search(page)).toBeHidden();
@@ -73,7 +73,7 @@ test("a learner can continue where they left off, finish, and go to the next les
 
 test("every page fits the screen and has its own title, one heading and a share image", async ({ page, request }) => {
   const titles = new Set<string>();
-  const paths = ["/", "/algorithms", path];
+  const paths = ["/", "/algorithms", path, "/cheatsheets/big-o", "/cheatsheets/system-design-numbers"];
   for (const address of paths) {
     await page.goto(address);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), address).toBe(true);

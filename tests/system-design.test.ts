@@ -4,9 +4,9 @@ import { journey } from "@/content/system-design/how-a-request-travels";
 import { build as buildBalancing, leastBusy, share } from "@/content/system-design/load-balancing";
 import { build as buildQueue, simulate } from "@/content/system-design/message-queues";
 import { build as buildReplication } from "@/content/system-design/replication";
-import { byLetter, letterSum, shardFor } from "@/content/system-design/sharding";
+import { byLetter, shardFor } from "@/content/system-design/sharding";
 import type { BuildSteps } from "@/lib/lesson";
-import { readNumber } from "@/content/kit";
+import { letterSum, readNumber } from "@/content/kit";
 
 const stepsOf = (result: ReturnType<BuildSteps>) => {
   if ("error" in result) throw new Error(result.error);

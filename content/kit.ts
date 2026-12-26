@@ -33,6 +33,14 @@ export const strip = (first: number, last: number): Entity => ({
   size: [(last - first) * GAP + 1.5, 1.5],
 });
 
+/** Empty places in a row, which stay when a number moves away. */
+export const cells = (n: number): Entity[] =>
+  Array.from({ length: n }, (_, i) => ({ kind: "platform", id: `cell${i}`, at: [i * GAP - 0.15, -0.15], size: [1.3, 1.3] }));
+
+/** The number of each place in a row, counted from 0. It stands straight below the place on the screen. */
+export const positions = (n: number): Entity[] =>
+  Array.from({ length: n }, (_, i) => ({ kind: "label", id: `position${i}`, at: [i * GAP + 1.55, 1.55], text: String(i) }));
+
 /** A pointer above a position in a row. */
 export const pointAt = (id: string, position: number, text: string, look: LookName = "active"): Entity => ({
   kind: "pointer",
@@ -75,6 +83,21 @@ export function bars(items: { name: string; value: number; label: string }[], ta
 }
 
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** Adds up a name's letters: A is 1, B is 2, up to Z for 26. Simple enough to check by hand. */
+export const letterSum = (name: string) => [...name.toUpperCase()].reduce((sum, letter) => sum + letter.charCodeAt(0) - 64, 0);
+/** The sum written out: "1 + 14 + 14". */
+export const letterSums = (name: string) => [...name.toUpperCase()].map((letter) => letterSum(letter)).join(" + ");
+
+/** Reads a learner's list of short names. Returns a message instead if it cannot be used. */
+export function readNames(text: string, min: number, max: number): string[] | string {
+  const names = text.split(/[\s,]+/).filter(Boolean).map((name) => name[0].toUpperCase() + name.slice(1).toLowerCase());
+  if (names.length < min || names.length > max) return `Enter between ${min} and ${max} names. You entered ${names.length}.`;
+  const wrong = names.find((name) => !/^[A-Z][a-z]{0,3}$/.test(name));
+  if (wrong) return `"${wrong.slice(0, 20)}" can't be used. Use names of up to 4 letters, from A to Z.`;
+  const twice = names.find((name, i) => names.indexOf(name) !== i);
+  return twice ? `${twice} is there twice. Use each name once.` : names;
+}
 
 /** "A", "A and B", "A, B and C" */
 export const listing = (items: string[]) =>

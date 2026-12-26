@@ -38,8 +38,8 @@ export function search(graph: Graph, start: string, target: string) {
   return { events, path };
 }
 
-const edges: [string, string][] = [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["C", "E"], ["D", "F"], ["E", "F"], ["E", "G"]];
-const places: Record<string, Point> = {
+export const edges: [string, string][] = [["A", "B"], ["A", "C"], ["B", "D"], ["C", "D"], ["C", "E"], ["D", "F"], ["E", "F"], ["E", "G"]];
+export const places: Record<string, Point> = {
   A: spot(-7.2, 4.6),
   B: spot(-3.6, 1),
   C: spot(-3.6, 8.2),
@@ -287,7 +287,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["bfs", "graph", "queue", "shortest path", "level order"],
   related: [
-    { path: "/algorithms/linked-list", why: "How a queue can add at the back and take from the front quickly." },
-    { path: "/algorithms/binary-tree-traversal", why: "The depth-first way to visit everything." },
+    { path: "/algorithms/queue", why: "How the line it depends on adds and takes so quickly." },
+    { path: "/algorithms/depth-first-search", why: "Same graph, other habit: follow one path to its end first." },
   ],
 };

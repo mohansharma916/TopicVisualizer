@@ -30,7 +30,7 @@ A scene lists everything on screen. The player works out the movement between tw
 - Set `focus` when things come and go, so the camera stays still.
 - Colours: yellow is waiting, red is being looked at, green is done, pale blue is out of play. Change the height or add a pointer as well, because not everyone can tell the colours apart.
 
-`kit.ts` has rows, nodes, lines, bars, pointers and input checks. Use those first, and add to them when two lessons need the same thing.
+`kit.ts` has rows, empty cells, place numbers, nodes, lines, bars, pointers and input checks. Use those first, and add to them when two lessons need the same thing.
 
 ## Learners' own values
 

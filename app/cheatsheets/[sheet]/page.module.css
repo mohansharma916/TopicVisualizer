@@ -1,0 +1,96 @@
+.main {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-6) var(--space-12);
+}
+
+.trail a {
+  display: inline-block;
+  padding: var(--space-1) 0;
+  color: var(--text-muted);
+}
+
+.main h1 {
+  font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+}
+
+.intro {
+  max-width: 42rem;
+  color: var(--text-muted);
+  font-size: var(--text-lg);
+}
+
+.main section {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  margin-top: var(--space-6);
+}
+
+.main section p {
+  max-width: 48rem;
+  color: var(--text-muted);
+}
+
+.main h2 {
+  font-size: 1.625rem;
+}
+
+.table {
+  overflow-x: auto;
+  border-radius: var(--radius);
+  /* A shade at the side where more columns are hidden: the covers move with the table, the shades stay. */
+  background:
+    linear-gradient(to right, var(--surface) 40%, transparent) left / 3rem 100% no-repeat local,
+    linear-gradient(to left, var(--surface) 40%, transparent) right / 3rem 100% no-repeat local,
+    linear-gradient(to right, var(--line), transparent) left / 1rem 100% no-repeat scroll,
+    linear-gradient(to left, var(--line), transparent) right / 1rem 100% no-repeat scroll,
+    var(--surface);
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  min-width: 7rem;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  vertical-align: bottom;
+}
+
+.table tbody tr {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 800px) {
+  .main {
+    padding-inline: var(--space-4);
+  }
+}
+
+@media print {
+  .main {
+    padding: 0;
+  }
+
+  .table {
+    overflow: visible;
+    font-size: 0.75rem;
+  }
+
+  .main section {
+    break-inside: avoid;
+  }
+}
