@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Stage } from "@/components/scene/stage";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { scenes } from "./scenes";
 import styles from "./playground.module.css";
 
@@ -22,7 +21,6 @@ export function Playground() {
             {name}
           </button>
         ))}
-        <ThemeToggle />
       </div>
     </main>
   );

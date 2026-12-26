@@ -1,0 +1,187 @@
+"use client";
+
+import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { Stage } from "@/components/scene/stage";
+import type { Lesson, Step } from "@/lib/lesson";
+import { OwnValues } from "./own-values";
+import { goToStep, useStep } from "./use-step";
+import styles from "./lesson-player.module.css";
+
+const calloutTitles = { idea: "Key idea", "watch-out": "Watch out", cost: "What it costs" };
+const speeds = [1, 2, 0.5];
+const SWIPE = 50;
+
+/** Time to watch and read a step before Play moves on, in milliseconds. */
+const readingTime = (step: Step) => 2000 + `${step.text} ${step.callout?.text ?? ""}`.split(" ").length * 280;
+
+export function LessonPlayer({ lesson }: { lesson: Omit<Lesson, "notes"> }) {
+  const [ownSteps, setOwnSteps] = useState<Step[] | null>(null);
+  const steps = ownSteps ?? lesson.steps;
+  const index = useStep(steps.length);
+  const step = steps[index];
+  const isLast = index === steps.length - 1;
+
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [replays, setReplays] = useState(0);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  function go(to: number) {
+    setPlaying(false);
+    if (to >= 0 && to < steps.length) goToStep(to);
+  }
+  const next = () => go(isLast ? 0 : index + 1);
+  const replay = () => {
+    if (index > 0) setReplays((n) => n + 1);
+  };
+  function togglePlay() {
+    if (!playing && isLast) goToStep(0);
+    setPlaying(!playing);
+  }
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      goToStep(index + 1);
+      if (index + 1 === steps.length - 1) setPlaying(false);
+    }, readingTime(steps[index]) / speed);
+    const pause = () => setPlaying(false);
+    document.addEventListener("visibilitychange", pause);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", pause);
+    };
+  }, [playing, index, speed, steps]);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const target = event.target as HTMLElement;
+      if (event.ctrlKey || event.metaKey || event.altKey || target.closest("input, select, textarea")) return;
+      if (event.key === "ArrowRight") go(index + 1);
+      else if (event.key === "ArrowLeft") go(index - 1);
+      else if (event.key === "r" || event.key === "R") replay();
+      // On a focused control, Space already means "press this".
+      else if (event.key === " " && !target.closest("button, a, summary")) togglePlay();
+      else return;
+      event.preventDefault();
+    }
+    addEventListener("keydown", onKeyDown);
+    return () => removeEventListener("keydown", onKeyDown);
+  });
+
+  function onTouchEnd(event: TouchEvent) {
+    if (!touch.current) return;
+    const { clientX, clientY } = event.changedTouches[0];
+    const [dx, dy] = [clientX - touch.current.x, clientY - touch.current.y];
+    touch.current = null;
+    if (Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
+  }
+
+  function show(own: Step[] | null) {
+    setPlaying(false);
+    setOwnSteps(own);
+    goToStep(0);
+  }
+
+  return (
+    <section className={styles.player} data-subject={lesson.subject} aria-label={`${lesson.title}, interactive lesson`}>
+      <div className={styles.column}>
+        <h1>{lesson.title}</h1>
+        <p className={styles.intro}>{lesson.intro}</p>
+        <div
+          className={styles.stage}
+          onTouchStart={(e) => {
+            // Two fingers means zooming, not swiping.
+            touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+          }}
+          onTouchEnd={onTouchEnd}
+        >
+          <Stage
+            key={replays}
+            scene={step.scene}
+            from={replays > 0 ? steps[index - 1]?.scene : undefined}
+            description={`${step.title}. ${step.text}`}
+            speed={speed}
+          />
+        </div>
+
+        <div className={styles.bar}>
+          <button type="button" onClick={togglePlay} className={styles.play}>
+            {playing ? "Pause" : "Play"}
+          </button>
+          <ol>
+            {steps.map(({ title }, i) => (
+              <li key={i}>
+                <a
+                  href={`#step-${i + 1}`}
+                  title={title}
+                  aria-label={`Step ${i + 1}: ${title}`}
+                  aria-current={i === index ? "step" : undefined}
+                  data-passed={i <= index || undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    go(i);
+                  }}
+                />
+              </li>
+            ))}
+          </ol>
+          <button type="button" onClick={replay} disabled={index === 0}>
+            Replay
+          </button>
+          <button type="button" onClick={() => setSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length])}>
+            Speed {speed}×
+          </button>
+        </div>
+
+        {lesson.input && (
+          <OwnValues lesson={lesson} fields={lesson.input} isOwn={ownSteps !== null} onSteps={show} />
+        )}
+      </div>
+
+      <div className={styles.column}>
+        <div className={styles.explanation} aria-live="polite">
+          <p className={styles.position}>
+            Step {index + 1} of {steps.length}
+          </p>
+          <h2>{step.title}</h2>
+          <p>{step.text}</p>
+          {step.callout && (
+            <p className={styles.callout} data-kind={step.callout.kind}>
+              <strong>{calloutTitles[step.callout.kind]}</strong> {step.callout.text}
+            </p>
+          )}
+        </div>
+
+        <div className={styles.controls}>
+          <button type="button" onClick={() => go(index - 1)} disabled={index === 0}>
+            Back
+          </button>
+          <button type="button" onClick={next} className={styles.primary}>
+            {isLast ? "Start again" : "Next"}
+          </button>
+        </div>
+
+        <div className={styles.details}>
+          {step.counters && (
+            <dl className={styles.counters}>
+              {step.counters.map(({ label, value }) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <ol className={styles.code} aria-label="Pseudocode">
+            {lesson.code.map((line, i) => (
+              <li key={i} aria-current={step.lines?.includes(i) || undefined}>
+                <code>{line}</code>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}

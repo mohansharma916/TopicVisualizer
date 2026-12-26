@@ -1,4 +1,4 @@
-import { floorPlane, project, UNIT } from "./iso";
+import { floorPlane, project } from "./iso";
 
 export type Point = [x: number, y: number, z?: number];
 export type Tone = "base" | "active" | "done" | "muted";

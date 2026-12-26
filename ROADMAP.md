@@ -260,15 +260,15 @@ Phases overlap by about 30%. A normal step settles within 1.8 seconds. A long jo
 
 ### Technical
 
-- [ ] Every lesson pre-built with `generateStaticParams`
-- [ ] The full text of every step in the HTML, shown as a readable "Lesson notes" section under the player
-- [ ] Steps use `#step-3` links, so they never create duplicate pages
-- [ ] Unique title, description and canonical URL for each page
+- [x] Every lesson pre-built with `generateStaticParams`
+- [x] The full text of every step in the HTML, shown as a readable "Lesson notes" section under the player
+- [x] Steps use `#step-3` links, so they never create duplicate pages
+- [x] Unique title, description and canonical URL for each page
 - [ ] `sitemap.ts` and `robots.ts` generated from the lesson list
 - [ ] Structured data: `BreadcrumbList` on all pages, `LearningResource` on lessons, `Course` on subject pages
-- [ ] A share image per lesson, showing its own scene
-- [ ] One `h1` per page, steps as `h2`
-- [ ] SVG stages have a text title and description
+- [x] A share image per lesson, showing its own scene
+- [x] One `h1` per page, note sections as `h2`, steps as `h3`
+- [x] SVG stages have a text title and description
 - [ ] Real 404 pages, and redirects whenever a URL changes
 
 ### Speed targets (75th percentile, mobile)
@@ -327,15 +327,17 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 2: Lesson player and first lesson
 
-- [ ] Next, Back, Play, Replay, speed and step bar
-- [ ] Keyboard: arrows, Space, R
-- [ ] Swipe on phones
-- [ ] Explanation panel, callouts, pseudocode with the active line, live counters
-- [ ] `#step-n` links that open the right step
-- [ ] **Binary Search** lesson, recorded from the real algorithm
-- [ ] Learner can enter their own numbers and target
-- [ ] Playwright test covering the whole lesson
-- [ ] Lesson page SEO from section 7
+- [x] Next, Back, Play, Replay, speed and step bar
+- [x] Keyboard: arrows, Space, R
+- [x] Swipe on phones
+- [x] Explanation panel, callouts, pseudocode with the active line, live counters
+- [x] `#step-n` links that open the right step
+- [x] **Binary Search** lesson, recorded from the real algorithm
+- [x] Learner can enter their own numbers and target
+- [x] Playwright test covering the whole lesson
+- [x] Lesson page SEO from section 7
+
+**Still to do:** try it on three people who don't know the topic, and on a real phone.
 
 **Done when:** Binary Search holds up beside an Algo Lab lesson, and three people who don't know the topic can explain it back after using it. **Do not add lessons before this passes.**
 

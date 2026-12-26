@@ -25,7 +25,9 @@ function EntityShape({ entity, poses }: { entity: Entity; poses: Poses }) {
           <polygon className={styles.left} {...attributes[0]} />
           <polygon className={styles.right} {...attributes[1]} />
           <polygon className={styles.top} {...attributes[2]} />
-          <text {...attributes[3]}>{entity.text}</text>
+          <text {...attributes[3]} data-long={(entity.text?.length ?? 0) > 2 || undefined}>
+            {entity.text}
+          </text>
         </g>
       );
     case "platform":
@@ -82,18 +84,34 @@ function paint(svg: SVGSVGElement, groups: Map<string, SVGGElement>, entities: E
   });
 }
 
+const restFrame = (scene: Scene): Frame => ({ poses: restPoses(scene), view: frameScene(scene) });
+
+const withLeaving = (scene: Scene, before: Entity[]) => {
+  const ids = new Set(scene.entities.map((e) => e.id));
+  return [...scene.entities, ...before.filter((e) => !ids.has(e.id))];
+};
+
+type StageProps = {
+  scene: Scene;
+  description: string;
+  /** Scene to animate from when the stage first appears. */
+  from?: Scene;
+  speed?: number;
+};
+
 /** Draws a scene and animates to the next one whenever the scene prop changes. */
-export function Stage({ scene, description }: { scene: Scene; description: string }) {
+export function Stage({ scene, description, from, speed = 1 }: StageProps) {
   const svg = useRef<SVGSVGElement>(null);
-  const rest = useMemo<Frame>(() => ({ poses: restPoses(scene), view: frameScene(scene) }), [scene]);
-  const frame = useRef(rest);
+  const rest = useMemo(() => restFrame(scene), [scene]);
+  const [start] = useState(() => (from ? restFrame(from) : rest));
+  const frame = useRef(start);
 
   // Entities that have left the scene stay on screen until their exit has played.
   const [shownScene, setShownScene] = useState(scene);
-  const [entities, setEntities] = useState(scene.entities);
+  const [entities, setEntities] = useState(() => (from ? withLeaving(scene, from.entities) : scene.entities));
   if (scene !== shownScene) {
     setShownScene(scene);
-    setEntities([...scene.entities, ...entities.filter((e) => !rest.poses.has(e.id))]);
+    setEntities(withLeaving(scene, entities));
   }
 
   useLayoutEffect(() => {
@@ -116,13 +134,13 @@ export function Stage({ scene, description }: { scene: Scene; description: strin
     }
     show(0);
     const clock = animate(0, plan.duration, {
-      duration: plan.duration,
+      duration: plan.duration / speed,
       ease: "linear",
       onUpdate: show,
       onComplete: finish,
     });
     return () => clock.stop();
-  }, [scene, entities, rest]);
+  }, [scene, entities, rest, speed]);
 
   const poses = new Map(entities.map((e) => [e.id, restPose(e)]));
   const byId = new Map(entities.map((e) => [e.id, e]));

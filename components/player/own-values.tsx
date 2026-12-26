@@ -1,0 +1,58 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
+import styles from "./lesson-player.module.css";
+
+type Props = {
+  lesson: Pick<Lesson, "subject" | "slug">;
+  fields: NonNullable<Lesson["input"]>;
+  isOwn: boolean;
+  onSteps: (steps: Step[] | null) => void;
+};
+
+/** Lets learners run the lesson's algorithm on their own values. */
+export function OwnValues({ lesson, fields, isOwn, onSteps }: Props) {
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    let build: BuildSteps;
+    try {
+      // The algorithm is only downloaded by learners who use it.
+      ({ build } = await import(`@/content/${lesson.subject}/${lesson.slug}.ts`));
+    } catch {
+      setError("This could not be loaded. Check your connection and try again.");
+      return;
+    }
+    const result = build(values);
+    if ("error" in result) {
+      setError(result.error);
+    } else {
+      setError(null);
+      onSteps(result.steps);
+    }
+  }
+
+  return (
+    <form className={styles.own} onSubmit={run} aria-labelledby="own-values">
+      <h2 id="own-values">Try your own</h2>
+      {fields.map(({ name, label, value }) => (
+        <label key={name}>
+          {label}
+          <input name={name} defaultValue={value} autoComplete="off" aria-describedby={error ? "own-error" : undefined} />
+        </label>
+      ))}
+      <button type="submit">Show the steps</button>
+      {isOwn && (
+        <button type="button" onClick={() => onSteps(null)}>
+          Return to the lesson
+        </button>
+      )}
+      <p id="own-error" role="alert">
+        {error}
+      </p>
+    </form>
+  );
+}

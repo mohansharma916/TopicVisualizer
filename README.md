@@ -5,5 +5,8 @@ Technical subjects taught through step-by-step animated visuals. The plan is in 
 ```bash
 pnpm install
 pnpm dev      # http://localhost:3000
-pnpm check    # lint, types, tests and production build
+pnpm check    # lint, types, tests, production build and browser tests
+
+# once, for the browser tests (also needs Google Chrome)
+pnpm exec playwright install webkit firefox
 ```

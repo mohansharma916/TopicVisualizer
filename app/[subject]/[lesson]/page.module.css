@@ -1,0 +1,68 @@
+.main {
+  max-width: 84rem;
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-6) var(--space-12);
+}
+
+.notes {
+  display: grid;
+  gap: var(--space-12);
+  max-width: 42rem;
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 2px solid var(--line);
+  font-size: 1.125rem;
+}
+
+.notes section {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.notes h2 {
+  font-size: 1.75rem;
+}
+
+.notes h3 {
+  font-size: var(--text-lg);
+}
+
+.notes ul,
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  padding-left: 1.4em;
+}
+
+.steps {
+  gap: var(--space-4);
+}
+
+.steps li::marker {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.notes figure {
+  min-width: 0;
+}
+
+.notes figcaption {
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+.notes pre {
+  overflow-x: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 960px) {
+  .main {
+    padding-inline: var(--space-4);
+  }
+}

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import { Gabarito, Geist_Mono } from "next/font/google";
+import { Header } from "@/components/shell/header";
 import { motionCssVars } from "@/lib/motion";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const sans = Gabarito({ variable: "--font-sans", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: siteUrl,
   title: { default: "TopicVisualizer", template: "%s | TopicVisualizer" },
   description:
     "Learn algorithms, system design, protocols and electronics through step-by-step animated visuals.",
@@ -26,7 +29,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <Header />
+        {children}
+      </body>
     </html>
   );
 }

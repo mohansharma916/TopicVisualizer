@@ -1,15 +1,21 @@
-import { ThemeToggle } from "@/components/theme-toggle";
+import Link from "next/link";
+import { lessonPath } from "@/lib/lesson";
+import { lessons } from "@/lib/lessons";
 import styles from "./page.module.css";
 
 export default function Home() {
   return (
     <main className={styles.main}>
-      <h1>TopicVisualizer</h1>
+      <h1>See how it works</h1>
       <p>
         Algorithms, system design, protocols and electronics, explained one
-        moving picture at a time. The first lesson is being built.
+        moving picture at a time.
       </p>
-      <ThemeToggle />
+      {lessons.map((lesson) => (
+        <Link key={lesson.slug} className={styles.lesson} href={lessonPath(lesson)}>
+          Start with {lesson.title}
+        </Link>
+      ))}
     </main>
   );
 }

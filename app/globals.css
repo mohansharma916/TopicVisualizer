@@ -27,6 +27,7 @@
   --text-xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
 
   --radius: 10px;
+  --header: 68px;
 }
 
 :root[data-theme="light"] {
@@ -58,6 +59,13 @@ button {
 
 a {
   color: inherit;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.15;
+  text-wrap: balance;
 }
 
 code,

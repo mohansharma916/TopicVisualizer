@@ -57,6 +57,10 @@
   dominant-baseline: central;
 }
 
+.block text[data-long] {
+  font-size: 18px;
+}
+
 .platform {
   fill: var(--platform);
 }

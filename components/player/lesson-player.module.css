@@ -1,0 +1,319 @@
+.player {
+  --accent: var(--algorithms);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 24rem;
+  gap: var(--space-8);
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.player h1 {
+  font-size: 2.5rem;
+}
+
+.intro {
+  max-width: 46rem;
+  margin-top: calc(var(--space-2) * -1);
+  color: var(--text-muted);
+}
+
+.player[data-subject="system-design"] {
+  --accent: var(--system-design);
+}
+
+.player[data-subject="protocols"] {
+  --accent: var(--protocols);
+}
+
+.player[data-subject="electronics"] {
+  --accent: var(--electronics);
+}
+
+.player button {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 2px solid var(--text);
+  border-radius: 22px;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.player button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Stage */
+
+.stage {
+  height: clamp(320px, 54dvh, 560px);
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Step bar */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.bar .play {
+  width: 5.5rem;
+}
+
+.bar ol {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.bar li {
+  flex: 1;
+}
+
+.bar a {
+  display: block;
+  padding: 18px 0;
+}
+
+.bar a::before {
+  content: "";
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  transition:
+    background-color var(--motion-ui),
+    transform var(--motion-ui);
+}
+
+.bar a[data-passed]::before {
+  background: var(--accent);
+}
+
+.bar a[aria-current]::before,
+.bar a:hover::before {
+  transform: scaleY(1.75);
+}
+
+/* Explanation */
+
+.explanation {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  /* Holds the longest step, so the buttons below stay put. */
+  min-height: 19.5rem;
+  font-size: 1.125rem;
+}
+
+.position {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.explanation h2 {
+  font-size: 1.875rem;
+}
+
+.callout {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-md);
+}
+
+.callout strong {
+  display: block;
+  color: var(--accent);
+}
+
+.controls {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.controls .primary {
+  flex: 1;
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Code and counters */
+
+.details {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.counters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+}
+
+.counters dt {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.counters dd {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.code {
+  overflow-x: auto;
+  padding: var(--space-3) 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.775rem;
+  line-height: 1.9;
+  list-style: none;
+}
+
+.code li {
+  width: max-content;
+  min-width: 100%;
+  padding: 0 var(--space-3);
+  white-space: pre;
+  transition: background-color var(--motion-ui);
+}
+
+.code li[aria-current] {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+/* Own values */
+
+.own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  align-self: start;
+  gap: var(--space-3) var(--space-4);
+}
+
+.own h2,
+.own p {
+  flex-basis: 100%;
+}
+
+.own h2 {
+  font-size: var(--text-lg);
+}
+
+.own label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.own label:first-of-type {
+  flex: 1 1 14rem;
+}
+
+.own label:not(:first-of-type) {
+  flex: 0 1 9rem;
+}
+
+.own input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-md);
+}
+
+.own p {
+  color: var(--algorithms);
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  /* One column. The picture and its explanation come first; the introduction moves below. */
+  .player {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .column {
+    display: contents;
+  }
+
+  .player h1 {
+    font-size: 1.5rem;
+  }
+
+  .details {
+    order: 1;
+  }
+
+  .own {
+    order: 2;
+    align-self: stretch;
+  }
+
+  .intro {
+    order: 3;
+    margin-top: 0;
+  }
+
+  .stage {
+    height: clamp(180px, 32dvh, 420px);
+  }
+
+  .bar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-2);
+  }
+
+  .bar ol {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .bar a {
+    padding: 10px 0;
+  }
+
+  .explanation {
+    min-height: 0;
+    gap: var(--space-2);
+    font-size: var(--text-md);
+  }
+
+  .explanation h2 {
+    font-size: 1.375rem;
+  }
+
+  /* Back and Next stay within thumb reach for the whole lesson. */
+  .controls {
+    position: sticky;
+    bottom: 0;
+    order: 4;
+    padding: var(--space-3) 0 max(var(--space-3), env(safe-area-inset-bottom));
+    background: var(--bg);
+  }
+}

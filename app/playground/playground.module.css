@@ -2,8 +2,8 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--space-4);
-  height: 100dvh;
-  padding: var(--space-6);
+  height: calc(100dvh - var(--header));
+  padding: 0 var(--space-6) var(--space-6);
   overflow: hidden;
 }
 
