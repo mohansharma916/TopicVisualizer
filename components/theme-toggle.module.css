@@ -1,0 +1,14 @@
+.toggle {
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: border-color var(--motion-press);
+}
+
+.toggle:hover {
+  border-color: var(--text-muted);
+}

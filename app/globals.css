@@ -1,0 +1,79 @@
+:root {
+  color-scheme: light dark;
+
+  --bg: light-dark(#f4f6f8, #11151b);
+  --surface: light-dark(#ffffff, #1a2029);
+  --line: light-dark(#d3d9e0, #323b48);
+  --text: light-dark(#17202b, #e8edf3);
+  --text-muted: light-dark(#536070, #a0adbc);
+
+  --algorithms: light-dark(#b23a26, #ff8f78);
+  --system-design: light-dark(#28702f, #7fcf86);
+  --protocols: light-dark(#2350c4, #8fb0ff);
+  --electronics: light-dark(#885300, #f0b24a);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+
+  --radius: 10px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font: var(--text-md) / 1.6 var(--font-sans), system-ui, sans-serif;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+code,
+pre {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+:focus-visible {
+  outline: 2px solid var(--protocols);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
