@@ -5,19 +5,25 @@ import { lesson as binarySearchTree } from "@/content/algorithms/binary-search-t
 import { lesson as binaryTreeTraversal } from "@/content/algorithms/binary-tree-traversal";
 import { lesson as breadthFirstSearch } from "@/content/algorithms/breadth-first-search";
 import { lesson as depthFirstSearch } from "@/content/algorithms/depth-first-search";
+import { lesson as dijkstra } from "@/content/algorithms/dijkstra";
+import { lesson as graphBasics } from "@/content/algorithms/graph-basics";
 import { lesson as hashTable } from "@/content/algorithms/hash-table";
 import { lesson as heap } from "@/content/algorithms/heap";
 import { lesson as heapSort } from "@/content/algorithms/heap-sort";
 import { lesson as insertionSort } from "@/content/algorithms/insertion-sort";
 import { lesson as linkedList } from "@/content/algorithms/linked-list";
 import { lesson as mergeSort } from "@/content/algorithms/merge-sort";
+import { lesson as minimumSpanningTree } from "@/content/algorithms/minimum-spanning-tree";
 import { lesson as prefixSums } from "@/content/algorithms/prefix-sums";
 import { lesson as queue } from "@/content/algorithms/queue";
 import { lesson as quickSort } from "@/content/algorithms/quick-sort";
 import { lesson as recursion } from "@/content/algorithms/recursion";
 import { lesson as slidingWindow } from "@/content/algorithms/sliding-window";
 import { lesson as stack } from "@/content/algorithms/stack";
+import { lesson as topologicalSort } from "@/content/algorithms/topological-sort";
+import { lesson as trie } from "@/content/algorithms/trie";
 import { lesson as twoPointers } from "@/content/algorithms/two-pointers";
+import { lesson as unionFind } from "@/content/algorithms/union-find";
 import { lesson as capacitorCharging } from "@/content/electronics/capacitor-charging";
 import { lesson as closedLoop } from "@/content/electronics/closed-loop";
 import { lesson as ledAndResistor } from "@/content/electronics/led-and-resistor";
@@ -72,10 +78,16 @@ export const lessons: Lesson[] = [
   quickSort,
   binaryTreeTraversal,
   binarySearchTree,
+  trie,
   heap,
   heapSort,
+  graphBasics,
   breadthFirstSearch,
   depthFirstSearch,
+  topologicalSort,
+  dijkstra,
+  unionFind,
+  minimumSpanningTree,
   howARequestTravels,
   loadBalancing,
   caching,

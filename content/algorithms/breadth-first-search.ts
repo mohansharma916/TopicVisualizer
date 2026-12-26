@@ -303,6 +303,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["bfs", "graph", "queue", "shortest path", "level order"],
   related: [
+    { path: "/algorithms/dijkstra", why: "The fastest way when some steps take longer than others." },
     { path: "/algorithms/queue", why: "How the line it depends on adds and takes so quickly." },
     { path: "/algorithms/depth-first-search", why: "Same graph, other habit: follow one path to its end first." },
   ],

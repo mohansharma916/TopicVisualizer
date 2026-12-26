@@ -92,6 +92,93 @@ export const line = (from: string, to: string, tone: Tone = "base"): Arrow => ({
   tone,
 });
 
+/** A line of a graph: two names, and what it costs to go along it. */
+export type Link = { from: string; to: string; cost?: number };
+export type Places = Record<string, Point>;
+
+export const namesIn = (links: Link[]) => [...new Set(links.flatMap(({ from, to }) => [from, to]))].sort();
+/** The name at the other end of a line, or nothing if the line does not touch this one. */
+export const otherEnd = ({ from, to }: Link, name: string) => (from === name ? to : to === name ? from : undefined);
+
+/** Places on a ring. No line between two of them runs through a third. */
+export const ring = (names: string[]): Places =>
+  Object.fromEntries(
+    names.map((name, i) => {
+      const angle = ((i / names.length) * 2 - 0.5) * Math.PI;
+      return [name, spot(Math.cos(angle) * 7, 7 + Math.sin(angle) * 7)];
+    }),
+  );
+
+type Web = {
+  places: Places;
+  links: Link[];
+  tone?: (name: string) => Tone;
+  lineTone?: (link: Link) => Tone;
+  directed?: boolean;
+  /** A few words in front of a node. */
+  below?: (name: string) => string | undefined;
+  pointer?: { name: string; text: string };
+  extra?: Entity[];
+};
+
+/** How much room a word has at a place, as seen on the screen. Enough is enough: then the middle of a line is best. */
+const roomAt = ([x, y]: Point, taken: Point[]) => Math.min(2.4, ...taken.map(([a, b]) => Math.hypot(x - y - (a - b), x + y - (a + b))));
+
+/** A graph: round nodes joined by lines, which may have a cost or a direction. */
+export function web({ places, links, tone = () => "base", lineTone = () => "base", directed, below, pointer, extra = [] }: Web): Scene {
+  const heights: Record<Tone, number> = { muted: 0.2, base: 0.5, done: 0.5, active: 0.9 };
+  const entities: Entity[] = [];
+  for (const [name, [x, y]] of Object.entries(places)) {
+    entities.push(node(name, [x, y], name, tone(name), heights[tone(name)]));
+    const words = below?.(name);
+    if (words) entities.push({ kind: "label", id: `below-${name}`, at: [x + 1.1, y + 1.1], text: words });
+    if (name === pointer?.name) entities.push({ kind: "pointer", id: "pointer", at: [x, y, heights[tone(name)]], text: pointer.text });
+  }
+  const taken = Object.values(places).flatMap(([x, y]): Point[] => (below ? [[x, y], [x + 1.1, y + 1.1]] : [[x, y]]));
+  for (const link of links) {
+    const { from, to, cost } = link;
+    entities.push({ ...line(from, to, lineTone(link)), plain: !directed });
+    if (cost === undefined) continue;
+    // The cost stands on its line, where it is furthest from the nodes and the other costs.
+    const [[ax, ay], [bx, by]] = [places[from], places[to]];
+    const spots = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74].map((share): Point => [ax + (bx - ax) * share, ay + (by - ay) * share]);
+    const at = spots.reduce((best, one) => (roomAt(one, taken) > roomAt(best, taken) + 0.01 ? one : best));
+    taken.push(at);
+    entities.push({ kind: "label", id: `cost-${from}-${to}`, at, text: String(cost) });
+  }
+  return { entities: [...entities, ...extra] };
+}
+
+/** A row of places in front of a graph, filled from the left. */
+export function tray(name: string, items: { id: string; text: string; tone?: Tone }[], size: number, places: Places): Entity[] {
+  const down = Math.max(...Object.values(places).map(([x, y]) => x + y)) + 5;
+  const at = (i: number) => spot((i - (size - 1) / 2) * 2, down);
+  return [
+    { kind: "label", id: "tray", at: at(-1.2), text: name },
+    ...Array.from({ length: size }, (_, i): Entity => {
+      const item = items[i];
+      return item ? node(`tray-${item.id}`, at(i), item.text, item.tone ?? "done", 0.4) : node(`free${i}`, at(i), "", "muted", FLAT);
+    }),
+  ];
+}
+
+/**
+ * Columns and levels for trees that stand side by side. Each leaf gets its own column,
+ * and a parent stands in the middle above its children.
+ */
+export function hang(roots: string[], childrenOf: (id: string) => string[]) {
+  const places = new Map<string, { column: number; level: number }>();
+  let columns = 0;
+  const place = (id: string, level: number): number => {
+    const below = childrenOf(id).map((child) => place(child, level + 1));
+    const column = below.length ? (below[0] + below.at(-1)!) / 2 : columns++;
+    places.set(id, { column, level });
+    return column;
+  };
+  for (const root of roots) place(root, 0);
+  return { places, columns, levels: Math.max(...[...places.values()].map(({ level }) => level)) + 1 };
+}
+
 /** Labelled bars that rise from left to right, for comparing sizes. */
 export function bars(items: { name: string; value: number; label: string }[], tallest = 3.3): Entity[] {
   const scale = tallest / Math.max(...items.map((item) => item.value));
@@ -140,6 +227,24 @@ export function readNumbers(text: string, min: number, max: number): number[] | 
   if (wrong !== undefined) return `"${wrong.slice(0, 20)}" can't be used. Use whole numbers from 0 to 999.`;
   if (parts.length < min || parts.length > max) return `Enter between ${min} and ${max} numbers. You entered ${parts.length}.`;
   return parts.map(Number);
+}
+
+const MOST_LINKS = 10;
+
+/** Reads a learner's lines of a graph, such as "A-B, B-C", or "A-B 4" with costs. Returns a message instead if they cannot be used. */
+export function readLinks(text: string, kind: "plain" | "cost" | "arrow" = "plain"): Link[] | string {
+  const parts = text.toUpperCase().split(",").map((part) => part.trim()).filter(Boolean);
+  if (parts.length < 1 || parts.length > MOST_LINKS) return `Enter between 1 and ${MOST_LINKS} pairs. You entered ${parts.length}.`;
+  const links: Link[] = [];
+  for (const part of parts) {
+    const [, from, to, cost] = /^([A-H])\s*-\s*([A-H])(?:\s+([1-9]\d?))?$/.exec(part) ?? [];
+    if (!from || from === to || Boolean(cost) !== (kind === "cost")) {
+      return `"${part.slice(0, 20)}" can't be used. Write ${kind === "cost" ? "A-B 4, with a cost from 1 to 99" : "A-B"}, and two different letters from A to H.`;
+    }
+    if (links.some((link) => (link.from === from && link.to === to) || (kind !== "arrow" && link.from === to && link.to === from))) return `${from}-${to} is there twice.`;
+    links.push(cost ? { from, to, cost: Number(cost) } : { from, to });
+  }
+  return links;
 }
 
 /** Reads one number. `name` starts the message if it cannot be used. */

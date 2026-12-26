@@ -323,6 +323,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["heap", "priority queue", "min-heap", "max-heap", "heapq", "heapify", "binary heap", "tree"],
   related: [
+    { path: "/algorithms/dijkstra", why: "Uses a heap to find the nearest place on a map." },
     { path: "/algorithms/heap-sort", why: "Uses a heap to sort a list inside itself." },
     { path: "/algorithms/queue", why: "The fair kind of line, where the first to come is served first." },
   ],

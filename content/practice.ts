@@ -19,7 +19,7 @@ export const practices: Practice[] = [
     seoTitle: "Algorithms Practice: Questions and Challenges",
     description:
       "Test yourself on Big-O, searching, sorting, heaps, trees and graphs. Quick questions with reasons, and three coding challenges with solutions.",
-    intro: "Ten quick questions, then three challenges to solve on paper or in your editor. Every one names the lesson that helps.",
+    intro: "Fourteen quick questions, then three challenges to solve on paper or in your editor. Every one names the lesson that helps.",
     questions: [
       {
         ask: "You look up one name among a million sorted names. How many does binary search read, at most?",
@@ -90,6 +90,34 @@ export const practices: Practice[] = [
         answer: 2,
         why: "Each number hangs to the right of the last, so the tree is a line. A balanced tree would need 10.",
         lesson: "/algorithms/binary-search-tree",
+      },
+      {
+        ask: "A map gives the minutes for each road. You want the fastest way to the airport. What finds it?",
+        options: ["Breadth-first search", "Dijkstra's algorithm", "Topological sort"],
+        answer: 1,
+        why: "The roads take different times. Breadth-first search would only count roads, and miss a way with more of them that is faster.",
+        lesson: "/algorithms/dijkstra",
+      },
+      {
+        ask: "A program installs packages. Each may need others to be there first. How does it find an order?",
+        options: ["Topological sort", "Merge sort by name", "Smallest package first"],
+        answer: 0,
+        why: "It always takes a package that waits for nothing. If packages need each other in a circle, it notices that too.",
+        lesson: "/algorithms/topological-sort",
+      },
+      {
+        ask: "Ten towns must be joined by cables so that each can reach every other. How many cables does the cheapest network have?",
+        options: ["9", "10", "45"],
+        answer: 0,
+        why: "Each cable joins two groups into one, so 9 make one group out of 10. One more would only close a loop.",
+        lesson: "/algorithms/minimum-spanning-tree",
+      },
+      {
+        ask: "A search box should suggest all products that begin with the letters typed so far. What fits best?",
+        options: ["A hash table", "A heap", "A trie"],
+        answer: 2,
+        why: "All words with the same beginning hang below one node. A hash table would have to go through every product.",
+        lesson: "/algorithms/trie",
       },
     ],
     challenges: [

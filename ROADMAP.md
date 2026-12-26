@@ -442,7 +442,8 @@ New sites usually take months to earn search traffic. Social clips are the early
 Small batches, one subject at a time.
 
 - [x] Algorithms, first batch: Prefix Sums, Insertion Sort, Quick Sort, Binary Search Tree, Heap, Heap Sort
-- [ ] Algorithms: the other 22
+- [x] Algorithms, second batch: Trie, Graph Basics, Topological Sort, Dijkstra, Union-Find, Minimum Spanning Tree
+- [ ] Algorithms: the other 16
 - [ ] System design: 18
 - [ ] Protocols: 10
 - [ ] Electronics: 11

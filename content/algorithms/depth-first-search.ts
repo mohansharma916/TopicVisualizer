@@ -226,6 +226,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["dfs", "graph", "backtracking", "maze", "recursion", "stack", "traversal", "connected"],
   related: [
+    { path: "/algorithms/topological-sort", why: "Puts tasks in an order that respects what must come first." },
     { path: "/algorithms/breadth-first-search", why: "Same graph, other habit: explore evenly in all directions." },
     { path: "/algorithms/stack", why: "What the path is: the latest place is always on top." },
   ],

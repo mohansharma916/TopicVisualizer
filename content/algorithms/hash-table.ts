@@ -283,6 +283,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["hash map", "hashmap", "dictionary", "dict", "map", "set", "hashing", "collision", "bucket", "chaining"],
   related: [
+    { path: "/algorithms/trie", why: "Finds all words with the same beginning, which a hash table can't." },
     { path: "/system-design/sharding", why: "The same calculation picks a whole machine instead of a bucket." },
     { path: "/algorithms/arrays", why: "Buckets are quick to reach because they are places in an array." },
     { path: "/security/password-hashing", why: "Hashing with another goal: storing passwords so that nobody can read them." },
