@@ -124,6 +124,22 @@ export const lesson: Lesson = {
   code: ["I = V / R    current", "R = V / I    which resistor?", "V = I × R    voltage across it", "P = V × I    heat, in watts"],
   steps: stepsFor(Number(input[0].value), Number(input[1].value)),
   input,
+  questions: [
+    {
+      after: "Divide, and you know",
+      ask: "6\u00a0V give 20\u00a0mA. How much do 12\u00a0V give?",
+      options: ["10\u00a0mA", "20\u00a0mA", "40\u00a0mA"],
+      answer: 2,
+      why: "Twice the push, twice the current.",
+    },
+    {
+      after: "Double the volts",
+      ask: "Back to 6\u00a0V, but now with 600\u00a0Ω and no longer 300. How much flows?",
+      options: ["40\u00a0mA", "10\u00a0mA", "20\u00a0mA"],
+      answer: 1,
+      why: "It is twice as hard to get through, so half as much flows.",
+    },
+  ],
   notes: [
     {
       title: "Small and large units",

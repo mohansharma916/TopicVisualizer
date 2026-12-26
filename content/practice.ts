@@ -1,0 +1,377 @@
+import type { Question, Subject } from "@/lib/lesson";
+
+export type Practice = {
+  subject: Subject;
+  seoTitle: string;
+  description: string;
+  intro: string;
+  /** Each with the address of the lesson that explains it. */
+  questions: (Question & { lesson: string })[];
+  /** Larger tasks to think about, with a worked solution. */
+  challenges: { title: string; task: string; solution: string[]; code?: string; lesson: string }[];
+};
+
+export const practicePath = ({ subject }: Pick<Practice, "subject">) => `/practice/${subject}`;
+
+export const practices: Practice[] = [
+  {
+    subject: "algorithms",
+    seoTitle: "Algorithms Practice: Questions and Challenges",
+    description:
+      "Test yourself on Big-O, searching, stacks, hash tables and graphs. Quick questions with reasons, and three coding challenges with solutions.",
+    intro: "Six quick questions, then three challenges to solve on paper or in your editor. Every one names the lesson that helps.",
+    questions: [
+      {
+        ask: "You look up one name among a million sorted names. How many does binary search read, at most?",
+        options: ["20", "1,000", "500,000"],
+        answer: 0,
+        why: "Each look halves what is left, and 20 halvings are enough for a little over a million.",
+        lesson: "/algorithms/binary-search",
+      },
+      {
+        ask: "An editor must check that every bracket is closed in the right order. What does it need?",
+        options: ["A queue", "A stack", "A hash table"],
+        answer: 1,
+        why: "A closing bracket must match the latest one still open, and that is the one on top.",
+        lesson: "/algorithms/stack",
+      },
+      {
+        ask: "A loop goes through n items. Inside it, a second loop goes through all n again. What does that cost?",
+        options: ["O(n)", "O(n log n)", "O(n²)"],
+        answer: 2,
+        why: "The inner loop takes n steps, and it runs n times.",
+        lesson: "/algorithms/big-o",
+      },
+      {
+        ask: "You want to know how often each word occurs in a book. What do you use?",
+        options: ["A hash table", "A linked list", "A stack"],
+        answer: 0,
+        why: "It finds the count for a word in one step, on average. A list would have to be searched for every word.",
+        lesson: "/algorithms/hash-table",
+      },
+      {
+        ask: "A travel app should find the way with the fewest stops. Which search finds it?",
+        options: ["Depth-first search", "Binary search", "Breadth-first search"],
+        answer: 2,
+        why: "It reaches everything one stop away before anything two stops away.",
+        lesson: "/algorithms/breadth-first-search",
+      },
+      {
+        ask: "A list is sorted. Which two of its numbers add up to 100? What is the cheapest way to find out?",
+        options: ["Try every pair", "Two pointers", "Sort it first with merge sort"],
+        answer: 1,
+        why: "It is sorted already, so each sum rules out one number. That is O(n).",
+        lesson: "/algorithms/two-pointers",
+      },
+    ],
+    challenges: [
+      {
+        title: "The longest part without a repeat",
+        task: "Given a word, find how long its longest part is in which no letter comes twice. For “abcabcbb” the answer is 3. Can you do it in one pass?",
+        solution: [
+          "Slide a window over the word. Its right end takes in one new letter at a time. Remember where you last saw each letter.",
+          "If the new letter is already in the window, move the left end to just after its last place. The longest window you ever had is the answer. Each letter is looked at once, so it takes O(n).",
+        ],
+        code: `def longest(word):
+    last_seen = {}
+    start = best = 0
+    for i, letter in enumerate(word):
+        if last_seen.get(letter, -1) >= start:
+            start = last_seen[letter] + 1
+        last_seen[letter] = i
+        best = max(best, i - start + 1)
+    return best`,
+        lesson: "/algorithms/sliding-window",
+      },
+      {
+        title: "Turn a linked list around",
+        task: "The list 5 → 12 → 23 should become 23 → 12 → 5. You may change arrows, but not copy the list. What must you write down before you change an arrow?",
+        solution: [
+          "Go through the list and point each node at the one before it. As soon as you change its arrow, the way to the rest is gone. So write down the next node first.",
+          "At the end, the node you visited last is the new head. It takes O(n) time and O(1) extra memory.",
+        ],
+        code: `def turn_around(head):
+    previous = None
+    while head:
+        rest = head.next
+        head.next = previous
+        previous, head = head, rest
+    return previous`,
+        lesson: "/algorithms/linked-list",
+      },
+      {
+        title: "Count the islands",
+        task: "A map is a grid of 1 for land and 0 for water. Pieces of land that touch at a side belong to one island. How many islands are there?",
+        solution: [
+          "The grid is a graph: each piece of land is a node, joined to the land beside it. Go through all squares. Whenever you find land you have not visited, that is a new island. Then visit all of it, so that it is not counted again.",
+          "Depth-first and breadth-first search both work. Every square is looked at a fixed number of times, so the time is O(rows × columns).",
+        ],
+        code: `def islands(grid):
+    seen, count = set(), 0
+    for r, row in enumerate(grid):
+        for c, land in enumerate(row):
+            if not land or (r, c) in seen:
+                continue
+            count += 1
+            stack = [(r, c)]
+            while stack:
+                y, x = stack.pop()
+                inside = 0 <= y < len(grid) and 0 <= x < len(row)
+                if not inside or not grid[y][x] or (y, x) in seen:
+                    continue
+                seen.add((y, x))
+                stack += [(y+1, x), (y-1, x), (y, x+1), (y, x-1)]
+    return count`,
+        lesson: "/algorithms/depth-first-search",
+      },
+    ],
+  },
+  {
+    subject: "system-design",
+    seoTitle: "System Design Practice: Questions and Challenges",
+    description:
+      "Practise system design with quick estimates and three small design tasks: a link shortener, the last ticket and a sale at noon. With solutions.",
+    intro: "Six quick questions, then three small designs. There is rarely one right answer in system design, so compare your reasons and not only your result.",
+    questions: [
+      {
+        ask: "A page needs three round trips of 100 ms each, and 50 ms of work on the server. How long does it take?",
+        options: ["150 ms", "350 ms", "450 ms"],
+        answer: 1,
+        why: "3 × 100 ms + 50 ms. A server twice as fast would save only 25 ms.",
+        lesson: "/system-design/how-a-request-travels",
+      },
+      {
+        ask: "A cache answers 95% of all requests in 1 ms. The others take 101 ms. What is the average?",
+        options: ["6 ms", "51 ms", "96 ms"],
+        answer: 0,
+        why: "0.95 × 1 + 0.05 × 101 = 6. The few misses still make up most of it.",
+        lesson: "/system-design/caching",
+      },
+      {
+        ask: "Three servers can answer 500 requests a second each. How many may arrive, if one server must be able to stop?",
+        options: ["500", "1,500", "1,000"],
+        answer: 2,
+        why: "The two that are left can answer 1,000 between them.",
+        lesson: "/system-design/load-balancing",
+      },
+      {
+        ask: "You change your name on a site, and the next page shows the old one. A minute later it is right. What happened?",
+        options: ["The change was lost and found again", "You read from a copy that was behind", "The site was sharded"],
+        answer: 1,
+        why: "A replica, or a cache, had not received the change yet.",
+        lesson: "/system-design/replication",
+      },
+      {
+        ask: "Making a video smaller takes two minutes. Where does this work belong?",
+        options: ["In a queue, for a worker", "In the request, while the user waits", "In the cache"],
+        answer: 0,
+        why: "Tell the user that it has started. A worker does it at its own pace.",
+        lesson: "/system-design/message-queues",
+      },
+      {
+        ask: "A chat app splits its messages over many machines. By what, so that opening a chat asks only one of them?",
+        options: ["By date", "By sender", "By chat"],
+        answer: 2,
+        why: "All messages of one chat then live together. By date, today's machine would also get all the new ones.",
+        lesson: "/system-design/sharding",
+      },
+    ],
+    challenges: [
+      {
+        title: "Plan a link shortener",
+        task: "People turn long addresses into short ones. There are 100 million new links a month, and each is opened 100 times on average. How many requests a second is that? How much must you store in five years, at 500 bytes a link? What would you build?",
+        solution: [
+          "A month has about 2.6 million seconds. So there are about 39 new links a second, and 3,900 openings. Plan for a peak several times higher. Five years make 6 billion links, or 3 TB.",
+          "Almost all of the work is reading, and links hardly ever change. So a cache in front of the database answers most requests. A replica takes over if the primary stops. 3 TB still fits on one machine. If not, split by the short code, because that is what you look up.",
+          "Six characters from a to z, A to Z and 0 to 9 give 57 billion codes, which is enough. Make them random, or people can guess each other's links.",
+        ],
+        lesson: "/system-design/caching",
+      },
+      {
+        title: "The last ticket",
+        task: "One ticket is left. Two people press “buy” in the same moment, and reach two different servers. Both servers look: one ticket is free. How do you make sure that it is sold only once?",
+        solution: [
+          "Looking first and writing later is the mistake, because something can happen in between. Let the database do both in one step, on the primary: mark the ticket as sold, but only if it is still free.",
+          "Then check how many rows were changed. One means that you have it, none means that somebody was faster. A cache or replica may show how many tickets are left, but must never decide.",
+        ],
+        code: `UPDATE tickets SET buyer = 'Ann'
+WHERE id = 7 AND buyer IS NULL;`,
+        lesson: "/system-design/replication",
+      },
+      {
+        title: "A sale at noon",
+        task: "Your shop usually gets 200 requests a second. At noon a sale starts, with 5,000 a second for ten minutes. One server can answer 250. What do you prepare?",
+        solution: [
+          "5,000 divided by 250 is 20 servers, and a few more in case some fail. Start them before noon: new servers take minutes to be ready, and the rush is over in ten.",
+          "Then make each request cheaper. Everybody looks at the same few products, so a cache answers most of them. Receipts and statistics go into a queue and can wait.",
+          "Look at the database as well. More servers mean more questions for it, and it is often what gives up first. Try it all with artificial customers a few days before.",
+        ],
+        lesson: "/system-design/load-balancing",
+      },
+    ],
+  },
+  {
+    subject: "protocols",
+    seoTitle: "Network Protocols Practice: Questions and Challenges",
+    description:
+      "Test yourself on DNS, TCP, UDP, HTTP, TLS and DHCP. Quick questions with reasons, and three tasks: count trips, find a fault, read raw bytes.",
+    intro: "Six quick questions, then three tasks that network people meet for real. Every one names the lesson that helps.",
+    questions: [
+      {
+        ask: "You open a website for the first time. What does your phone send first?",
+        options: ["A request for the page", "A question for the address", "A hello to the website"],
+        answer: 1,
+        why: "Without an address it does not know where to send anything. That is the job of DNS.",
+        lesson: "/protocols/dns",
+      },
+      {
+        ask: "Bytes 2001 to 2500 of a TCP connection arrive, with no gap before them. Which number does the receiver send back?",
+        options: ["2001", "2500", "2501"],
+        answer: 2,
+        why: "TCP names the next byte it expects.",
+        lesson: "/protocols/tcp",
+      },
+      {
+        ask: "A game sends your position 30 times a second. One packet gets lost. What is best?",
+        options: ["Go on with the next one", "Send it again", "Wait for it"],
+        answer: 0,
+        why: "A thirtieth of a second later there is a newer position, and the old one is of no use.",
+        lesson: "/protocols/udp",
+      },
+      {
+        ask: "A site answers with the number 503. Where is the problem?",
+        options: ["In the address you typed", "At the server", "In your Wi-Fi"],
+        answer: 1,
+        why: "Numbers that start with 5 mean that the server could not do its job. 503 usually means that it is too busy, or being repaired.",
+        lesson: "/protocols/http",
+      },
+      {
+        ask: "The browser shows no warning, and the address starts with https. What do you know for sure?",
+        options: ["The shop is honest", "The site has no viruses", "You are connected in private to the site in the address bar"],
+        answer: 2,
+        why: "So read the name carefully. Thieves can have certificates for their own sites, too.",
+        lesson: "/protocols/tls",
+      },
+      {
+        ask: "A laptop has no internet, and shows 169.254.10.7 as its address. What did not work?",
+        options: ["DHCP", "DNS", "HTTP"],
+        answer: 0,
+        why: "When nobody offers an address, many devices pick one that starts with 169.254 themselves. It works only nearby.",
+        lesson: "/protocols/dhcp",
+      },
+    ],
+    challenges: [
+      {
+        title: "Count the trips",
+        task: "A round trip to a server takes 80 ms, and the DNS answer 20 ms. You open an https page for the first time. When does the first byte of the page arrive, if the server needs no time? And for a second page, right after?",
+        solution: [
+          "DNS 20 ms, TCP hello 80 ms, TLS 1.3 80 ms, request and answer 80 ms. Together that is 260 ms.",
+          "For the second page the address is known and the connection is open. Only the request is left: 80 ms. HTTP/3 says hello and sets up encryption in one trip, so its first page would take 180 ms.",
+        ],
+        lesson: "/protocols/tls",
+      },
+      {
+        title: "The site does not open",
+        task: "“The internet is broken,” says a friend. One site does not open, others do. In which order do you check, and what does each check tell you?",
+        solution: [
+          "Other sites work, so the address from DHCP, the router and the provider are fine. Go on from there, one layer at a time.",
+          "First ask for the name. No address means a DNS problem. Then see whether the server accepts a connection on port 443. If not, the server or a firewall is the reason. Then look at the certificate and at the number in the answer. 4 at the front points to the request, 5 to the server.",
+          "The second command shows all of these steps, one after the other.",
+        ],
+        code: `nslookup shop.example
+curl -v https://shop.example/`,
+        lesson: "/protocols/http",
+      },
+      {
+        title: "Read these bytes",
+        task: "This is the whole header of a UDP packet: d4 31 00 35 00 28 5b 1c. Which program is it for, and how many bytes of data follow?",
+        solution: [
+          "There are four fields of two bytes. d4 31 is the port it comes from: 54321. 00 35 is the port it goes to: 53. That is DNS, so this is most likely a question for an address.",
+          "00 28 is the length, 40 bytes. It includes the header itself, so 32 bytes of data follow. The last two bytes are the checksum.",
+        ],
+        lesson: "/protocols/udp",
+      },
+    ],
+  },
+  {
+    subject: "electronics",
+    seoTitle: "Electronics Practice: Questions and Circuit Tasks",
+    description:
+      "Practise Ohm's law, LEDs, series and parallel, capacitors and transistors. Quick calculations with reasons, and three small circuits to design.",
+    intro: "Six quick calculations, then three small circuits to design. Work in volts, amps and ohms, and check your result in a lesson.",
+    questions: [
+      {
+        ask: "12 V are across a resistor of 240 Ω. How much current flows?",
+        options: ["50 mA", "20 mA", "2.9 A"],
+        answer: 0,
+        why: "12 divided by 240 is 0.05 A.",
+        lesson: "/electronics/ohms-law",
+      },
+      {
+        ask: "Two resistors of 1 kΩ lie side by side. What are they together?",
+        options: ["2 kΩ", "1 kΩ", "500 Ω"],
+        answer: 2,
+        why: "There are two equal ways, so it is twice as easy to get through.",
+        lesson: "/electronics/series-and-parallel",
+      },
+      {
+        ask: "One lamp of an old string of lights breaks, and all go dark. How are they connected?",
+        options: ["In parallel", "In series"],
+        answer: 1,
+        why: "There is only one loop, and the broken lamp is a gap in it.",
+        lesson: "/electronics/series-and-parallel",
+      },
+      {
+        ask: "A red LED takes 2 V. You have 5 V and want 10 mA. Which resistor?",
+        options: ["200 Ω", "300 Ω", "500 Ω"],
+        answer: 1,
+        why: "3 V are left for the resistor, and 3 divided by 0.01 is 300.",
+        lesson: "/electronics/led-and-resistor",
+      },
+      {
+        ask: "47 kΩ and 10 µF. After what time is the capacitor 63% full?",
+        options: ["4.7 s", "47 s", "0.47 s"],
+        answer: 2,
+        why: "R × C is 47,000 × 0.00001.",
+        lesson: "/electronics/capacitor-charging",
+      },
+      {
+        ask: "A motor needs 500 mA. The transistor multiplies by 100. How much does its base need, at the very least?",
+        options: ["5 mA", "0.5 mA", "50 mA"],
+        answer: 0,
+        why: "500 divided by 100. In a real circuit, give it about three times as much.",
+        lesson: "/electronics/transistor-switch",
+      },
+    ],
+    challenges: [
+      {
+        title: "Three LEDs, one battery",
+        task: "You have a 9 V battery and three red LEDs that take 2 V each. Each should get 15 mA. How do you connect them, and with which resistors? Which way makes the battery last longer?",
+        solution: [
+          "All in one loop: the LEDs take 6 V, so 3 V are left. 3 divided by 0.015 is 200 Ω, and one resistor is enough. The battery gives 15 mA.",
+          "Side by side, each LED needs a resistor of its own: 7 divided by 0.015 is 467 Ω, so take 470 Ω. The battery gives 45 mA and is empty three times as fast. But if one LED breaks, the others stay on.",
+          "Do not put LEDs side by side with one shared resistor. No two are exactly alike, and one would take most of the current.",
+        ],
+        lesson: "/electronics/led-and-resistor",
+      },
+      {
+        title: "A lamp that turns on in the dark",
+        task: "You have a light sensor, a part whose resistance is small in bright light and large in the dark. How do you make an LED turn on by itself when it gets dark?",
+        solution: [
+          "Build a voltage divider with an ordinary resistor on top and the sensor below. In bright light the sensor is small, and so is its share. In the dark its share rises.",
+          "Lead the middle to the base of a transistor, which switches the LED and its resistor. Above about 0.7 V it opens. The upper resistor also limits the current into the base, and its size sets how dark it must be.",
+        ],
+        lesson: "/electronics/voltage-divider",
+      },
+      {
+        title: "How long does the battery last?",
+        task: "A 9 V battery holds about 500 mAh, so it can give 500 mA for one hour. How long can it run an LED with 15 mA? And a voltage divider of 10 kΩ and 5 kΩ that nobody uses?",
+        solution: [
+          "500 divided by 15 is about 33 hours, a day and a half.",
+          "The divider lets 9 V divided by 15 kΩ flow, which is 0.6 mA. 500 divided by 0.6 is 833 hours. After 35 days the battery is empty, although nothing ever happened. This is why devices switch such parts off when they are not needed.",
+        ],
+        lesson: "/electronics/ohms-law",
+      },
+    ],
+  },
+];

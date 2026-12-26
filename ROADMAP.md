@@ -406,11 +406,12 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 9: Practice and growth
 
-- [ ] "Predict the next step" questions inside lessons
-- [ ] Practice problems and challenges
-- [ ] Comparison pages
-- [ ] Embeddable player
-- [ ] Languages, starting with the one most visitors use
+- [x] "Predict the next step" questions inside lessons: two in each
+- [x] Practice problems and challenges: one page for each subject
+- [x] Comparison pages: seven
+- [x] Embeddable player: `/embed/<subject>/<lesson>`, with a line to copy on every lesson page
+- [ ] After launch: see which of these are used, and remove the others. Answers are counted as "Question answered"; the rest shows in page views
+- [ ] Languages: decided against for now, English only
 - [ ] Accounts, only if people ask to sync progress
 
 **Done when:** each addition is measured and kept only if learners use it.
@@ -463,6 +464,12 @@ Target: 100 lessons. **Bold** lessons are in the first public launch.
 | Parts | Resistor, Colour Code, Voltage Divider, Diode, LED and Resistor, Capacitor Charging, Smoothing |
 | Control | Switches, Transistor as a Switch, Transistor as an Amplifier, Light Sensor |
 | Digital | Logic Gates, 555 Timer |
+
+---|---|
+| Passwords and logins | Password Hashing, Two-Factor Codes, Sessions, Phishing and Passkeys |
+| Encryption | Public-Key Encryption, Digital Signatures, Man in the Middle |
+| Attacks on websites | SQL Injection, Cross-Site Scripting, Cross-Site Request Forgery, Access Control, Supply Chain Attacks |
+| Networks | Rate Limiting, Firewalls |
 
 ---
 

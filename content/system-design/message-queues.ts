@@ -235,6 +235,22 @@ export const lesson: Lesson = {
     { name: "orders", label: "Orders each minute, 1 to 9", value: "6" },
     { name: "workers", label: "Workers, 1 to 3", value: "2" },
   ],
+  questions: [
+    {
+      after: "Add workers to go faster",
+      ask: "A worker crashes in the middle of its work. What happens to its note?",
+      options: ["It is lost", "The shop must write it again", "It goes back in line"],
+      answer: 2,
+      why: "The queue only hid the note. It deletes it when the worker says “done”.",
+    },
+    {
+      after: "A worker stops halfway",
+      ask: "And if the worker had sent the email, but crashed just before saying “done”?",
+      options: ["The email is sent twice", "The email is never sent", "Nothing changes"],
+      answer: 0,
+      why: "The queue cannot know that the work was finished, so it hands out the note again.",
+    },
+  ],
   notes: [
     {
       title: "Words you will meet",

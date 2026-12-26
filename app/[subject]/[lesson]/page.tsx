@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/player/lesson-player";
 import { JsonLd } from "@/components/shell/json-ld";
 import { FinishedCount, LessonList } from "@/components/shell/lesson-list";
-import { lessonPath, subjects } from "@/lib/lesson";
+import { extrasOf } from "@/lib/extras";
+import { embedPath, lessonPath, subjects } from "@/lib/lesson";
 import { findLesson, lessonLinks, lessons } from "@/lib/lessons";
 import { absolute, breadcrumbs, siteName } from "@/lib/site";
 import styles from "./page.module.css";
@@ -38,6 +39,10 @@ export default async function LessonPage({ params }: PageProps<"/[subject]/[less
   const siblings = lessonLinks.filter((link) => link.subject === lesson.subject);
   const at = siblings.findIndex((link) => link.path === path);
   const [previous, next] = [siblings[at - 1], siblings[at + 1]];
+  // The practice page, and comparisons with this lesson.
+  const extras = extrasOf(lesson.subject).flatMap(({ title, links }) =>
+    links.filter(({ compared }) => title === "Practice" || compared?.includes(path)),
+  );
   const structuredData = {
     "@type": "LearningResource",
     name: lesson.title,
@@ -111,11 +116,24 @@ export default async function LessonPage({ params }: PageProps<"/[subject]/[less
                 <p>{link.why}</p>
               </li>
             ))}
+            {extras.map((link) => (
+              <li key={link.path}>
+                <Link href={link.path}>{link.title}</Link>
+                <p>{link.description}</p>
+              </li>
+            ))}
           </ul>
           <nav className={styles.neighbours} aria-label="Previous and next lesson">
             {previous && <Link href={previous.path}>Previous lesson: {previous.title}</Link>}
             {next && <Link href={next.path}>Next lesson: {next.title}</Link>}
           </nav>
+        </section>
+        <section>
+          <h2>Show this lesson on your site</h2>
+          <p>Teachers and writers are welcome to use it. Copy this line into your page:</p>
+          <pre tabIndex={0}>
+            <code>{`<iframe src="${absolute(embedPath(lesson))}" title="${lesson.title}" width="100%" height="760" style="border:0" loading="lazy"></iframe>`}</code>
+          </pre>
         </section>
       </article>
     </main>

@@ -133,6 +133,22 @@ export const lesson: Lesson = {
     { name: "words", label: "What you say", value: "See you at eight" },
     { name: "lost", label: "Lost packet, 0 for none", value: "4" },
   ],
+  questions: [
+    {
+      after: "Only eight bytes on top",
+      ask: "The next packet gets lost. Who tells your phone?",
+      options: ["The router", "Your friend's phone", "Nobody"],
+      answer: 2,
+      why: "UDP does not number or confirm anything.",
+    },
+    {
+      after: "Packet 4 arrives",
+      ask: "A bit of a packet changes on the way. What does the receiver do with it?",
+      options: ["Repair it", "Throw it away", "Ask for it again"],
+      answer: 1,
+      why: "The checksum shows that something is wrong, but not what.",
+    },
+  ],
   notes: [
     {
       title: "Who uses UDP",

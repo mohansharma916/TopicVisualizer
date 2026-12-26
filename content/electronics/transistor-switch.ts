@@ -139,6 +139,22 @@ export const lesson: Lesson = {
   code: ["base current = 0: off", "base current = (pin - 0.7 V) / base R", "lamp current <= base current × gain", "half open: V × I becomes heat", "base current: 3 × lamp current / gain"],
   steps: stepsFor(Number(input[0].value) * 1000),
   input,
+  questions: [
+    {
+      after: "No signal, no light",
+      ask: "The chip gives about 2\u00a0mA. How much can flow through the lamp?",
+      options: ["At most 2\u00a0mA", "Far more", "Nothing"],
+      answer: 1,
+      why: "The chip only opens the way. The battery feeds the lamp.",
+    },
+    {
+      after: "It multiplies",
+      ask: "What happens when the base gets too little current?",
+      options: ["The chip breaks", "The lamp gets brighter", "The transistor gets warm"],
+      answer: 2,
+      why: "It is only half open, so part of the battery's voltage stays across it and turns into heat.",
+    },
+  ],
   notes: [
     {
       title: "Two families",

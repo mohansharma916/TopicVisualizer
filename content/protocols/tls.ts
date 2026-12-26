@@ -183,6 +183,22 @@ export const lesson: Lesson = {
     { name: "phone", label: "The phone's secret", value: "6" },
     { name: "server", label: "Server's secret", value: "15" },
   ],
+  questions: [
+    {
+      after: "Hello, here is what I can do",
+      ask: "The server sends its half back, also in the open. Can the café make the key now?",
+      options: ["Yes, it has seen both halves", "No, each side also keeps a secret"],
+      answer: 1,
+      why: "To make the key you need one of the two secrets, and those are never sent.",
+    },
+    {
+      after: "Two secrets, one key",
+      ask: "You share a key that nobody else has. What is still missing?",
+      options: ["Proof that this is the right server", "A longer key", "Nothing"],
+      answer: 0,
+      why: "You might be sharing the key with a thief who pretends to be the shop.",
+    },
+  ],
   notes: [
     {
       title: "Where trust comes from",

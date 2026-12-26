@@ -160,6 +160,22 @@ export const lesson: Lesson = {
   code: ["function sum(list):", "  if list is empty: return 0", "  return first + sum(rest of the list)"],
   steps,
   input: [{ name: "numbers", label: `Your numbers, up to ${MAX_NUMBERS}`, value: "4, 10, 1, 7" }],
+  questions: [
+    {
+      after: "sum([8])",
+      ask: "The next list is empty. What should sum([]) answer?",
+      options: ["It should ask again", "0", "8"],
+      answer: 1,
+      why: "Adding up nothing gives 0. The function can say so without calling itself.",
+    },
+    {
+      after: "8 + 0 = 8",
+      ask: "The call that kept 3 gets 8 back. What does it hand on?",
+      options: ["3", "8", "11"],
+      answer: 2,
+      why: "It adds the number it kept: 3 + 8.",
+    },
+  ],
   notes: [
     {
       title: "Recursion in code",

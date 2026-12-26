@@ -171,6 +171,22 @@ export const lesson: Lesson = {
   ],
   steps,
   input: [{ name: "start", label: "Start, from A to G", value: "E" }],
+  questions: [
+    {
+      after: "Go on to F",
+      ask: "F is a dead end. Where do you go now?",
+      options: ["Back to A", "To D again", "Back to E"],
+      answer: 2,
+      why: "E is where you came from, and it may still have a neighbour you have not seen.",
+    },
+    {
+      after: "Back at A, all done",
+      ask: "The search reached F by A, B, D, C, E, F. Was that the shortest way?",
+      options: ["Yes", "No, there is a shorter one"],
+      answer: 1,
+      why: "D is joined to F directly. The search went to C first, only because C came first in the list.",
+    },
+  ],
   notes: [
     {
       title: "Depth-first search code",

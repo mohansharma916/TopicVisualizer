@@ -54,3 +54,15 @@ Tell the lesson with `story()` from `network.ts`: each `step()` may add packets,
 ## Electronics lessons
 
 Never write a voltage or current by hand: `lib/circuit.ts` works them out. Give `input` a `range` to make sliders. They call `build` while the learner drags, and every step is computed again, so write texts that stay true over the whole range. The number of steps must not change. `circuits.ts` has the parts and the wires, whose dots move with the current. The schematic view is drawn from the same scene: give each part a `facing`, the way current goes through it.
+
+## Questions
+
+Every lesson has `questions`, each asked at the step with the title `after`. Ask about what the next step shows, never about what this step already says. Two or three short answers, one of them right, and a reason that is worth reading. Put the right answer in a different place each time.
+
+## Pages beside the lessons
+
+- `practice.ts`: a page of questions and challenges for each subject. Run printed solutions before you publish them.
+- `comparisons.ts`: two things side by side. `compared` names the lessons shown below the tables.
+- `cheatsheets.ts`: everything about one question on one page.
+
+`lib/extras.ts` puts all of them on the home page, the subject pages, the lessons and the sitemap.

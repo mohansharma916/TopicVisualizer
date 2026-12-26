@@ -138,6 +138,22 @@ export const lesson: Lesson = {
   code: ["I = V / (upper + lower)", "out = V × lower / (upper + lower)", "with load: lower and load in parallel", "rule: lower at most load / 10"],
   steps: stepsFor(Number(input[0].value) * 1000, Number(input[1].value) * 1000),
   input,
+  questions: [
+    {
+      after: "Two resistors in a row",
+      ask: "10\u00a0kΩ and 5\u00a0kΩ share 9\u00a0V. How much does the smaller one get?",
+      options: ["3\u00a0V", "4.5\u00a0V", "6\u00a0V"],
+      answer: 0,
+      why: "It has a third of the resistance, so it gets a third of the voltage.",
+    },
+    {
+      after: "Let something change it for you",
+      ask: "Now you connect something to the output that takes current. What does the output do?",
+      options: ["It rises", "It stays the same", "It falls"],
+      answer: 2,
+      why: "The new part sits beside the lower resistor. Together they are smaller, so their share is smaller.",
+    },
+  ],
   notes: [
     {
       title: "Choosing the two",

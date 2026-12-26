@@ -166,6 +166,22 @@ export const lesson: Lesson = {
     { name: "numbers", label: `Your numbers, up to ${MAX_NUMBERS}`, value: "3, 9, 1, 7, 7, 2, 8, 4" },
     { name: "size", label: "Window size", value: "4" },
   ],
+  questions: [
+    {
+      after: "Add up the first 3",
+      ask: "The sum is 15. Now 5 leaves the window and 6 joins. What is the new sum?",
+      options: ["21", "16", "10"],
+      answer: 1,
+      why: "15 − 5 + 6 = 16. The 2 and the 8 stay, so you need not add them again.",
+    },
+    {
+      after: "2 leaves, 9 joins",
+      ask: "The sum is 23. Now 8 leaves and 3 joins. Is that a new best?",
+      options: ["Yes", "You must add up everything to know", "No"],
+      answer: 2,
+      why: "23 − 8 + 3 = 18, which is less than 23.",
+    },
+  ],
   notes: [
     {
       title: "Sliding window code",

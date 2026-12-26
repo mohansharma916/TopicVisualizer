@@ -220,6 +220,22 @@ export const lesson: Lesson = {
     { name: "value", label: "New number", value: "40" },
     { name: "position", label: "At place", value: "1" },
   ],
+  questions: [
+    {
+      after: "Now put 50 at place 2",
+      ask: "How many values must move to make room?",
+      options: ["None", "1", "4"],
+      answer: 2,
+      why: "Everything from place 2 on moves one place to the right.",
+    },
+    {
+      after: "The end is the easy place",
+      ask: "The row is full, and one more value comes. What can the program do?",
+      options: ["Copy everything into a bigger row", "Squeeze it in between two values", "Put it anywhere in memory"],
+      answer: 0,
+      why: "The values must stay side by side, so the whole row needs a larger place.",
+    },
+  ],
   notes: [
     {
       title: "Insert and remove in code",

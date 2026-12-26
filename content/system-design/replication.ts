@@ -202,6 +202,22 @@ export const lesson: Lesson = {
     { name: "delay", label: "Copying to a replica takes, in ms", value: "200" },
     { name: "wait", label: "You read after, in ms", value: "50" },
   ],
+  questions: [
+    {
+      after: "Any copy can answer a question",
+      ask: "The price changes. A moment later, a customer asks a replica. What might they see?",
+      options: ["An error", "The old price", "No price"],
+      answer: 1,
+      why: "The change needs a moment to reach every copy.",
+    },
+    {
+      after: "Should the shop wait for the copies?",
+      ask: "The primary stops. What can customers still do?",
+      options: ["See prices", "Change prices", "Nothing"],
+      answer: 0,
+      why: "The replicas have copies to read from. But every change has to go to the primary.",
+    },
+  ],
   notes: [
     {
       title: "Wait for the copies or not?",

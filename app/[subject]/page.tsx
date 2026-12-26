@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/shell/json-ld";
 import { LessonCards } from "@/components/shell/lesson-cards";
 import { FinishedCount } from "@/components/shell/lesson-list";
 import { SheetLinks } from "@/components/shell/sheet-links";
-import { cheatSheets } from "@/content/cheatsheets";
+import { extrasOf } from "@/lib/extras";
 import { lessonPath, subjects } from "@/lib/lesson";
 import { lessonLinks, lessons, openSubjects } from "@/lib/lessons";
 import { absolute, breadcrumbs, siteName } from "@/lib/site";
@@ -63,7 +63,9 @@ export default async function SubjectPage({ params }: PageProps<"/[subject]">) {
         <FinishedCount lessons={lessonLinks.filter((link) => link.subject === subject)} />
       </div>
       <LessonCards lessons={inSubject} />
-      <SheetLinks sheets={cheatSheets.filter((sheet) => sheet.subject === subject)} />
+      {extrasOf(subject).map((extra) => (
+        <SheetLinks key={extra.title} {...extra} />
+      ))}
     </main>
   );
 }

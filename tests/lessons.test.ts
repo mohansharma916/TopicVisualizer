@@ -72,6 +72,18 @@ describe.each(lessons)("$subject/$slug", (lesson) => {
     checkSteps(lesson.steps, lesson.code);
   });
 
+  test("each question is asked at a step, and the next one shows the answer", () => {
+    expect(lesson.questions.length).toBeGreaterThan(0);
+    for (const { after, ask, options, answer } of lesson.questions) {
+      const at = lesson.steps.findIndex(({ title }) => title === after);
+      expect(at, `"${after}" is a step before the last`).toBeGreaterThanOrEqual(0);
+      expect(at).toBeLessThan(lesson.steps.length - 1);
+      expect(options[answer], ask).toBeDefined();
+      expect(new Set(options).size, ask).toBe(options.length);
+    }
+    expect(new Set(lesson.questions.map(({ after }) => after)).size).toBe(lesson.questions.length);
+  });
+
   test("the code fits its panel", () => {
     for (const line of lesson.code) expect(line.length, line).toBeLessThanOrEqual(48);
   });

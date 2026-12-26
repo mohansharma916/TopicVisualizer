@@ -1,5 +1,4 @@
 import type { BuildSteps, Lesson, Packet } from "@/lib/lesson";
-import { counters } from "../kit";
 import { connection, phoneToServer, story } from "../network";
 import { http, textToHex } from "../packets";
 
@@ -174,6 +173,22 @@ export const lesson: Lesson = {
   ],
   ...run(),
   input: [{ name: "path", label: "Page to ask for", value: "/cups" }],
+  questions: [
+    {
+      after: "One page, many requests",
+      ask: "You open the same page again, and nothing has changed. What must the server send?",
+      options: ["The whole page", "Half of it", "Only a short “not modified”"],
+      answer: 2,
+      why: "The browser kept a copy. It only needs to know that the copy is still good.",
+    },
+    {
+      after: "Send something",
+      ask: "You send another request. How does the server know that it is you again?",
+      options: ["The browser shows the cookie", "It remembers your connection", "It asks for your name"],
+      answer: 0,
+      why: "HTTP remembers nothing, so the browser must send the note along every time.",
+    },
+  ],
   notes: [
     {
       title: "Actions you will meet",

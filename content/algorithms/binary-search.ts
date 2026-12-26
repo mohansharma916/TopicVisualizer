@@ -242,6 +242,22 @@ export const lesson: Lesson = {
     { name: "numbers", label: `Your numbers, up to ${MAX_NUMBERS}`, value: "5, 14, 9, 27, 40, 33, 61" },
     { name: "target", label: "Number to find", value: "40" },
   ],
+  questions: [
+    {
+      after: "Look in the middle",
+      ask: "31 is bigger than 23. What can you ignore from now on?",
+      options: ["Everything up to 23", "Everything after 23", "Only 23 itself"],
+      answer: 0,
+      why: "The list is sorted, so everything to the left of 23 is even smaller.",
+    },
+    {
+      after: "It only works on a sorted list",
+      ask: "Ten numbers need at most 4 looks. How many do a billion numbers need?",
+      options: ["About 400 million", "About 30", "About 30,000"],
+      answer: 1,
+      why: "Each look halves what is left, and you can halve a billion only about 30 times.",
+    },
+  ],
   notes: [
     {
       title: "Binary search code",

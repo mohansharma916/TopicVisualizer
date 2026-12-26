@@ -1,0 +1,12 @@
+.main {
+  padding: var(--space-4);
+}
+
+.main > p {
+  margin-top: var(--space-4);
+}
+
+/* The site's own header has no place inside somebody else's page. */
+body:has(.main) > header {
+  display: none;
+}

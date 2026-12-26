@@ -185,6 +185,22 @@ export const lesson: Lesson = {
     { name: "last", label: "Address to give: 192.168.1.…", value: "77" },
     { name: "hours", label: "Hours to lend it", value: "8" },
   ],
+  questions: [
+    {
+      after: "New here, and no address",
+      ask: "Your phone does not know who to ask. What can it do?",
+      options: ["Wait until it is called", "Ask everyone at once", "Make up an address"],
+      answer: 1,
+      why: "There is a special address that means “everyone here”.",
+    },
+    {
+      after: "Ask again at half time",
+      ask: "A café has 200 addresses and 300 visitors in a day. What helps?",
+      options: ["Lend addresses for longer", "Turn off the router", "Lend addresses for a shorter time"],
+      answer: 2,
+      why: "Then the addresses of guests who have left can be used again soon.",
+    },
+  ],
   notes: [
     {
       title: "When it does not work",

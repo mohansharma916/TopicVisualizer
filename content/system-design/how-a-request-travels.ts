@@ -167,6 +167,22 @@ export const lesson: Lesson = {
     },
   ],
   input: [{ name: "km", label: "Distance to the server, in km", value: "300" }],
+  questions: [
+    {
+      after: "Say hello to the server",
+      ask: "The server is 5,600 km away, and signals cover 200 km each millisecond. How long is one round trip, at the least?",
+      options: ["28 ms", "56 ms", "560 ms"],
+      answer: 1,
+      why: "There and back is 11,200 km. Divided by 200, that is 56 ms.",
+    },
+    {
+      after: "The page arrives",
+      ask: "Which part took the most time?",
+      options: ["The server's work", "Finding the address", "Crossing the distance"],
+      answer: 2,
+      why: "The messages crossed 5,600 km six times. That took 168 ms of 218.",
+    },
+  ],
   notes: [
     {
       title: "What each part is called",

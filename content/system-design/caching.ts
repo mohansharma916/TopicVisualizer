@@ -248,6 +248,22 @@ export const lesson: Lesson = {
     { name: "keys", label: "Requests, up to 10 letters", value: "A, B, A, C, A, D, B" },
     { name: "size", label: "Room in the cache, 1 to 4", value: "2" },
   ],
+  questions: [
+    {
+      after: "On a miss, ask and keep a copy",
+      ask: "Somebody else asks for A. How long does the answer take now?",
+      options: ["1 ms", "50 ms", "51 ms"],
+      answer: 0,
+      why: "It is in the cache, so the database is not asked.",
+    },
+    {
+      after: "A is used again",
+      ask: "The cache holds A, B and C, and it is full. Now somebody asks for D. Which one is dropped?",
+      options: ["A", "B", "C"],
+      answer: 1,
+      why: "A was just used and C is quite new. B has gone unused the longest.",
+    },
+  ],
   notes: [
     {
       title: "Caching in code",

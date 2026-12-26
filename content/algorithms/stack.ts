@@ -228,6 +228,22 @@ export const lesson: Lesson = {
   ],
   steps,
   input: [{ name: "brackets", label: `Brackets, up to ${MAX}`, value: "{[]()}" }],
+  questions: [
+    {
+      after: "The newest is always on top",
+      ask: "You press undo. Which change is undone first?",
+      options: ["The first one", "The latest one", "You can choose"],
+      answer: 1,
+      why: "The latest change lies on top, and you can only take from the top.",
+    },
+    {
+      after: "2. [ opens, so push it",
+      ask: "Now ] arrives. What must be on top of the stack?",
+      options: ["(", "Nothing", "["],
+      answer: 2,
+      why: "A bracket that closes must match the latest one still open.",
+    },
+  ],
   notes: [
     {
       title: "Matching brackets in code",

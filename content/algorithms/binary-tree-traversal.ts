@@ -239,6 +239,22 @@ export const lesson: Lesson = {
   ],
   steps,
   input: [{ name: "numbers", label: `Your numbers, up to ${MAX_NUMBERS}`, value: "20, 10, 30, 5, 25, 40" }],
+  questions: [
+    {
+      after: "Use 2",
+      ask: "The rule is: left side, node, right side. 2 is done. What comes next?",
+      options: ["8", "4", "6"],
+      answer: 1,
+      why: "Everything to the left of 4 is finished, so it is the turn of 4 itself.",
+    },
+    {
+      after: "The right side works the same way",
+      ask: "Pre-order uses each node before its children. Which node comes first?",
+      options: ["8, at the top", "2, at the far left", "14, at the far right"],
+      answer: 0,
+      why: "Every other node is below 8, so 8 must come before all of them.",
+    },
+  ],
   notes: [
     {
       title: "Tree traversal code",

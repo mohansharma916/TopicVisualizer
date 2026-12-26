@@ -142,6 +142,22 @@ export const lesson: Lesson = {
   code: ["left over = battery - LED volts", "I = left over / R", "R = left over / wanted current", "wrong way round: I = 0"],
   steps: stepsFor(Number(input[0].value), Number(input[1].value)),
   input,
+  questions: [
+    {
+      after: "The resistor takes the rest",
+      ask: "You want 15\u00a0mA, and 7\u00a0V are left for the resistor. Which one do you need?",
+      options: ["About 47\u00a0Ω", "About 470\u00a0Ω", "About 4.7\u00a0kΩ"],
+      answer: 1,
+      why: "7\u00a0V divided by 0.015\u00a0A is 467\u00a0Ω.",
+    },
+    {
+      after: "Which resistor do you need?",
+      ask: "What happens when the LED is the wrong way round?",
+      options: ["It burns", "It shines as before", "It stays dark"],
+      answer: 2,
+      why: "A diode lets current through in one direction only.",
+    },
+  ],
   notes: [
     {
       title: "Volts for each colour",

@@ -216,6 +216,22 @@ export const lesson: Lesson = {
     { name: "requests", label: "Requests, 1 to 12", value: "8" },
     { name: "servers", label: "Servers, 2 to 4", value: "4" },
   ],
+  questions: [
+    {
+      after: "Take turns",
+      ask: "There are three servers. Where does request 4 go?",
+      options: ["Server 3", "Server 1", "It has to wait"],
+      answer: 1,
+      why: "After the last server, the turn goes back to the first.",
+    },
+    {
+      after: "Health checks notice",
+      ask: "250 requests a second are left for two servers that can answer 100 each. What happens?",
+      options: ["Lines grow again", "All is well", "The balancer answers the rest"],
+      answer: 0,
+      why: "Each gets 125 and can answer 100, so 25 more are waiting every second.",
+    },
+  ],
   notes: [
     {
       title: "Ways to choose a server",

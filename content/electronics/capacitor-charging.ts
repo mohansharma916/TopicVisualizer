@@ -143,6 +143,22 @@ export const lesson: Lesson = {
   code: ["I = (battery - capacitor) / R", "time constant = R × C", "each R × C: 63% of what is missing", "after 5 × R × C: full, I is nearly 0", "discharge: I = capacitor volts / R"],
   steps: stepsFor(Number(input[0].value) * 1000, Number(input[1].value) / 1e6),
   input,
+  questions: [
+    {
+      after: "After 1\u00a0s: 63% full",
+      ask: "The first second brought 5.69\u00a0V. How much does the next one bring?",
+      options: ["The same again", "Less", "More"],
+      answer: 1,
+      why: "The fuller the capacitor, the less voltage is left to push.",
+    },
+    {
+      after: "The same curve every time",
+      ask: "Now you empty it through only 50\u00a0Ω. How much current flows, compared with charging?",
+      options: ["Much more", "The same", "Much less"],
+      answer: 0,
+      why: "Hardly anything holds it back, so nearly all the charge comes out at once.",
+    },
+  ],
   notes: [
     {
       title: "Where you find them",

@@ -5,8 +5,8 @@ import { JsonLd } from "@/components/shell/json-ld";
 import { LessonCards } from "@/components/shell/lesson-cards";
 import { SheetLinks } from "@/components/shell/sheet-links";
 import { lesson as binarySearch } from "@/content/algorithms/binary-search";
-import { cheatSheets } from "@/content/cheatsheets";
 import { listing } from "@/content/kit";
+import { extrasOf } from "@/lib/extras";
 import { subjects, type Subject } from "@/lib/lesson";
 import { lessonLinks, lessons, openSubjects } from "@/lib/lessons";
 import { absolute, siteName } from "@/lib/site";
@@ -42,7 +42,9 @@ export default function Home() {
           <LessonCards lessons={lessons.filter((lesson) => lesson.subject === subject)} />
         </section>
       ))}
-      <SheetLinks sheets={cheatSheets} />
+      {extrasOf().map((extra) => (
+        <SheetLinks key={extra.title} {...extra} />
+      ))}
       {coming.length > 0 && <p className={styles.coming}>Coming next: {listing(coming.map((subject) => subjects[subject]))}.</p>}
     </main>
   );

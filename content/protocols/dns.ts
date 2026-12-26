@@ -171,6 +171,22 @@ export const lesson: Lesson = {
   ],
   ...run("shop.example", SERVER),
   input: [{ name: "name", label: "A name with two parts", value: "wikipedia.org" }],
+  questions: [
+    {
+      after: "Start at the root",
+      ask: "Does the root server know the address of shop.example?",
+      options: ["Yes, it knows every name", "No, and the search ends here", "No, but it knows who to ask next"],
+      answer: 2,
+      why: "It only knows who looks after each ending, such as .example.",
+    },
+    {
+      after: "Back to your phone",
+      ask: "You open the same site again a minute later. How many packets does DNS need?",
+      options: ["None", "Two", "Eight"],
+      answer: 0,
+      why: "The answer said “keep for 300 seconds”, so your phone still knows it.",
+    },
+  ],
   notes: [
     {
       title: "Kinds of records",

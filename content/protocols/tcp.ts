@@ -208,6 +208,22 @@ export const lesson: Lesson = {
     { name: "text", label: "Your text", value: "Hello out there" },
     { name: "lost", label: "Lost piece, 0 for none", value: "3" },
   ],
+  questions: [
+    {
+      after: "Piece 2 gets lost",
+      ask: "Now piece 3 arrives. What does the server answer?",
+      options: ["“I have everything”", "“I still expect piece 2”", "Nothing"],
+      answer: 1,
+      why: "It confirms only what has no gap before it. Many real connections add which later pieces have arrived.",
+    },
+    {
+      after: "Piece 4 arrives, but there is a gap",
+      ask: "The server still expects byte 1005. What does your phone do?",
+      options: ["Send that piece again", "Start again from the beginning", "Close the connection"],
+      answer: 0,
+      why: "Only the missing piece is needed. The server kept the others.",
+    },
+  ],
   notes: [
     {
       title: "What real TCP does better",

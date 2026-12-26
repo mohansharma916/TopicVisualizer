@@ -260,6 +260,22 @@ export const lesson: Lesson = {
   ],
   steps,
   input: [{ name: "operations", label: "Numbers to add, and take to serve", value: "7, 3, 9, take, take, 4, 1, 8, 6, 2, take" }],
+  questions: [
+    {
+      after: "Join at the back",
+      ask: "Person 1 leaves, and everyone behind moves up one place. How many moves is that?",
+      options: ["1", "4", "5"],
+      answer: 1,
+      why: "Each of the four people behind takes a step. In a line of a million, it would be almost a million.",
+    },
+    {
+      after: "The row comes to its end",
+      ask: "Where can person 7 go?",
+      options: ["To place 6", "Nowhere, the row is full", "To place 0"],
+      answer: 2,
+      why: "Persons 1 and 2 have left, so places 0 and 1 are free again.",
+    },
+  ],
   notes: [
     {
       title: "Queue code",

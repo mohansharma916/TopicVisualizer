@@ -199,6 +199,22 @@ export const lesson: Lesson = {
     { name: "numbers", label: `Your numbers, up to ${MAX_NUMBERS}`, value: "4, 11, 7, 19, 25, 32" },
     { name: "target", label: "Sum to find", value: "30" },
   ],
+  questions: [
+    {
+      after: "Trying every pair is slow",
+      ask: "The smallest and the largest number, 2 + 27, make 29. That is too big. Which one can you drop?",
+      options: ["2", "27", "Both"],
+      answer: 1,
+      why: "27 is too big even with the smallest number, so it is too big with every other one.",
+    },
+    {
+      after: "2 + 21 is too big",
+      ask: "Next comes 2 + 16 = 18, but you need 21. What now?",
+      options: ["Drop 2", "Drop 16", "Give up"],
+      answer: 0,
+      why: "16 is the biggest number left. If 2 is too small even with that, it is too small with all.",
+    },
+  ],
   notes: [
     {
       title: "Two pointers code",

@@ -50,6 +50,9 @@ export type Note = {
   code?: { language: string; source: string }[];
 };
 
+/** A question with a few answers to choose from. `answer` counts from 0. */
+export type Question = { ask: string; options: string[]; answer: number; why: string };
+
 /** Plain data only: lessons are passed from the server to the browser. */
 export type Lesson = {
   subject: Subject;
@@ -63,6 +66,8 @@ export type Lesson = {
   code: string[];
   steps: Step[];
   exchange?: Exchange;
+  /** Asked at the step with the title `after`. The step that follows shows the answer. */
+  questions: (Question & { after: string })[];
   notes: Note[];
   /** Other words people search for. */
   keywords: string[];
@@ -75,6 +80,9 @@ export type Lesson = {
 export type BuildSteps = (values: Record<string, string>) => { steps: Step[]; exchange?: Exchange } | { error: string };
 
 export const lessonPath = (lesson: Pick<Lesson, "subject" | "slug">) => `/${lesson.subject}/${lesson.slug}`;
+
+/** The lesson alone, for showing inside another website. */
+export const embedPath = (lesson: Pick<Lesson, "subject" | "slug">) => `/embed${lessonPath(lesson)}`;
 
 /** What the header, search and lesson lists need. Small, because every page carries it. */
 export type LessonLink = { path: string; title: string; subject: Subject; keywords: string[]; steps: number };

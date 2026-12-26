@@ -176,6 +176,22 @@ export const lesson: Lesson = {
   ],
   steps,
   input: [{ name: "n", label: "How many items, up to 100,000", value: "1000" }],
+  questions: [
+    {
+      after: "Always one step: O(1)",
+      ask: "Now add up all six numbers. How many steps does that take?",
+      options: ["1", "6", "36"],
+      answer: 1,
+      why: "You have to look at each number once, so the steps grow with the list.",
+    },
+    {
+      after: "Compare each with each: O(n²)",
+      ask: "Three items took 9 steps. How many will six items take?",
+      options: ["12", "18", "36"],
+      answer: 2,
+      why: "Six rows of six. Twice the items, four times the work.",
+    },
+  ],
   notes: [
     {
       title: "Big-O in code",

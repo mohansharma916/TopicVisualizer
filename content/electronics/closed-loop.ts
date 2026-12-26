@@ -131,6 +131,22 @@ export const lesson: Lesson = {
   code: ["a gap anywhere: no current", "closed: plus -> lamp -> minus", "current before = current after", "no resistance in the loop: far too much"],
   steps: stepsFor(Number(input[0].value)),
   input,
+  questions: [
+    {
+      after: "Close the loop",
+      ask: "Is the current after the lamp smaller than before it?",
+      options: ["Yes, the lamp uses some of it", "No, it is the same"],
+      answer: 1,
+      why: "It is one loop, so all charges move together. The lamp takes energy, not charges.",
+    },
+    {
+      after: "The lamp does not use up current",
+      ask: "You put a switch after the lamp, on the way back, and open it. What does the lamp do?",
+      options: ["It goes dark", "It stays on", "It gets dimmer"],
+      answer: 0,
+      why: "A gap anywhere stops the whole loop.",
+    },
+  ],
   notes: [
     {
       title: "Words you will need",

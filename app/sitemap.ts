@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { cheatSheets, sheetPath } from "@/content/cheatsheets";
+import { extrasOf } from "@/lib/extras";
 import { lessonLinks, openSubjects } from "@/lib/lessons";
 import { absolute } from "@/lib/site";
 
@@ -8,7 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     ...openSubjects.map((subject) => `/${subject}`),
     ...lessonLinks.map(({ path }) => path),
-    ...cheatSheets.map(sheetPath),
+    ...extrasOf().flatMap(({ links }) => links.map(({ path }) => path)),
   ];
   return paths.map((path) => ({ url: absolute(path) }));
 }

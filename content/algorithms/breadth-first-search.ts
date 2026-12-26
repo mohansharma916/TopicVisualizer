@@ -251,6 +251,22 @@ export const lesson: Lesson = {
     { name: "start", label: "Start, from A to G", value: "G" },
     { name: "target", label: "Target", value: "B" },
   ],
+  questions: [
+    {
+      after: "Start with A",
+      ask: "B and C are waiting. Which one is taken first?",
+      options: ["C, which came last", "B, which came first", "Both at once"],
+      answer: 1,
+      why: "It is a queue: first in, first out.",
+    },
+    {
+      after: "Take B from the front",
+      ask: "Next is C, which also leads to D. Does D join the queue a second time?",
+      options: ["No, it has been seen", "Yes, at the back", "Yes, at the front"],
+      answer: 0,
+      why: "D was marked as seen when it joined.",
+    },
+  ],
   notes: [
     {
       title: "Breadth-first search code",

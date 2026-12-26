@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { Schematic } from "@/components/scene/schematic";
 import { Stage } from "@/components/scene/stage";
-import { lessonPath, subjects, type Exchange, type Lesson, type Step } from "@/lib/lesson";
+import { embedPath, lessonPath, subjects, type Exchange, type Lesson, type Question, type Step } from "@/lib/lesson";
 import { saveStep } from "@/lib/progress";
 import { Metric } from "./metric";
 import { OwnValues } from "./own-values";
 import { PacketPanel, SequenceView } from "./packets";
+import { QuestionBox } from "./question-box";
 import { Sliders } from "./sliders";
 import { goToStep, useStep } from "./use-step";
 import styles from "./lesson-player.module.css";
@@ -18,7 +19,8 @@ const speeds = [1, 2, 0.5];
 const SWIPE = 50;
 
 /** Time to watch and read a step before Play moves on, in milliseconds. */
-const readingTime = (step: Step) => 2000 + `${step.text} ${step.callout?.text ?? ""}`.split(" ").length * 280;
+const readingTime = (step: Step, question?: Question) =>
+  2000 + `${step.text} ${step.callout?.text ?? ""} ${question?.ask ?? ""} ${question?.options.join(" ") ?? ""}`.split(" ").length * 280;
 
 /** Moves to a step and, for the lesson's own steps, remembers how far the learner got. */
 function moveTo(step: number, total: number, saveAs: string | null) {
@@ -33,18 +35,22 @@ type Props = {
   lesson: Omit<Lesson, "notes" | "related" | "keywords">;
   /** Where to go after the last step. */
   next: { path: string; label: string };
+  /** Shown inside another website: links open a new tab, and no progress is saved. */
+  embedded?: boolean;
 };
 
-export function LessonPlayer({ lesson, next: nextPage }: Props) {
+export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props) {
   const path = lessonPath(lesson);
   const [own, setOwn] = useState<Run | null>(null);
   const { steps, exchange } = own ?? lesson;
   // Sliders change the numbers of the same lesson. Own values in a form make a different run.
   const hasSliders = Boolean(lesson.input?.[0].range);
   const isOtherRun = own !== null && !hasSliders;
-  const saveAs = isOtherRun ? null : path;
-  const index = useStep(path, steps.length);
+  const saveAs = isOtherRun || embedded ? null : path;
+  const index = useStep(embedded ? embedPath(lesson) : path, steps.length);
   const step = steps[index];
+  // The answers belong to the lesson's own numbers.
+  const question = own ? undefined : lesson.questions.find(({ after }) => after === step.title);
   const isLast = index === steps.length - 1;
 
   const [playing, setPlaying] = useState(false);
@@ -74,14 +80,14 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
     const timer = setTimeout(() => {
       moveTo(index + 1, steps.length, saveAs);
       if (index + 1 === steps.length - 1) setPlaying(false);
-    }, readingTime(steps[index]) / speed);
+    }, readingTime(steps[index], question) / speed);
     const pause = () => setPlaying(false);
     document.addEventListener("visibilitychange", pause);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", pause);
     };
-  }, [playing, index, speed, steps, saveAs]);
+  }, [playing, index, speed, steps, saveAs, question]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -122,9 +128,11 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
   return (
     <section className={styles.player} data-subject={lesson.subject} aria-label={`${lesson.title}, interactive lesson`}>
       <div className={styles.column}>
-        <nav aria-label="Breadcrumb" className={styles.trail}>
-          <Link href={`/${lesson.subject}`}>{subjects[lesson.subject]}</Link>
-        </nav>
+        {!embedded && (
+          <nav aria-label="Breadcrumb" className={styles.trail}>
+            <Link href={`/${lesson.subject}`}>{subjects[lesson.subject]}</Link>
+          </nav>
+        )}
         <div className={styles.heading}>
           <h1>{lesson.title}</h1>
           {secondView && (
@@ -215,7 +223,7 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
             </p>
           )}
           {isLast && !isOtherRun && (
-            <Link href={nextPage.path} className={styles.after}>
+            <Link href={nextPage.path} target={embedded ? "_blank" : undefined} className={styles.after}>
               {nextPage.label}
             </Link>
           )}
@@ -231,6 +239,7 @@ export function LessonPlayer({ lesson, next: nextPage }: Props) {
         </div>
 
         <div className={styles.details}>
+          {question && <QuestionBox key={question.ask} question={question} from={path} />}
           {step.counters && (
             <dl className={styles.counters}>
               {step.counters.map(({ label, value }) => (

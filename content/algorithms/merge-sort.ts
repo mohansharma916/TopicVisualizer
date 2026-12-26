@@ -248,6 +248,22 @@ export const lesson: Lesson = {
   ],
   steps,
   input: [{ name: "numbers", label: `Your numbers, up to ${MAX_NUMBERS}`, value: "31, 4, 18, 9, 26, 2" }],
+  questions: [
+    {
+      after: "Merge into pairs",
+      ask: "You have two sorted groups. How many numbers must you compare to find the smallest of all?",
+      options: ["Only the two at the front", "All of them", "Half of them"],
+      answer: 0,
+      why: "Each group is sorted, so its smallest number stands at the front.",
+    },
+    {
+      after: "One last merge",
+      ask: "Eight numbers took 3 rounds of merging. How many rounds do a million take?",
+      options: ["About 375,000", "About 1,000", "About 20"],
+      answer: 2,
+      why: "Twice the numbers need only one more round.",
+    },
+  ],
   notes: [
     {
       title: "Merge sort code",

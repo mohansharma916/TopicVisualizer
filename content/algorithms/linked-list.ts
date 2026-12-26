@@ -278,6 +278,22 @@ export const lesson: Lesson = {
     { name: "numbers", label: `Your numbers, up to ${MAX_NUMBERS}`, value: "4, 9, 21, 30" },
     { name: "value", label: "Number to add", value: "15" },
   ],
+  questions: [
+    {
+      after: "Stop at 12",
+      ask: "17 goes between 12 and 23. Which arrow do you set first?",
+      options: ["From 12 to 17", "From 17 to 23", "It makes no difference"],
+      answer: 1,
+      why: "As long as 12 still points at 23, nothing can get lost.",
+    },
+    {
+      after: "Then point 12 at 17",
+      ask: "What if you had changed the arrow of 12 first?",
+      options: ["You would lose 23 and all after it", "The numbers would be out of order", "Nothing, that works too"],
+      answer: 0,
+      why: "The arrow from 12 was the only way to 23.",
+    },
+  ],
   notes: [
     {
       title: "Linked list code",

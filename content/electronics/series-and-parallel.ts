@@ -141,6 +141,22 @@ export const lesson: Lesson = {
   code: ["series: one loop, one gap stops all", "  I is the same, R = A + B", "  V is shared: V = VA + VB", "parallel: a loop for each, same V", "  I = IA + IB", "  1/R = 1/A + 1/B"],
   steps: stepsFor(Number(input[0].value), Number(input[1].value)),
   input,
+  questions: [
+    {
+      after: "They share the voltage",
+      ask: "Lamp B burns out. What does lamp A do?",
+      options: ["It goes dark", "It shines brighter", "Nothing changes"],
+      answer: 0,
+      why: "There is only one loop, and now it has a gap.",
+    },
+    {
+      after: "Currents add up",
+      ask: "Lamp B burns out again, but this time side by side. What does lamp A do?",
+      options: ["It goes dark", "It gets dimmer", "Nothing changes"],
+      answer: 2,
+      why: "It has a loop of its own.",
+    },
+  ],
   notes: [
     {
       title: "Where you find them",

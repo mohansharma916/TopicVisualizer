@@ -210,6 +210,22 @@ export const lesson: Lesson = {
     { name: "names", label: "Names, up to 8, of up to 4 letters", value: "Mia, Tom, Leo, Ida, Max, Sue" },
     { name: "shards", label: "Machines, 2 or 3", value: "2" },
   ],
+  questions: [
+    {
+      after: "Every user has one place",
+      ask: "Eve logs in. How many machines must be asked for her data?",
+      options: ["All three", "Two", "One"],
+      answer: 2,
+      why: "The same calculation as before says where she lives.",
+    },
+    {
+      after: "Add a fourth machine",
+      ask: "The rule now divides by 4 and no longer by 3. How many of the 8 users must move?",
+      options: ["None", "2", "6"],
+      answer: 2,
+      why: "What is left over changes for most of them.",
+    },
+  ],
   notes: [
     {
       title: "A real hash function",

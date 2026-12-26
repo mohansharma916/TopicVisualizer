@@ -1,18 +1,19 @@
 import Link from "next/link";
-import { sheetPath, type CheatSheet } from "@/content/cheatsheets";
 import styles from "./sheet-links.module.css";
 
-/** Links to cheat sheets, each with what is on it. */
-export function SheetLinks({ sheets }: { sheets: CheatSheet[] }) {
-  if (sheets.length === 0) return null;
+type Props = { title: string; links: { path: string; title: string; description: string }[] };
+
+/** Links to pages beside the lessons, each with what is on it. */
+export function SheetLinks({ title, links }: Props) {
+  if (links.length === 0) return null;
   return (
     <section className={styles.sheets}>
-      <h2>Cheat sheets</h2>
+      <h2>{title}</h2>
       <ul>
-        {sheets.map((sheet) => (
-          <li key={sheet.slug}>
-            <Link href={sheetPath(sheet)}>{sheet.title}</Link>
-            <p>{sheet.description}</p>
+        {links.map(({ path, title, description }) => (
+          <li key={path}>
+            <Link href={path}>{title}</Link>
+            <p>{description}</p>
           </li>
         ))}
       </ul>

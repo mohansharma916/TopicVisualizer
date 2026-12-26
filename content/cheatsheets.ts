@@ -15,9 +15,11 @@ export type CheatSheet = {
   tables: Table[];
   /** The lesson whose picture is used when the page is shared. */
   cover: string;
+  /** Makes it a comparison: the addresses of the lessons on what is compared. */
+  compared?: string[];
 };
 
-export const sheetPath = ({ slug }: Pick<CheatSheet, "slug">) => `/cheatsheets/${slug}`;
+export const sheetPath = ({ slug, compared }: Pick<CheatSheet, "slug" | "compared">) => `/${compared ? "compare" : "cheatsheets"}/${slug}`;
 
 const lesson = (text: string, slug: string, subject: Subject = "algorithms"): Cell => ({ text, path: `/${subject}/${slug}` });
 

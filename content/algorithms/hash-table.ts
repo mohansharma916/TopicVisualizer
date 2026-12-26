@@ -234,6 +234,22 @@ export const lesson: Lesson = {
     { name: "names", label: `Names, up to ${MAX}, of up to 4 letters`, value: "Leo, Mia, Tom, Ida, Max, Sue" },
     { name: "wanted", label: "Name to find", value: "Max" },
   ],
+  questions: [
+    {
+      after: "Turn the name into a number",
+      ask: "Ann is 1 + 14 + 14 = 29. Which of the five buckets is that?",
+      options: ["Bucket 4", "Bucket 5", "Bucket 2"],
+      answer: 0,
+      why: "29 divided by 5 leaves 4 over.",
+    },
+    {
+      after: "Finding Eve takes one look",
+      ask: "Cat is 24, which also gives bucket 4. But Ann is in there. What now?",
+      options: ["Cat replaces Ann", "Cat cannot be stored", "The bucket keeps both"],
+      answer: 2,
+      why: "Names can share a bucket, and you compare them when you look. Some tables use the next free bucket instead.",
+    },
+  ],
   notes: [
     {
       title: "A hash table in code",
