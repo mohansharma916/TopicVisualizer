@@ -34,7 +34,7 @@ test("a lesson works in a frame on another page, without the site around it", as
   await page.goto("/other-site");
   const frame = page.frameLocator("iframe");
   await expect(frame.getByRole("banner")).toBeHidden();
-  await frame.getByRole("button", { name: "Next", exact: true }).click();
+  await frame.getByRole("button", { name: /^Next: / }).click();
   await expect(frame.getByText("Step 2 of")).toBeVisible();
   await expect(frame.getByRole("link", { name: "Stack on TopicVisualizer" })).toHaveAttribute("target", "_blank");
   expect(await page.evaluate(() => localStorage.getItem("progress"))).toBeNull();

@@ -1,7 +1,7 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Entity, Scene, Tone } from "@/lib/scene";
 import { bars, count, counters, letterSum, letterSums, line, listing, readNames, readNumber } from "../kit";
-import { leftOf, machine, message, rightOf, type Place } from "../machines";
+import { leftOf, machine, message, rightOf, traffic, type Place } from "../machines";
 
 export const shardFor = (name: string, shards: number) => letterSum(name) % shards;
 
@@ -20,13 +20,17 @@ type Picture = {
   tone?: (name: string) => Tone | undefined;
   hot?: number;
   messages?: Entity[];
+  /** Everybody is using the app, so a shard with more users gets more traffic. */
+  busy?: boolean;
 };
 
-function draw({ users, shards, where, tone = () => undefined, hot, messages = [] }: Picture): Scene {
+function draw({ users, shards, where, tone = () => undefined, hot, messages = [], busy }: Picture): Scene {
   const entities: Entity[] = [...machine("server", "app", app, "web server")];
   const used = Array(shards).fill(0);
   for (let i = 0; i < shards; i++) {
-    entities.push(...machine("database", `shard${i}`, shard(i), "", { text: String(i), tone: i === hot ? "active" : undefined }), line("app", `shard${i}`));
+    entities.push(...machine("database", `shard${i}`, shard(i), "", { text: String(i), tone: i === hot ? "active" : undefined }));
+    const share = users.filter((name) => where(name) === i).length / (users.length / shards);
+    entities.push(busy ? traffic("app", `shard${i}`, share) : line("app", `shard${i}`));
   }
   for (const name of users) {
     const i = where(name);
@@ -42,7 +46,7 @@ const crowded = (): Scene => {
     entities: [
       ...machine("server", "app", app, "web server"),
       ...machine("database", "shard0", place, "database", { tone: "active" }),
-      line("app", "shard0"),
+      traffic("app", "shard0", 2),
       ...people.map((name, i) => {
         const [across, down] = rightOf(place, i % 4, STEP);
         return message(name, "shard0", [across, down + (i < 4 ? -2 : 2)], { text: name, from: "app", size: SIZE });
@@ -75,7 +79,7 @@ const steps: Step[] = [
   {
     title: "Splitting by letter is uneven",
     text: "Many names start with an early letter, so shard 0 has five users and shard 1 has one. The full machine is slow while the others have little to do. A machine like this is called a hot spot.",
-    scene: draw({ ...placed, where: byLetter, hot: 0 }),
+    scene: draw({ ...placed, where: byLetter, hot: 0, busy: true }),
     counters: sizes(people, 3, byLetter),
   },
   {
@@ -88,7 +92,7 @@ const steps: Step[] = [
   {
     title: "Every user has one place",
     text: "Do the same for everyone. The numbers have nothing to do with how common a letter is, so the users spread out: three, three and two.",
-    scene: draw(placed),
+    scene: draw({ ...placed, busy: true }),
     counters: sizes(people, 3, by(3)),
     lines: [0, 1, 2],
   },
@@ -143,7 +147,7 @@ const steps: Step[] = [
   {
     title: "The whole idea",
     text: "When one machine cannot hold the data or keep up with the changes, split the data. Let a calculation decide where each item lives, so anyone can find it again. Plan for adding machines from the start.",
-    scene: draw({ users: people, shards: 4, where: by(4) }),
+    scene: draw({ users: people, shards: 4, where: by(4), busy: true }),
   },
 ];
 

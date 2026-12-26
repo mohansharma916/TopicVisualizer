@@ -1,0 +1,68 @@
+.parts {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+.parts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.parts > div button {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  box-shadow: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.parts > div button:hover {
+  background: var(--surface);
+}
+
+.parts > div button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Lies over the floor, so that nothing moves when it appears. */
+.parts p {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  left: 0;
+  max-width: 26rem;
+}
+
+.parts p span {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--text-sm);
+}
+
+/* One row that scrolls, so that the picture keeps its height. */
+@media (max-width: 960px) {
+  .parts > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .parts > div button {
+    flex: none;
+    min-height: 40px;
+  }
+
+  .parts p {
+    width: 80vw;
+  }
+}

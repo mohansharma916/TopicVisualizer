@@ -1,7 +1,7 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Entity, Scene, Tone } from "@/lib/scene";
 import { count, counters, line, listing, readNumber } from "../kit";
-import { machine, message, type Place } from "../machines";
+import { machine, message, traffic, type Place } from "../machines";
 
 const SAVE_MS = 50;
 const EMAIL_MS = 1500;
@@ -39,29 +39,32 @@ type Picture = {
   names?: string[];
   more?: number;
   messages?: Entity[];
+  /** A steady stream: how fast orders arrive, and how fast each worker takes them. */
+  busy?: { arriving: number; done: number };
 };
 
 const job = ({ n, tone, from = "shop" }: Job, host: string, place: Place, z = 0) =>
   message(`job${n}`, host, place, { text: String(n), tone, from, size: 0.76, z });
 
-function draw({ waiting = [], workers, down, noQueue, full, names = [], more = 0, messages = [] }: Picture): Scene {
+function draw({ waiting = [], workers, down, noQueue, full, names = [], more = 0, messages = [], busy }: Picture): Scene {
+  const way = (from: string, to: string, flow?: number) => (flow === undefined ? line(from, to) : traffic(from, to, flow));
   const entities: Entity[] = [
     ...machine("phone", "phone", phone, "customer"),
     ...machine("server", "shop", shop, "shop"),
-    line("phone", "shop"),
+    way("phone", "shop", busy?.arriving),
   ];
   if (!noQueue) {
     const [x, length] = [2.6 - (SLOTS - 1) * 0.98 - 0.6, (SLOTS - 1) * 0.98 + 1.2];
     entities.push(
       { kind: "block", id: "queue", at: [x, -0.6], size: [length, 1.2, TRAY], tone: full ? "active" : "muted" },
       { kind: "label", id: "queue-name", at: [x + length / 2 + 1, 1.9], text: more > 0 ? `queue, and ${more} more` : "queue" },
-      line("shop", "queue"),
+      way("shop", "queue", busy?.arriving),
     );
     waiting.slice(0, SLOTS).forEach((item, i) => entities.push(job(item, "queue", slot(i), TRAY)));
   }
   workers.forEach((item, i) => {
     const name = names[i] ?? (i === down ? "stopped" : workers.length > 1 ? `worker ${i + 1}` : "worker");
-    entities.push(...machine("server", `w${i}`, worker(i), name, { down: i === down }), line(noQueue ? "shop" : "queue", `w${i}`));
+    entities.push(...machine("server", `w${i}`, worker(i), name, { down: i === down }), way(noQueue ? "shop" : "queue", `w${i}`, i === down ? undefined : busy?.done));
     if (item) entities.push(job(item, `w${i}`, hands(i)));
   });
   return { entities: [...entities, ...messages] };
@@ -108,7 +111,7 @@ const steps: Step[] = [
   {
     title: "A rush arrives",
     text: "Six orders come in almost together. The shop answers all six customers right away, and six notes line up. Nothing is lost, and nobody sees an error.",
-    scene: draw({ workers: [null], waiting: jobs(2, 3, 4, 5, 6, 7), messages: [ok("ok7")] }),
+    scene: draw({ workers: [null], waiting: jobs(2, 3, 4, 5, 6, 7), messages: [ok("ok7")], busy: { arriving: 2, done: 0 } }),
     counters: counters({ "Customer waits": wait(SAVE_MS + QUEUE_MS), Waiting: 6 }),
     lines: [0, 1, 2, 3],
   },
@@ -151,13 +154,13 @@ const steps: Step[] = [
     title: "A queue cannot fix too few workers",
     text: "Suppose 10 orders arrive every minute, and the workers can do 6. The line grows by 4 each minute, for ever. A queue helps with peaks. It does not make the work go away.",
     callout: { kind: "cost", text: "Watch how old the front note is. If that keeps rising, add workers." },
-    scene: draw({ workers: jobs(8, 9, 10).map((j) => ({ ...j, tone: "active" })), waiting: jobs(11, 12, 13, 14, 15, 16), full: true, more: 12 }),
+    scene: draw({ workers: jobs(8, 9, 10).map((j) => ({ ...j, tone: "active" })), waiting: jobs(11, 12, 13, 14, 15, 16), full: true, more: 12, busy: { arriving: 1, done: 0.2 } }),
     counters: counters({ "Arriving each minute": 10, "Done each minute": 6 }),
   },
   {
     title: "The whole idea",
     text: "Answer first, and put the slow work in a queue. Workers take it from the front at their own pace. A note is removed only when its work is done, so a crash loses nothing. Make jobs safe to repeat.",
-    scene: draw({ workers: [{ n: 17, tone: "done" }, { n: 18, tone: "done" }, { n: 19, tone: "done" }], waiting: jobs(20, 21) }),
+    scene: draw({ workers: [{ n: 17, tone: "done" }, { n: 18, tone: "done" }, { n: 19, tone: "done" }], waiting: jobs(20, 21), busy: { arriving: 0.9, done: 0.3 } }),
   },
 ];
 

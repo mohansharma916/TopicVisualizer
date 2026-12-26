@@ -1,18 +1,24 @@
 "use client";
 
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type TouchEvent } from "react";
-import { Schematic } from "@/components/scene/schematic";
 import { Stage } from "@/components/scene/stage";
 import { embedPath, lessonPath, subjects, type Exchange, type Lesson, type Question, type Step } from "@/lib/lesson";
 import { saveStep } from "@/lib/progress";
 import { Metric } from "./metric";
 import { OwnValues } from "./own-values";
-import { PacketPanel, SequenceView } from "./packets";
+import { Parts, type Piece } from "./parts";
 import { QuestionBox } from "./question-box";
 import { Sliders } from "./sliders";
+import { Timeline } from "./timeline";
 import { goToStep, useStep } from "./use-step";
 import styles from "./lesson-player.module.css";
+
+// Each is for one subject only, so the other lessons do not download it.
+const Schematic = dynamic(() => import("@/components/scene/schematic").then((file) => file.Schematic));
+const PacketPanel = dynamic(() => import("./packets").then((file) => file.PacketPanel));
+const SequenceView = dynamic(() => import("./packets").then((file) => file.SequenceView));
 
 const calloutTitles = { idea: "Key idea", "watch-out": "Watch out", cost: "What it costs" };
 const speeds = [1, 2, 0.5];
@@ -59,6 +65,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
   const [isSecondView, setIsSecondView] = useState(false);
   const secondView = exchange ? "Sequence" : lesson.subject === "electronics" ? "Schematic" : null;
   const [isTuning, setIsTuning] = useState(false);
+  const [picked, setPicked] = useState<Piece | null>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
   function go(to: number) {
@@ -119,6 +126,14 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
     setOwn(run);
   }
 
+  const pick = (piece: Piece) => setPicked(piece === picked ? null : piece);
+  const minutes = Math.ceil(lesson.steps.reduce((sum, step) => sum + readingTime(step), 0) / 60_000);
+  /** What a number was one step ago, if it has changed. */
+  const before = (label: string, value: string) => {
+    const was = steps[index - 1]?.counters?.find((counter) => counter.label === label)?.value;
+    return was === value ? undefined : was;
+  };
+
   function show(run: Run | null) {
     setPlaying(false);
     setOwn(run);
@@ -128,77 +143,104 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
   return (
     <section className={styles.player} data-subject={lesson.subject} aria-label={`${lesson.title}, interactive lesson`}>
       <div className={styles.column}>
-        {!embedded && (
-          <nav aria-label="Breadcrumb" className={styles.trail}>
-            <Link href={`/${lesson.subject}`}>{subjects[lesson.subject]}</Link>
-          </nav>
-        )}
         <div className={styles.heading}>
-          <h1>{lesson.title}</h1>
-          {secondView && (
-            <div className={styles.views} role="group" aria-label="View">
-              <button type="button" aria-pressed={!isSecondView} onClick={() => setIsSecondView(false)}>
-                {exchange ? "Map" : "Parts"}
-              </button>
-              <button type="button" aria-pressed={isSecondView} onClick={() => setIsSecondView(true)}>
-                {secondView}
-              </button>
-            </div>
-          )}
+          <div>
+            {!embedded && (
+              <nav aria-label="Breadcrumb" className={styles.trail}>
+                <Link href={`/${lesson.subject}`}>{subjects[lesson.subject]}</Link>
+              </nav>
+            )}
+            <h1>{lesson.title}</h1>
+          </div>
+          <ul className={styles.facts} aria-label="This lesson">
+            <li>{minutes} min</li>
+            <li>{lesson.steps.length} steps</li>
+            <li>{lesson.questions.length === 1 ? "1 question" : `${lesson.questions.length} questions`}</li>
+          </ul>
         </div>
         <p className={styles.intro}>{lesson.intro}</p>
-        <div
-          className={styles.stage}
-          onTouchStart={(e) => {
-            // Two fingers means zooming, not swiping.
-            touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
-          }}
-          onTouchEnd={onTouchEnd}
-        >
-          {isSecondView && secondView === "Schematic" ? (
-            <Schematic scene={step.scene} description={`${step.title}. ${step.text}`} />
-          ) : isSecondView && exchange ? (
-            <SequenceView key={replays} exchange={exchange} sent={step.sent!} />
-          ) : (
-            <Stage
-              key={replays}
-              scene={step.scene}
-              from={replays > 0 ? steps[index - 1]?.scene : undefined}
-              description={`${step.title}. ${step.text}`}
-              speed={speed}
-              instant={isTuning}
-            />
-          )}
+        <div className={styles.scene} data-tiles={steps.some(({ counters }) => counters) || undefined}>
+          <div className={styles.over}>
+            <dl className={styles.tiles}>
+              {step.counters?.map(({ label, value }) => {
+                const was = before(label, value);
+                return (
+                  <div key={label} data-changed={was !== undefined || undefined}>
+                    <dt>{label}</dt>
+                    <dd>
+                      <Metric value={value} />
+                    </dd>
+                    {was !== undefined && <dd className={styles.was}>was {was}</dd>}
+                  </div>
+                );
+              })}
+            </dl>
+            {secondView && (
+              <div className={styles.views} role="group" aria-label="View">
+                <button type="button" aria-pressed={!isSecondView} onClick={() => setIsSecondView(false)}>
+                  {exchange ? "Map" : "Parts"}
+                </button>
+                <button type="button" aria-pressed={isSecondView} onClick={() => setIsSecondView(true)}>
+                  {secondView}
+                </button>
+              </div>
+            )}
+          </div>
+          <div
+            className={styles.stage}
+            data-flat={isSecondView || undefined}
+            onTouchStart={(e) => {
+              // Two fingers means zooming, not swiping.
+              touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+            }}
+            onTouchEnd={onTouchEnd}
+            // A shortcut for the mouse: the buttons below the picture do the same.
+            onClick={(event) => {
+              const piece = (event.target as Element).closest<SVGElement>("[data-piece]")?.dataset.piece;
+              if (piece) pick(piece as Piece);
+              else setPicked(null);
+            }}
+          >
+            {isSecondView && secondView === "Schematic" ? (
+              <Schematic scene={step.scene} description={`${step.title}. ${step.text}`} />
+            ) : isSecondView && exchange ? (
+              <SequenceView key={replays} exchange={exchange} sent={step.sent!} />
+            ) : (
+              <Stage
+                key={replays}
+                scene={step.scene}
+                from={replays > 0 ? steps[index - 1]?.scene : undefined}
+                description={`${step.title}. ${step.text}`}
+                speed={speed}
+                instant={isTuning}
+                picked={picked}
+              />
+            )}
+          </div>
+          <div className={styles.under}>
+            {!(isSecondView && exchange) && <Parts scene={step.scene} picked={picked} onPick={pick} />}
+            <div className={styles.tools}>
+              <button type="button" onClick={togglePlay} className={styles.play}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d={playing ? "M3 2h3.5v12H3zM9.5 2H13v12H9.5z" : "M3 1.5v13L14 8z"} />
+                </svg>
+                <span>{playing ? "Pause" : "Play"}</span>
+              </button>
+              <button type="button" onClick={replay} disabled={index === 0}>
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M8 2a6 6 0 1 1-5.6 3.9l1.9.7A4 4 0 1 0 8 4v2.5L3.8 3.2 8 0z" />
+                </svg>
+                <span>Replay</span>
+              </button>
+              <button type="button" onClick={() => setSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length])}>
+                <span>Speed </span>
+                {speed}×
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className={styles.bar}>
-          <button type="button" onClick={togglePlay} className={styles.play}>
-            {playing ? "Pause" : "Play"}
-          </button>
-          <ol>
-            {steps.map(({ title }, i) => (
-              <li key={i}>
-                <a
-                  href={`#step-${i + 1}`}
-                  title={title}
-                  aria-label={`Step ${i + 1}: ${title}`}
-                  aria-current={i === index ? "step" : undefined}
-                  data-passed={i <= index || undefined}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    go(i);
-                  }}
-                />
-              </li>
-            ))}
-          </ol>
-          <button type="button" onClick={replay} disabled={index === 0}>
-            Replay
-          </button>
-          <button type="button" onClick={() => setSpeed(speeds[(speeds.indexOf(speed) + 1) % speeds.length])}>
-            Speed {speed}×
-          </button>
-        </div>
+        <Timeline steps={steps} index={index} onGo={go} />
 
         {exchange && <PacketPanel exchange={exchange} sent={step.sent!} field={step.field} />}
 
@@ -211,47 +253,40 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
       </div>
 
       <div className={styles.column}>
-        <div className={styles.explanation} aria-live="polite">
-          <p className={styles.position}>
-            Step {index + 1} of {steps.length}
-          </p>
-          <h2>{step.title}</h2>
-          <p>{step.text}</p>
-          {step.callout && (
-            <p className={styles.callout} data-kind={step.callout.kind}>
-              <strong>{calloutTitles[step.callout.kind]}</strong> {step.callout.text}
+        <div className={styles.step}>
+          <div className={styles.explanation} aria-live="polite">
+            <p className={styles.position}>
+              Step {index + 1} of {steps.length}
             </p>
-          )}
-          {isLast && !isOtherRun && (
-            <Link href={nextPage.path} target={embedded ? "_blank" : undefined} className={styles.after}>
-              {nextPage.label}
-            </Link>
-          )}
-        </div>
+            <h2>{step.title}</h2>
+            <p>{step.text}</p>
+            {step.callout && (
+              <p className={styles.callout} data-kind={step.callout.kind}>
+                <strong>{calloutTitles[step.callout.kind]}</strong> {step.callout.text}
+              </p>
+            )}
+            {isLast && !isOtherRun && (
+              <Link href={nextPage.path} target={embedded ? "_blank" : undefined} className={styles.after}>
+                {nextPage.label}
+              </Link>
+            )}
+          </div>
 
-        <div className={styles.controls}>
-          <button type="button" onClick={() => go(index - 1)} disabled={index === 0}>
-            Back
-          </button>
-          <button type="button" onClick={next} className={styles.primary}>
-            {isLast ? "Start again" : "Next"}
-          </button>
+          <div className={styles.controls}>
+            <button type="button" onClick={() => go(index - 1)} disabled={index === 0}>
+              Back
+            </button>
+            <button type="button" onClick={next} className={styles.primary}>
+              {isLast ? "Start again" : `Next: ${steps[index + 1].title}`}
+            </button>
+          </div>
+          <p className={styles.keys}>
+            <kbd>←</kbd> <kbd>→</kbd> step <kbd>R</kbd> replay <kbd>Space</kbd> play
+          </p>
         </div>
 
         <div className={styles.details}>
           {question && <QuestionBox key={question.ask} question={question} from={path} />}
-          {step.counters && (
-            <dl className={styles.counters}>
-              {step.counters.map(({ label, value }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>
-                    <Metric value={value} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          )}
           <ol className={styles.code} aria-label="Pseudocode">
             {lesson.code.map((line, i) => (
               <li key={i} aria-current={step.lines?.includes(i) || undefined}>

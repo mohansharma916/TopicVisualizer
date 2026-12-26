@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/player/lesson-player";
 import { JsonLd } from "@/components/shell/json-ld";
-import { FinishedCount, LessonList } from "@/components/shell/lesson-list";
 import { extrasOf } from "@/lib/extras";
 import { embedPath, lessonPath, subjects } from "@/lib/lesson";
 import { findLesson, lessonLinks, lessons } from "@/lib/lessons";
@@ -59,10 +58,6 @@ export default async function LessonPage({ params }: PageProps<"/[subject]/[less
     <main className={styles.main}>
       <JsonLd data={structuredData} />
       <JsonLd data={breadcrumbs([{ name: subject, path: `/${lesson.subject}` }, { name: lesson.title, path }])} />
-      <nav className={styles.sidebar} aria-label={`${subject} lessons`}>
-        <LessonList lessons={siblings} />
-        <FinishedCount lessons={siblings} />
-      </nav>
       <LessonPlayer
         key={path}
         lesson={lesson}

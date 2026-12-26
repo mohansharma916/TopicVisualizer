@@ -1,0 +1,11 @@
+.course > main {
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .course {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+}

@@ -1,6 +1,6 @@
 .toggle {
   min-height: 44px;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
@@ -9,14 +9,16 @@
   transition: border-color var(--motion-press);
 }
 
-.toggle::first-letter {
-  text-transform: uppercase;
+.toggle svg {
+  display: block;
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
-@media (max-width: 600px) {
-  .toggle span {
-    display: none;
-  }
+.toggle path {
+  fill: currentColor;
 }
 
 .toggle:hover {

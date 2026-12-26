@@ -62,8 +62,27 @@
   transition: fill var(--motion-ui);
 }
 
+.stage [data-piece] {
+  cursor: pointer;
+}
+
+.block[data-picked] > polygon {
+  stroke: #fff;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.shadows {
+  opacity: 0.2;
+  fill: light-dark(#12304b, #000);
+}
+
+/* The light catches the edges of the lid. */
 .top {
   fill: var(--top);
+  stroke: color-mix(in srgb, var(--top), #fff 45%);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
 }
 
 .left {
@@ -77,10 +96,22 @@
 .dark {
   fill: #13204f;
   fill-opacity: 0.55;
+  fill-rule: evenodd;
 }
 
 .lit {
   fill: #ffe58a;
+  fill-rule: evenodd;
+}
+
+.live [data-piece="server"] .lit {
+  animation: blink 1.4s steps(1) infinite;
+}
+
+@keyframes blink {
+  60% {
+    fill-opacity: 0.55;
+  }
 }
 
 .block text {
@@ -130,11 +161,26 @@
   stroke-width: 7px;
 }
 
+.dots {
+  fill: none;
+}
+
 .wire .dots {
   stroke: light-dark(#12304b, #ffe58a);
   stroke-dasharray: 0 24;
   stroke-linecap: round;
   stroke-width: 6px;
+}
+
+.traffic {
+  stroke: light-dark(#1f45ad, #ffe58a);
+  stroke-dasharray: 0 48;
+  stroke-linecap: round;
+  stroke-width: 11px;
+}
+
+.arrow[data-tone="active"] .traffic {
+  stroke: light-dark(#7a1d0b, #ffe58a);
 }
 
 .live .dots {
@@ -147,6 +193,41 @@
   }
 }
 
+.meter {
+  --level: #28a56b;
+  fill: var(--surface);
+}
+
+.meter[data-level="raised"] {
+  --level: #e08a00;
+}
+
+.meter[data-level="high"] {
+  --level: #e4593a;
+}
+
+.track {
+  fill: var(--line);
+}
+
+.level {
+  fill: var(--level);
+  transition: fill var(--motion-ui);
+}
+
+.meter text {
+  fill: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Chosen in the list of parts: the moving dots can be looked at in peace. */
+.live[data-held] :is(.dots, .lit) {
+  animation-play-state: paused;
+}
+
 .words {
   fill: var(--text);
 }
@@ -154,7 +235,7 @@
 /* Lines may run behind words. */
 .words text {
   paint-order: stroke;
-  stroke: var(--bg);
+  stroke: var(--floor);
   stroke-width: 5px;
   stroke-linejoin: round;
   font-size: 19px;

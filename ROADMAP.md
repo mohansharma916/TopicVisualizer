@@ -425,6 +425,18 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 **Done when:** every hash, code and key is calculated again by the tests, and each attack is shown together with what stops it.
 
+### Phase 11: Layout and visual upgrade
+
+- [x] Three parts on a wide screen: course panel, scene, step panel. Tabs for Learn, Practice, Compare and Cheat sheets, each with its own page
+- [x] Course panel with a folder per subject, progress on every lesson, and a menu with the same content on phones
+- [x] Scene on a floor with grid and shadows, numbers on tiles with what they were before, and a timeline that names every step
+- [x] Parts of a picture can be chosen, are marked and explained; traffic can be held still
+- [x] System design: steady traffic, how busy each server is, more detailed machines
+- [ ] Electronics: more lifelike parts
+- [ ] System design: queues that visibly grow, and a server the learner can stop
+
+**Done when:** someone who sees a lesson beside the references finds ours as lively and as easy to look around in.
+
 ---
 
 ## 9. Curriculum

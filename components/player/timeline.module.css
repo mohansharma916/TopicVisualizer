@@ -1,0 +1,159 @@
+.timeline {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.timeline ol {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  padding: 0;
+  list-style: none;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, #000 1.5rem calc(100% - 1.5rem), transparent);
+}
+
+.timeline li {
+  position: relative;
+  flex: 1 0 6.5rem;
+}
+
+/* The line to the next step fills when the learner has passed it. */
+.timeline li:not(:last-child)::before,
+.timeline li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 100%;
+  height: 4px;
+  background: var(--line);
+}
+
+.timeline li:not(:last-child)::after {
+  background: var(--accent);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale var(--motion-ui);
+}
+
+.timeline li[data-passed]::after {
+  scale: 1 1;
+}
+
+.timeline a {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: 4px var(--space-1);
+  border-radius: var(--radius);
+  outline-offset: -2px;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--motion-ui),
+    scale var(--motion-ui);
+}
+
+.timeline a:hover {
+  color: var(--text);
+}
+
+.timeline a:hover .number {
+  scale: 1.12;
+}
+
+.timeline li[data-passed] .number,
+.timeline a[aria-current] .number {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.timeline a[aria-current] {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.timeline a[aria-current] .number {
+  scale: 1.12;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: pre;
+}
+
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timeline ol {
+    scroll-behavior: smooth;
+  }
+}
+
+/* A phone has room for the numbers. The name of the step stands right below. */
+@media (max-width: 960px) {
+  .timeline {
+    padding: 0 var(--space-2);
+  }
+
+  .timeline ol {
+    mask-image: none;
+  }
+
+  .timeline li {
+    flex: 1 1 0;
+  }
+
+  .timeline li:not(:last-child)::before,
+  .timeline li:not(:last-child)::after {
+    top: 20px;
+  }
+
+  .timeline a {
+    padding: 10px 0;
+  }
+
+  .number {
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
+
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}

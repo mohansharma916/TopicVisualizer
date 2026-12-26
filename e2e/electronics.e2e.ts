@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("dragging a slider changes the current in the same moment, without leaving the step", async ({ page }) => {
   await page.goto("/electronics/ohms-law#step-4");
-  const current = page.locator("dl div").filter({ hasText: "Current" }).locator("dd");
+  const current = page.locator("dl div").filter({ hasText: "Current" }).locator("dd").first();
   await expect(current).toHaveText("20 mA");
   const flow = () => page.locator('[data-id="top"]').getAttribute("data-flow");
   expect(await flow()).toBe("1");

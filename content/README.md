@@ -24,7 +24,8 @@ A scene lists everything on screen. The player works out the movement between tw
 - **Same thing, same id.** It then moves instead of vanishing and coming back.
 - **A new arrow needs a new id.** Name arrows after both ends, such as `n1>n2`. An arrow that keeps its id but points elsewhere jumps.
 - `x` runs down and to the right, `y` down and to the left, and `z` up. For trees and graphs, `spot(across, down)` in `kit.ts` is easier.
-- Machines come from `machines.ts`: server, database, cache, load balancer and phone. Give one `down: true` and it shakes and goes dark.
+- Machines come from `machines.ts`: server, database, cache, load balancer, limiter, router and phone. Give one `down: true` and it shakes and goes dark. The buttons under the picture name each kind and say what it does, so never use a machine for something it is not.
+- `load` shows how busy a machine is, and `traffic()` draws a line with a steady stream. Use them only when the step gives the numbers or speaks of many requests, not when it follows a single one.
 - **A message has a `host`**, the machine it rests at. When its host changes, it travels there along the lines of the scene, so draw a line for every way it must take. A new message also needs `from`, the machine that sends it.
 - Tall blocks hide what is behind them. Leave room, or keep them low.
 - Set `focus` when things come and go, so the camera stays still.

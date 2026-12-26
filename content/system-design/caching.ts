@@ -1,7 +1,7 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Entity, Scene } from "@/lib/scene";
 import { bars, count, counters, FLAT, line, listing, readNumber } from "../kit";
-import { leftOf, machine, message, rightOf, type Place } from "../machines";
+import { leftOf, machine, message, rightOf, traffic, type Place } from "../machines";
 
 const CACHE_MS = 1;
 const DATABASE_MS = 50;
@@ -41,19 +41,22 @@ type Picture = {
   active?: keyof typeof places;
   noCache?: boolean;
   names?: { cache?: string; database?: string };
+  /** The share of a steady stream of customers that the cache can answer. Left out when the step follows single requests. */
+  hitRate?: number;
 };
 
-function draw({ slots = [null, null, null], used, messages = [], active, noCache, names = {} }: Picture): Scene {
+function draw({ slots = [null, null, null], used, messages = [], active, noCache, names = {}, hitRate }: Picture): Scene {
+  const way = (from: string, to: string, flow: number) => (hitRate === undefined ? line(from, to) : traffic(from, to, flow));
   const tone = (name: string) => (name === active ? "active" : undefined);
   const entities: Entity[] = [
     ...machine("phone", "phone", places.phone, "customer"),
     ...machine("server", "app", places.app, "web server"),
     ...machine("database", "database", places.database, names.database ?? `database, ${DATABASE_MS} ms`, { tone: tone("database") }),
-    line("phone", "app"),
-    line("app", "database"),
+    way("phone", "app", 1),
+    way("app", "database", 1 - (hitRate ?? 0)),
   ];
   if (!noCache) {
-    entities.push(...machine("cache", "cache", places.cache, names.cache ?? `cache, ${CACHE_MS} ms`, { tone: tone("cache") }), line("app", "cache"));
+    entities.push(...machine("cache", "cache", places.cache, names.cache ?? `cache, ${CACHE_MS} ms`, { tone: tone("cache") }), way("app", "cache", 1));
     slots.forEach((key, i) => {
       const { at } = message("", "", slotPlace(i), { size: 1 });
       entities.push({ kind: "block", id: `slot${i}`, at, size: [1, 1, FLAT], tone: "muted" });
@@ -86,7 +89,7 @@ const steps: Step[] = [
   {
     title: "The same question, again and again",
     text: `A thousand customers open the same product page, product A. Each time, the server asks the database, and each time that takes ${DATABASE_MS} ms. The answer is the same every time.`,
-    scene: draw({ noCache: true, active: "database", messages: [message("ask", "database", leftOf(places.database), { text: "A", from: "phone" })] }),
+    scene: draw({ noCache: true, hitRate: 0, active: "database", messages: [message("ask", "database", leftOf(places.database), { text: "A", from: "phone" })] }),
     counters: counters({ "Average time": `${DATABASE_MS} ms` }),
   },
   {
@@ -161,7 +164,7 @@ const steps: Step[] = [
   {
     title: "The whole idea",
     text: "Look in the fast place first. If the answer is missing, get it from the slow place and keep a copy. Drop what has gone unused the longest, and delete copies when the original changes.",
-    scene: draw({ slots: last.slots }),
+    scene: draw({ slots: last.slots, hitRate: 0.7 }),
   },
 ];
 

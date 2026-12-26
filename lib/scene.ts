@@ -1,6 +1,6 @@
 import { floorPlane, project } from "./iso";
 
-export type Machine = "server" | "database" | "cache" | "balancer" | "phone" | "router";
+export type Machine = "server" | "database" | "cache" | "balancer" | "phone" | "router" | "gate";
 export type ElectronicPart = "battery" | "resistor" | "led" | "lamp" | "switch" | "capacitor" | "transistor";
 export type Facing = "x" | "-x" | "y" | "-y";
 export type Point = [x: number, y: number, z?: number];
@@ -31,11 +31,13 @@ export type Block = {
 export type Platform = { kind: "platform"; id: string; at: Point; size: [width: number, depth: number] };
 export type Label = { kind: "label"; id: string; at: Point; text: string };
 export type Pointer = { kind: "pointer"; id: string; at: Point; text?: string };
-/** Connects two blocks. With `plain`, a line without a head, as between the nodes of a graph. */
-export type Arrow = { kind: "arrow"; id: string; from: string; to: string; plain?: boolean; tone?: Tone };
+/** Connects two blocks. With `plain`, a line without a head, as between the nodes of a graph. With `flow`, traffic runs along it, as in a wire. */
+export type Arrow = { kind: "arrow"; id: string; from: string; to: string; plain?: boolean; tone?: Tone; flow?: number };
 /** A wire on the floor. Its dots move at the speed `flow`: 1 is normal, 0 stands still, and less than 0 goes backwards. */
 export type Wire = { kind: "wire"; id: string; points: [x: number, y: number][]; flow?: number };
-export type Entity = Block | Platform | Label | Pointer | Arrow | Wire;
+/** A small bar that shows how full or busy something is, from 0 to 1. */
+export type Meter = { kind: "meter"; id: string; at: Point; value: number; text: string };
+export type Entity = Block | Platform | Label | Pointer | Arrow | Wire | Meter;
 
 /** One complete picture. Entities that keep their id between scenes move instead of being replaced. */
 export type Scene = {
@@ -60,6 +62,7 @@ export function restPose(entity: Entity): Pose {
   const size = entity.kind === "block" ? (entity.size ?? [1, 1, 0.9]) : entity.kind === "platform" ? entity.size : [0, 0];
   const [w, d, h = 0] = size;
   const pose = { x, y, z, w, d, h, o: 1, off: 0 };
+  if (entity.kind === "meter") return { ...pose, off: 1 - entity.value };
   return entity.kind === "block" ? { ...pose, off: entity.down ? 1 : 1 - (entity.glow ?? 1), host: entity.host } : pose;
 }
 
@@ -124,6 +127,19 @@ function roundSides(p: Pose) {
   return [side(135, 20), side(20, -45), { points: points(...arc(p, top, 0, 180), ...arc(p, top, 180, 360)) }];
 }
 
+const SHADE = 0.32; // how far a shadow reaches for each unit of height
+
+/** The shadow of a block on the floor. The light comes from the left of the screen, so it falls straight to the right. */
+export function shadow({ x, y, z, w, d, h }: Pose, round?: boolean) {
+  const [near, far] = [z * SHADE, (z + h) * SHADE];
+  if (round) {
+    const at = (shift: number, from: number, to: number) => arc({ x: x + shift, y: y - shift, w, d } as Pose, 0, from, to);
+    return points(...at(near, 45, 225), ...at(far, 225, 405));
+  }
+  const at = (shift: number, px: number, py: number): [number, number, number] => [px + shift, py - shift, 0];
+  return points(at(near, x, y), at(far, x, y), at(far, x + w, y), at(far, x + w, y + d), at(near, x + w, y + d), at(near, x, y + d));
+}
+
 type Corner = [u: number, v: number];
 
 /** The markings that tell machines apart: dark ones, and lit ones that go out when the machine stops. */
@@ -167,6 +183,7 @@ function markings(piece: NonNullable<Block["piece"]>, p: Pose, facing: Facing = 
       return [
         { d: path([...arc(p, p.z, 135, -45), ...arc(p, p.z + 0.14 * p.h, -45, 135)]) },
         lit([0, 36, 72, 108, 144, 180].map(ray).join("") + path([...arc({ ...p, x: p.x + 0.2 * p.w, y: p.y + 0.2 * p.d, w: 0.6 * p.w, d: 0.6 * p.d }, top, 0, 360)])),
+        { transform: `translate(${points([cx, cy, top]).replace(",", " ")})`, opacity: String(round(1 - p.off)) },
       ];
     }
     case "switch": {
@@ -189,14 +206,19 @@ function markings(piece: NonNullable<Block["piece"]>, p: Pose, facing: Facing = 
     case "server": {
       const bays = [0.14, 0.4, 0.66];
       return [
-        { d: bays.map((v) => box(onLeft, 0.14, v, 0.72, 0.16) + box(onRight, 0.14, v, 0.72, 0.16)).join("") },
-        lit(bays.map((v) => box(onLeft, 0.66, v + 0.05, 0.13, 0.06)).join("")),
+        {
+          d:
+            bays.map((v) => box(onLeft, 0.1, v, 0.8, 0.17) + box(onRight, 0.1, v, 0.8, 0.17)).join("") +
+            [0.22, 0.38, 0.54, 0.7].map((v) => box(onLid, 0.2, v, 0.6, 0.07)).join(""),
+        },
+        lit(bays.map((v) => box(onLeft, 0.62, v + 0.055, 0.07, 0.06) + box(onLeft, 0.75, v + 0.055, 0.07, 0.06)).join("")),
       ];
     }
     case "database": {
       const ring = (v: number, h: number, from = 135, to = -45) =>
         path([...arc(p, p.z + v * p.h, from, to), ...arc(p, p.z + (v + h) * p.h, to, from)]);
-      return [{ d: ring(0.3, 0.06) + ring(0.64, 0.06) }, lit([0.12, 0.46, 0.8].map((v) => ring(v, 0.08, 75, 62)).join(""))];
+      const inLid = (share: number) => path(arc({ ...p, x: p.x + ((1 - share) / 2) * p.w, y: p.y + ((1 - share) / 2) * p.d, w: share * p.w, d: share * p.d }, top, 0, 360));
+      return [{ d: ring(0.3, 0.06) + ring(0.64, 0.06) + inLid(0.72) + inLid(0.58) }, lit([0.12, 0.46, 0.8].map((v) => ring(v, 0.08, 75, 62)).join(""))];
     }
     case "cache": {
       const pins = [0.12, 0.34, 0.56, 0.78];
@@ -230,8 +252,18 @@ function markings(piece: NonNullable<Block["piece"]>, p: Pose, facing: Facing = 
         lit([80, 62, 44].map((angle) => path([...arc(p, p.z + 0.32 * p.h, angle, angle - 10), ...arc(p, p.z + 0.62 * p.h, angle - 10, angle)])).join("")),
       ];
     }
+    case "gate":
+      // A barrier across the way in, and a light beside it.
+      return [
+        { d: [0.12, 0.36, 0.6].map((u) => box(onLid, u, 0.12, 0.14, 0.76)).join("") + box(onLeft, 0.1, 0.2, 0.55, 0.6) + box(onRight, 0.1, 0.2, 0.8, 0.6) },
+        lit(box(onLeft, 0.75, 0.38, 0.12, 0.26)),
+      ];
     case "phone":
-      return [{ d: box(onLeft, 0.38, 0.04, 0.24, 0.04) }, lit(box(onLeft, 0.1, 0.13, 0.8, 0.78))];
+      // A page on the screen: a title, two lines and a button, cut out of the light.
+      return [
+        { d: box(onLeft, 0.38, 0.04, 0.24, 0.04) },
+        lit([[0.1, 0.13, 0.8, 0.78], [0.22, 0.74, 0.4, 0.07], [0.22, 0.61, 0.56, 0.04], [0.22, 0.52, 0.56, 0.04], [0.22, 0.24, 0.56, 0.12]].map(([u, v, w, h]) => box(onLeft, u, v, w, h)).join("")),
+      ];
   }
 }
 
@@ -260,6 +292,9 @@ function arrowPoints(a: Pose, b: Pose, drawn: number, plain?: boolean) {
   const neck = Math.max(start, tip - 0.32);
   return points(at(start, 0.05), at(neck, 0.05), at(neck, 0.18), at(tip, 0), at(neck, -0.18), at(neck, -0.05), at(start, -0.05));
 }
+
+/** How wide the bar of a full meter is, in pixels. */
+export const METER = 38;
 
 /** SVG attributes for each child element of an entity, in drawing order. */
 export function shapes(entity: Entity, pose: Pose, poses: Poses): Record<string, string>[] {
@@ -290,11 +325,15 @@ export function shapes(entity: Entity, pose: Pose, poses: Poses): Record<string,
       return [{ points: points([x, y, z], [right, y, z], [right, front, z], [x, front, z]) }];
     case "arrow": {
       const [from, to] = [poses.get(entity.from), poses.get(entity.to)];
-      return [{ points: from && to ? arrowPoints(from, to, pose.o, entity.plain) : "" }];
+      const line = { points: from && to ? arrowPoints(from, to, pose.o, entity.plain) : "" };
+      if (entity.flow === undefined) return [line];
+      const [a, b] = [middle(from ?? pose), middle(to ?? pose)];
+      return [line, { points: points([a.x, a.y, 0], [a.x + (b.x - a.x) * pose.o, a.y + (b.y - a.y) * pose.o, 0]) }];
     }
     default: {
       const at = project(x, y, z);
       const transform = `translate(${round(at.x)} ${round(at.y)})`;
+      if (entity.kind === "meter") return [{ transform }, { transform }, { transform, width: String(round(METER * (1 - pose.off))) }, { transform }];
       return entity.kind === "pointer" ? [{ transform }, { transform }] : [{ transform }];
     }
   }

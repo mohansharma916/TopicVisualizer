@@ -16,7 +16,7 @@
 
 /* Covers the wire behind a symbol. */
 .part rect {
-  fill: var(--bg);
+  fill: var(--floor);
 }
 
 .schematic .dot {

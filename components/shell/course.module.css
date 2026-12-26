@@ -1,0 +1,335 @@
+.panel {
+  display: none;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 0 var(--space-3);
+}
+
+.top button,
+.menu {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  cursor: pointer;
+}
+
+.top button:hover,
+.menu:hover {
+  background: var(--surface);
+}
+
+.top svg,
+.menu svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Folders */
+
+.folders {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.folder {
+  --accent: var(--algorithms);
+  interpolate-size: allow-keywords;
+}
+
+.folder[data-subject="system-design"] {
+  --accent: var(--system-design);
+}
+
+.folder[data-subject="protocols"] {
+  --accent: var(--protocols);
+}
+
+.folder[data-subject="electronics"] {
+  --accent: var(--electronics);
+}
+
+.folder[data-subject="security"] {
+  --accent: var(--security);
+}
+
+.folder summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+.folder summary::-webkit-details-marker {
+  display: none;
+}
+
+.folder summary:hover,
+.folder a:hover {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+/* A folder: a tab behind a front that tips forward when it is open. */
+.folder summary::before {
+  content: "";
+  flex: none;
+  width: 20px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 42% 0, 52% 18%, 100% 18%, 100% 100%, 0 100%);
+  transition: transform var(--motion-ui);
+}
+
+.folder[open] summary::before {
+  transform: skewX(-12deg);
+}
+
+.name {
+  flex: 1;
+}
+
+.count {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.folder::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height var(--motion-ui),
+    content-visibility var(--motion-ui) allow-discrete;
+}
+
+.folder[open]::details-content {
+  height: auto;
+}
+
+/* The lessons hang from a line under the folder. */
+.folder ul {
+  margin: 0 0 var(--space-2) 21px;
+  padding: 0 0 0 var(--space-2);
+  border-left: 2px solid var(--line);
+  list-style: none;
+}
+
+.folder a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.folder a[aria-current] {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+/* A ring that fills with the lesson's steps, and a full disc with a tick when it is finished. */
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--share) * 1turn), var(--line) 0);
+  mask: radial-gradient(circle, transparent 3.5px, #000 4px);
+}
+
+.mark[data-done] {
+  background: var(--accent);
+  mask: none;
+}
+
+.mark[data-done]::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  margin-top: -2px;
+  border: solid var(--bg);
+  border-width: 0 0 2px 2px;
+  rotate: -45deg;
+}
+
+.folder a[aria-current] .mark {
+  --accent: var(--bg);
+  --line: color-mix(in srgb, var(--bg) 40%, transparent);
+}
+
+.folder a[aria-current] .mark[data-done]::after {
+  border-color: var(--text);
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Progress */
+
+.progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+
+.progress label {
+  font-weight: 700;
+}
+
+.progress progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--line);
+}
+
+.progress progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+.progress progress::-webkit-progress-value {
+  border-radius: 4px;
+  background: var(--system-design);
+  transition: width var(--motion-ui);
+}
+
+.progress progress::-moz-progress-bar {
+  border-radius: 4px;
+  background: var(--system-design);
+}
+
+/* Drawer */
+
+.drawer {
+  width: min(20rem, calc(100vw - 3.5rem));
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0 16px 16px 0;
+  background: var(--bg);
+  color: var(--text);
+  translate: -100% 0;
+  transition:
+    translate var(--motion-ui),
+    overlay var(--motion-ui) allow-discrete,
+    display var(--motion-ui) allow-discrete;
+}
+
+.drawer[open] {
+  translate: 0 0;
+}
+
+@starting-style {
+  .drawer[open] {
+    translate: -100% 0;
+  }
+}
+
+.drawer::backdrop {
+  background: #0c1a2e99;
+}
+
+.inside {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: var(--space-4);
+  min-height: 100%;
+  padding: var(--space-3);
+}
+
+.inside > button {
+  justify-self: end;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.inside .folder summary,
+.inside .folder a {
+  min-height: 44px;
+}
+
+.inside .progress {
+  position: sticky;
+  bottom: var(--space-3);
+}
+
+@media (min-width: 1200px) {
+  .panel {
+    position: sticky;
+    top: var(--header);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: var(--space-2);
+    width: 15.5rem;
+    height: calc(100dvh - var(--header));
+    padding: var(--space-2) 0 var(--space-3) var(--space-3);
+  }
+
+  .panel[data-folded] {
+    width: 3.5rem;
+  }
+
+  .panel .folders {
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  /* The panel beside the page already does this. */
+  body:has(.panel) .menu {
+    display: none;
+  }
+}
+
+@media print {
+  .panel {
+    display: none;
+  }
+}

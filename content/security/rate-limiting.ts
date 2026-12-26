@@ -1,7 +1,7 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Entity } from "@/lib/scene";
 import { count, counters, readNumber, readNumbers, thousands } from "../kit";
-import { message, type Place } from "../machines";
+import { message, traffic, type Place } from "../machines";
 import { theatre } from "../security";
 
 type Result = { at: number; allowed: boolean; /** Tokens left afterwards, in whole ones. */ left: number };
@@ -27,7 +27,7 @@ const gate: Place = [-1, 5];
 const draw = theatre(
   {
     sender: { piece: "phone", place: [-10, 5], name: "visitor" },
-    gate: { piece: "balancer", place: gate, name: "limiter" },
+    gate: { piece: "gate", place: gate, name: "limiter" },
     server: { piece: "server", place: [10, 5], name: "login server" },
   },
   [
@@ -35,6 +35,9 @@ const draw = theatre(
     ["gate", "server"],
   ],
 );
+
+/** Requests that never stop coming, over the line that is there. */
+const flood = (to: string): Entity => ({ ...traffic("sender", to, 3), id: `flood-${to}`, tone: "active" });
 
 /** The bucket: a row of places above the limiter, and the tokens left in it. */
 const tokens = (left: number, size = SIZE): Entity[] =>
@@ -64,7 +67,7 @@ const steps: Step[] = [
   {
     title: "A program that never gets tired",
     text: `A lock on a website has a code of four digits. A person would give up after ten tries. A program sends ${FAST} guesses a second, and after ${secondsWithout} seconds it has tried all ${thousands(PINS)}.`,
-    scene: draw({ without: ["gate"], names: { sender: "attacker" }, red: ["sender"], props: [1, 2, 3, 4].map((n) => message(`r${n}`, "server", [7.4 - 1.5 * (n - 1), 5.4], { text: String(n), size: 0.7, tone: "active" })) }),
+    scene: draw({ without: ["gate"], names: { sender: "attacker" }, red: ["sender"], props: [flood("server"), ...[1, 2, 3, 4].map((n) => message(`r${n}`, "server", [7.4 - 1.5 * (n - 1), 5.4], { text: String(n), size: 0.7, tone: "active" }))] }),
     counters: counters({ "Possible codes": thousands(PINS), "Time to try all": `${secondsWithout} seconds` }),
   },
   {
@@ -114,7 +117,7 @@ const steps: Step[] = [
     title: "When the whole world knocks",
     text: "In a denial-of-service attack, thousands of computers fill the line itself. Then no limiter at your door can help. A large network in front of your server must stop it earlier.",
     callout: { kind: "cost", text: "Few can do this alone. Most sites pay a provider that can take the load." },
-    scene: draw({ names: { sender: "thousands" }, red: ["sender"], props: [...tokens(0), ...requests(Array.from({ length: 3 }, () => ({ at: 0, allowed: false, left: 0 })), 20)] }),
+    scene: draw({ names: { sender: "thousands" }, red: ["sender"], props: [flood("gate"), ...tokens(0), ...requests(Array.from({ length: 3 }, () => ({ at: 0, allowed: false, left: 0 })), 20)] }),
     lines: [4],
   },
   {

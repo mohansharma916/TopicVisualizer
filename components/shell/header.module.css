@@ -1,31 +1,88 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  height: var(--header);
-  padding: 0 var(--space-6);
-}
-
-.tools {
-  display: flex;
   gap: var(--space-2);
+  height: var(--header);
+  padding: 0 var(--space-6) 0 var(--space-3);
 }
 
-.header > a {
-  padding: var(--space-2) 0;
+.name {
+  padding: var(--space-2) var(--space-3);
   font-size: var(--text-lg);
   font-weight: 700;
   text-decoration: none;
 }
 
-@media print {
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.tabs a {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a:hover {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+
+.tabs a[data-open] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.tools {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* In the drawer. */
+dialog .tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+dialog .tabs a {
+  min-height: 44px;
+}
+
+@media (min-width: 1200px) {
   .header {
-    display: none;
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    background: var(--bg);
+  }
+
+  /* The tabs start where the page beside the course panel starts. */
+  .name {
+    min-width: 14.75rem;
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
+  .header > .tabs {
+    display: none;
+  }
+
   .header {
-    padding: 0 var(--space-4);
+    padding: 0 var(--space-4) 0 var(--space-2);
+  }
+
+  .name {
+    padding-inline: var(--space-1);
+  }
+}
+
+@media print {
+  .header {
+    display: none;
   }
 }

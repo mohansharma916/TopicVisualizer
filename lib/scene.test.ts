@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { drawOrder, frameScene, restPose, restPoses, shapes, type Block, type Pose, type Scene } from "./scene";
+import { project } from "./iso";
+import { drawOrder, frameScene, METER, restPose, restPoses, shadow, shapes, type Block, type Pose, type Scene } from "./scene";
 import { planTransition, type Frame } from "./transition";
 
 const block = (id: string, x: number, y = 0, h = 1): Block => ({ kind: "block", id, at: [x, y], size: [1, 1, h] });
@@ -133,4 +134,26 @@ test("scene mistakes are reported", () => {
   expect(() => restPoses({ entities: [block("a", 0), block("a", 1)] })).toThrow('share the id "a"');
   expect(() => restPoses({ entities: [block("a", 0), { kind: "arrow", id: "x", from: "a", to: "b" }] })).toThrow('points at "b"');
   expect(() => restPoses({ entities: [block("a", 0)], focus: ["z"] })).toThrow('focuses on "z"');
+});
+
+test("a meter fills to its value, and animates there from another", () => {
+  const meter = (value: number): Scene => ({ entities: [{ kind: "meter", id: "m", at: [0, 0], value, text: "" }] });
+  const widthAt = (value: number) => Number(shapes(meter(value).entities[0], restPoses(meter(value)).get("m")!, new Map())[2].width);
+  expect([widthAt(0), widthAt(0.5), widthAt(1)]).toEqual([0, METER / 2, METER]);
+  const plan = planTransition(still(meter(0)), meter(1));
+  const half = plan.at(plan.duration / 2).poses.get("m")!.off;
+  expect(half).toBeGreaterThan(0);
+  expect(half).toBeLessThan(1);
+});
+
+test("a shadow falls to the right of the screen, and moves away from a block that is lifted", () => {
+  const across = (z: number) => {
+    const xs = shadow(pose({ z })).split(" ").map((point) => Number(point.split(",")[0]));
+    return [Math.min(...xs), Math.max(...xs)];
+  };
+  const [[left, right], [liftedLeft, liftedRight]] = [across(0), across(2)];
+  expect(left).toBeCloseTo(project(0, 1).x, 1);
+  expect(right).toBeGreaterThan(project(1, 0).x);
+  expect(liftedLeft).toBeGreaterThan(left);
+  expect(liftedRight).toBeGreaterThan(right);
 });

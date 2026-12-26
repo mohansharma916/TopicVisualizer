@@ -4,6 +4,8 @@
   --bg: light-dark(#c4dff2, #1a2b4a);
   --surface: light-dark(#f1f8fd, #22375c);
   --line: light-dark(#94b8d1, #44608c);
+  --floor: light-dark(#d3e8f7, #12203a);
+  --grid: light-dark(#e6f3fc, #1d3054);
   --platform: light-dark(#e6f3fc, #2d4570);
   --text: light-dark(#12304b, #eaf2fb);
   --text-muted: light-dark(#3a566f, #b3c4da);
@@ -28,7 +30,7 @@
   --text-xl: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
 
   --radius: 10px;
-  --header: 68px;
+  --header: 60px;
 }
 
 :root[data-theme="light"] {

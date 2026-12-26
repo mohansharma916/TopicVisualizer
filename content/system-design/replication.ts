@@ -1,7 +1,7 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Entity, Scene, Tone } from "@/lib/scene";
 import { counters, line, readNumber, thousands } from "../kit";
-import { machine, message, leftOf, rightOf, type Place } from "../machines";
+import { machine, message, leftOf, rightOf, traffic, type Place } from "../machines";
 
 const names = ["primary", "one", "two"] as const;
 type Name = (typeof names)[number];
@@ -19,12 +19,14 @@ type Picture = {
   leader?: Name;
   down?: Name;
   messages?: Entity[];
+  /** Customers ask all the time, along every line. */
+  busy?: boolean;
 };
 
 const copying: Lines = [["app", "primary"], ["primary", "one"], ["primary", "two"]];
 const reading: Lines = [["app", "primary"], ["app", "one"], ["app", "two"]];
 
-function draw({ prices, marks = {}, lines = copying, labels = {}, leader = "primary", down, messages = [] }: Picture): Scene {
+function draw({ prices, marks = {}, lines = copying, labels = {}, leader = "primary", down, messages = [], busy }: Picture): Scene {
   const entities: Entity[] = [...machine("server", "app", places.app, "shop")];
   for (const name of names) {
     const price = prices[name];
@@ -33,7 +35,7 @@ function draw({ prices, marks = {}, lines = copying, labels = {}, leader = "prim
     entities.push(...machine("database", name, places[name], label, { down: name === down }));
     entities.push(message(`${name}-${price}`, name, rightOf(places[name]), { text: price, tone: marks[name], from: name === leader ? "app" : leader }));
   }
-  for (const [a, b] of lines) if (a === "app" || (prices[a] && prices[b])) entities.push(line(a, b));
+  for (const [a, b] of lines) if (a === "app" || (prices[a] && prices[b])) entities.push(busy ? traffic(a, b) : line(a, b));
   return { entities: [...entities, ...messages] };
 }
 
@@ -73,7 +75,7 @@ const steps: Step[] = [
   {
     title: "Any copy can answer a question",
     text: "Most shops are read far more often than they are changed. Customers' questions can be shared between all three databases, so together they answer about three times as many.",
-    scene: draw({ prices: all("12"), lines: reading, messages: names.map((name) => ask(`ask-${name}`, name)) }),
+    scene: draw({ prices: all("12"), lines: reading, busy: true, messages: names.map((name) => ask(`ask-${name}`, name)) }),
     counters: counters({ "Databases answering": 3 }),
     lines: [4],
   },

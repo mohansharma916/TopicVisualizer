@@ -19,7 +19,10 @@ function toggleTheme() {
 export function ThemeToggle() {
   return (
     <button type="button" className={styles.toggle} aria-label="Switch theme" onClick={toggleTheme}>
-      <span>Switch </span>theme
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M10 3a7 7 0 0 1 0 14Z" />
+      </svg>
     </button>
   );
 }

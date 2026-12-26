@@ -6,7 +6,7 @@ const { steps } = lesson;
 
 const player = (page: Page) => page.getByRole("region", { name: "Binary Search, interactive lesson" });
 const heading = (page: Page, name: string) => player(page).getByRole("heading", { name, exact: true });
-const button = (page: Page, name: string) => player(page).getByRole("button", { name, exact: true });
+const button = (page: Page, name: string) => player(page).getByRole("button", name === "Next" ? { name: /^Next: / } : { name, exact: true });
 const onStep = (page: Page, index: number) => expect(heading(page, steps[index].title)).toBeVisible();
 
 /** Block numbers as drawn, in list order, so a test can tell a finished scene from a broken one. */
@@ -114,7 +114,7 @@ test("Replay plays the step's animation again and ends where it was", async ({ p
   await button(page, "Speed 2×").click();
   await button(page, "Replay").click();
   expect(await range()).not.toBe(before);
-  expect(await settled()).toBe(before);
+  await expect.poll(range).toBe(before);
 });
 
 test("a message travels to its machine, and back again with Back", async ({ page }) => {
@@ -127,7 +127,7 @@ test("a message travels to its machine, and back again with Back", async ({ page
     return last;
   };
   const atResolver = await settled();
-  await region.getByRole("button", { name: "Next", exact: true }).click();
+  await region.getByRole("button", { name: /^Next: / }).click();
   await expect.poll(across, { intervals: [50] }).toBeLessThan(atResolver - 20);
   const atPhone = await settled();
   expect(atPhone).toBeLessThan(atResolver - 30);

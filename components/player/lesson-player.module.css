@@ -1,8 +1,8 @@
 .player {
   --accent: var(--algorithms);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 24rem;
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr) clamp(20.5rem, 26vw, 27rem);
+  gap: var(--space-4);
 }
 
 .column {
@@ -12,24 +12,44 @@
   min-width: 0;
 }
 
-.trail {
-  margin-bottom: calc(var(--space-4) * -1);
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
 }
 
 .trail a {
   display: inline-block;
   padding: var(--space-1) 0;
   color: var(--text-muted);
+  font-size: var(--text-sm);
 }
 
 .player h1 {
-  font-size: 2.5rem;
+  font-size: 2rem;
+}
+
+.facts {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.facts li {
+  padding: 2px var(--space-3);
+  border-radius: 14px;
+  background: var(--surface);
 }
 
 .intro {
-  max-width: 46rem;
   margin-top: calc(var(--space-2) * -1);
   color: var(--text-muted);
+  line-height: 1.45;
 }
 
 .player[data-subject="system-design"] {
@@ -48,107 +68,179 @@
   --accent: var(--security);
 }
 
+/* Buttons are painted blocks: they have a side, and go down when pressed. */
 .player button {
-  min-height: 44px;
+  --side: var(--line);
+  min-height: 40px;
   padding: 0 var(--space-4);
-  border: 2px solid var(--text);
-  border-radius: 22px;
-  background: transparent;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--platform);
+  box-shadow: 0 3px 0 var(--side);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    translate var(--motion-press),
+    box-shadow var(--motion-press);
+}
+
+.player button:not(:disabled):active {
+  translate: 0 3px;
+  box-shadow: 0 0 0 var(--side);
 }
 
 .player button:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: default;
 }
 
-/* Stage */
+/* Scene */
+
+.scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: clamp(440px, 100dvh - 21.5rem, 760px);
+  overflow: hidden;
+  padding: var(--space-3);
+  border-radius: 16px;
+  background: var(--floor);
+}
+
+.over {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.scene[data-tiles] .over {
+  min-height: 3.75rem;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.tiles div {
+  position: relative;
+  min-width: 5.5rem;
+  padding: var(--space-1) var(--space-3) 6px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  line-height: 1.3;
+}
+
+.tiles div[data-changed] {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.tiles dt,
+.tiles .was {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.tiles dd {
+  display: inline;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiles .was {
+  margin-left: var(--space-2);
+  font-weight: 400;
+}
 
 .stage {
-  height: clamp(320px, 54dvh, 560px);
+  flex: 1;
+  min-height: 0;
+  margin-block: calc(var(--space-4) * -1) calc(var(--space-2) * -1);
   touch-action: pan-y pinch-zoom;
 }
 
-.heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 var(--space-4);
+/* The other views have no empty space at their edges. */
+.stage[data-flat] {
+  margin-block: var(--space-2);
 }
 
 .views {
   display: flex;
+  margin-left: auto;
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .player .views button {
-  border-color: transparent;
+  background: none;
+  box-shadow: none;
 }
 
 .player .views button[aria-pressed="true"] {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
 }
 
-/* Step bar */
+.under {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
 
-.bar {
+.tools {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.player .tools button {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  background: var(--surface);
+  white-space: pre;
 }
 
-.bar .play {
-  width: 5.5rem;
+.tools svg {
+  width: 14px;
+  fill: currentColor;
 }
 
-.bar ol {
-  display: flex;
-  flex: 1;
-  gap: 4px;
-  padding: 0;
-  list-style: none;
-}
-
-.bar li {
-  flex: 1;
-}
-
-.bar a {
-  display: block;
-  padding: 18px 0;
-}
-
-.bar a::before {
-  content: "";
-  display: block;
-  height: 8px;
-  border-radius: 4px;
-  background: var(--line);
-  transition:
-    background-color var(--motion-ui),
-    transform var(--motion-ui);
-}
-
-.bar a[data-passed]::before {
-  background: var(--accent);
-}
-
-.bar a[aria-current]::before,
-.bar a:hover::before {
-  transform: scaleY(1.75);
+.player .tools .play {
+  width: 5.75rem;
 }
 
 /* Explanation */
+
+.step,
+.details {
+  padding: var(--space-4);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
 
 .explanation {
   display: grid;
   align-content: start;
   gap: var(--space-3);
   /* Holds the longest step, so the buttons below stay put. */
-  min-height: 21.5rem;
-  font-size: 1.125rem;
+  min-height: 22.5rem;
 }
 
 .position {
@@ -157,14 +249,15 @@
 }
 
 .explanation h2 {
-  font-size: 1.875rem;
+  font-size: 1.5rem;
 }
 
 .callout {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
-  background: var(--surface);
-  font-size: var(--text-md);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .callout strong {
@@ -183,13 +276,49 @@
   gap: var(--space-3);
 }
 
-.controls .primary {
-  flex: 1;
-  background: var(--text);
-  color: var(--bg);
+.controls button {
+  min-height: 44px;
 }
 
-/* Code and counters */
+.controls .primary {
+  --side: color-mix(in srgb, var(--accent), #000 35%);
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--bg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.keys {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.keys kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-left: var(--space-2);
+  padding: 0 var(--space-1);
+  border-radius: 4px;
+  background: var(--platform);
+  font: inherit;
+}
+
+.keys kbd + kbd {
+  margin-left: 0;
+}
+
+/* There is no keyboard. */
+@media (hover: none) {
+  .keys {
+    display: none;
+  }
+}
+
+/* Question and code */
 
 .details {
   display: grid;
@@ -197,30 +326,11 @@
   gap: var(--space-4);
 }
 
-.counters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-}
-
-.counters dt {
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-}
-
-.counters dd {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-}
-
 .code {
   overflow: hidden;
-  padding: var(--space-3) 0;
-  border-radius: var(--radius);
-  background: var(--surface);
-  font-size: 0.775rem;
+  margin: 0 calc(var(--space-4) * -1);
+  padding: 0;
+  font-size: 0.75rem;
   line-height: 1.9;
   list-style: none;
 }
@@ -241,6 +351,9 @@
 /* Own values */
 
 .own {
+  padding: var(--space-4);
+  border-radius: 16px;
+  background: var(--surface);
   display: flex;
   flex-wrap: wrap;
   align-items: end;
@@ -278,7 +391,7 @@
   padding: 0 var(--space-3);
   border: 1px solid var(--text-muted);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--platform);
   color: var(--text);
   font: inherit;
   font-size: var(--text-md);
@@ -316,15 +429,22 @@
   .player {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
-  .column {
+  .column,
+  .step {
     display: contents;
   }
 
   .player h1 {
     font-size: 1.5rem;
+  }
+
+  .trail,
+  .facts,
+  .keys {
+    display: none;
   }
 
   .details {
@@ -341,23 +461,55 @@
     margin-top: 0;
   }
 
+  .scene {
+    height: auto;
+    padding: var(--space-2);
+  }
+
+  .scene[data-tiles] .over {
+    min-height: 1.75rem;
+  }
+
+  .tiles {
+    gap: var(--space-1);
+  }
+
+  /* A name and its number on one line. */
+  .tiles div {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    padding: 2px var(--space-2);
+  }
+
+  .tiles dd {
+    font-size: var(--text-md);
+  }
+
+  .tiles .was {
+    display: none;
+  }
+
   .stage {
-    height: clamp(180px, 32dvh, 420px);
+    flex: none;
+    margin-block: 0;
+    height: clamp(180px, 29dvh, 420px);
   }
 
-  .bar {
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0 var(--space-2);
+  .player .tools button,
+  .player .tools .play {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
   }
 
-  .bar ol {
-    flex-basis: 100%;
-    order: 1;
-  }
-
-  .bar a {
-    padding: 10px 0;
+  .tools span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .explanation {
@@ -373,6 +525,7 @@
   /* Back and Next stay within thumb reach for the whole lesson. */
   .controls {
     position: sticky;
+    z-index: 1;
     bottom: 0;
     order: 4;
     padding: var(--space-3) 0 max(var(--space-3), env(safe-area-inset-bottom));

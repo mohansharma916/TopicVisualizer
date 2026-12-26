@@ -25,7 +25,7 @@ for (const lesson of lessons) {
         step.scene.entities.filter((e) => e.kind === "block").length,
       );
       buttonTops.add(Math.round((await button("Back").boundingBox())!.y));
-      if (i < lesson.steps.length - 1) await button("Next").click();
+      if (i < lesson.steps.length - 1) await button(`Next: ${lesson.steps[i + 1].title}`).click();
     }
     // On wide screens the buttons stay put from step to step, and no code is cut off.
     if (isWide) expect(buttonTops.size, `button positions: ${[...buttonTops]}`).toBe(1);
@@ -36,7 +36,7 @@ for (const lesson of lessons) {
       const slider = player.getByRole("slider").first();
       const { max, value } = { ...lesson.input[0].range, value: lesson.input[0].value };
       await slider.fill(String(max));
-      await expect(player.getByRole("status").first()).toContainText(String(max));
+      await expect(player.getByRole("group", { name: "Change the circuit" }).getByRole("status").first()).toContainText(String(max));
       await expect(player.getByText(`Step ${lesson.steps.length} of`)).toBeVisible();
       await button("Reset").click();
       await expect(slider).toHaveValue(value);

@@ -35,7 +35,7 @@ test("search opens with the keyboard, narrows down and opens a lesson", async ({
 
 test("typing and arrow keys in search do not move the lesson behind it", async ({ page }) => {
   await page.goto(`${path}#step-3`);
-  await page.getByRole("button", { name: /lesson/i }).first().click();
+  await page.getByRole("button", { name: "Find a lesson" }).click();
   await page.keyboard.press("ArrowDown");
   await expect(search(page).getByRole("link").first()).toBeFocused();
   await page.keyboard.press("ArrowRight");
@@ -50,7 +50,7 @@ test("a learner can continue where they left off, finish, and go to the next les
   await page.goto("/");
   await page.getByRole("link", { name: `Start with ${first.title}` }).click();
   const player = page.getByRole("region", { name: /interactive lesson/ });
-  await player.getByRole("button", { name: "Next" }).click();
+  await player.getByRole("button", { name: /^Next: / }).click();
   await expect(page).toHaveURL(/#step-2$/);
 
   await page.goto("/");
@@ -73,7 +73,7 @@ test("a learner can continue where they left off, finish, and go to the next les
 
 test("every page fits the screen and has its own title, one heading and a share image", async ({ page, request }) => {
   const titles = new Set<string>();
-  const paths = ["/", "/algorithms", path, "/cheatsheets/big-o", "/cheatsheets/system-design-numbers", "/compare/tcp-vs-udp", "/practice/algorithms"];
+  const paths = ["/", "/practice", "/compare", "/cheatsheets", "/algorithms", path, "/cheatsheets/big-o", "/cheatsheets/system-design-numbers", "/compare/tcp-vs-udp", "/practice/algorithms"];
   for (const address of paths) {
     await page.goto(address);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), address).toBe(true);
@@ -96,11 +96,55 @@ test("the home page scene plays once and can be paused", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
 });
 
-test("wide screens list the lessons beside the player", async ({ page, isMobile }) => {
+test("the course panel opens folders, shows progress, follows the lesson and folds away", async ({ page, isMobile }) => {
   test.skip(isMobile, "wide screens only");
-  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(path);
-  const list = page.getByRole("navigation", { name: "Algorithms lessons" });
-  await expect(list.getByRole("link")).toHaveCount(lessons.filter((l) => l.subject === first.subject).length);
-  await expect(list.locator("[aria-current=page]")).toContainText(first.title);
+  const panel = page.getByRole("navigation", { name: "Course" });
+  const inFirst = lessons.filter((l) => l.subject === first.subject).length;
+  await expect(panel.getByRole("link")).toHaveCount(inFirst);
+  await expect(panel.locator("[aria-current=page]")).toHaveText(first.title);
+
+  await panel.locator("summary", { hasText: "Protocols" }).click();
+  await panel.getByRole("link", { name: "DNS" }).click();
+  await expect(page).toHaveURL(/protocols\/dns$/);
+  await expect(panel.locator("[aria-current=page]")).toHaveText("DNS");
+  // The first folder is still open, because the panel stays while the lesson changes.
+  await expect(panel.getByRole("link", { name: second.title })).toBeVisible();
+  await expect(panel.getByRole("progressbar")).toHaveAttribute("value", "0");
+  await page.getByRole("link", { name: /^Step \d+:/ }).last().click();
+  await expect(panel.getByRole("progressbar")).toHaveAttribute("value", "1");
+  await expect(panel.getByRole("link", { name: /DNS \(finished\)/ })).toBeVisible();
+
+  await panel.getByRole("button", { name: "Hide the lessons" }).click();
+  await expect(panel.getByRole("link")).toHaveCount(0);
+  await panel.getByRole("button", { name: "Show the lessons" }).click();
+  await expect(panel.locator("[aria-current=page]")).toHaveText(/DNS/);
+});
+
+test("on a phone the menu holds the same course and the parts of the site", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phones only");
+  await page.goto(path);
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(menu.getByRole("link", { name: "Cheat sheets" })).toBeVisible();
+  await menu.getByRole("link", { name: second.title }).click();
+  await expect(page).toHaveURL(new RegExp(`${second.slug}$`));
+  await expect(menu).toBeHidden();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await menu.getByRole("link", { name: "Practice" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Practice" })).toBeVisible();
+});
+
+test("a machine in the picture says what it does, and traffic can be held still", async ({ page }) => {
+  await page.goto("/system-design/load-balancing#step-4");
+  const player = page.getByRole("region", { name: /interactive lesson/ });
+  await player.locator("[data-id=balancer]").click();
+  await expect(player.getByRole("button", { name: "Load balancer" })).toHaveAttribute("aria-pressed", "true");
+  await expect(player.getByText("Gives each request to one of the servers")).toBeVisible();
+  await player.getByRole("button", { name: "Traffic" }).click();
+  await expect(player.getByText("Gives each request")).toBeHidden();
+  const states = () => player.locator("[data-flow] > polyline").evaluateAll((lines) => [...new Set(lines.flatMap((line) => line.getAnimations().map((a) => a.playState)))]);
+  expect(await states()).toEqual(["paused"]);
+  await player.getByRole("button", { name: "Traffic" }).click();
+  expect(await states()).toEqual(["running"]);
 });

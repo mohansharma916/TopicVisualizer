@@ -53,9 +53,11 @@ export function LessonSearch({ lessons }: { lessons: LessonLink[] }) {
   return (
     <>
       <button type="button" className={styles.open} onClick={open} aria-keyshortcuts="Meta+K Control+K">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M14 14l4 4M9 15A6 6 0 1 0 9 3a6 6 0 0 0 0 12Z" />
+        </svg>
         <span className={styles.wide}>Find a lesson</span>
-        <span className={styles.narrow}>Lessons</span>
-        <kbd className={styles.wide} aria-hidden="true">
+        <kbd aria-hidden="true">
           {shortcut}
         </kbd>
       </button>

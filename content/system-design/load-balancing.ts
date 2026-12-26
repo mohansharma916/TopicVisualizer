@@ -1,7 +1,7 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Entity, Scene } from "@/lib/scene";
 import { count, counters, line, listing, readNumber } from "../kit";
-import { leftOf, machine, message, type Place } from "../machines";
+import { leftOf, machine, message, traffic, type Place } from "../machines";
 
 /** Round robin: gives each request to the next server that is up. Returns the server for each request, counted from 0. */
 export function share(requests: number, isUp: boolean[], start = 0): number[] {
@@ -24,16 +24,19 @@ type Picture = {
   direct?: boolean;
   spare?: boolean;
   unused?: number;
+  /** How busy each server is, with traffic arriving all the time. Left out when the step is about single requests. */
+  load?: number;
 };
 
-function draw({ servers, waiting = [], direct, spare, unused }: Picture): Scene {
+function draw({ servers, waiting = [], direct, spare, unused, load }: Picture): Scene {
+  const way = (from: string, to: string) => (load === undefined ? line(from, to) : traffic(from, to));
   const entry = direct ? "phone" : "balancer";
   const entities: Entity[] = [...machine("phone", "phone", phone, "customers")];
-  if (!direct) entities.push(...machine("balancer", "balancer", balancer, "load balancer"), line("phone", "balancer"));
+  if (!direct) entities.push(...machine("balancer", "balancer", balancer, "load balancer"), way("phone", "balancer"));
   if (spare) entities.push(...machine("balancer", "spare", [-4, 13], "spare balancer", { tone: "muted" }), line("phone", "spare", "muted"));
   servers.forEach((options, i) => {
-    entities.push(...machine("server", `s${i}`, server(i, servers.length), options?.name ?? `server ${i + 1}`, { ...options, nameBeside: servers.length > 1 }));
-    entities.push(line(entry, `s${i}`, i === unused ? "muted" : "base"));
+    entities.push(...machine("server", `s${i}`, server(i, servers.length), options?.name ?? `server ${i + 1}`, { ...options, load, nameBeside: servers.length > 1 }));
+    entities.push(i === unused ? line(entry, `s${i}`, "muted") : way(entry, `s${i}`));
   });
   const queued = servers.map(() => 0);
   for (const { id, text, server: at, tone, from = "phone" } of waiting) {
@@ -49,19 +52,20 @@ const three = [undefined, undefined, undefined];
 const twoFailed = [undefined, { down: true, name: "stopped" }, undefined];
 const ARRIVING = 250;
 const EACH = 100;
+const shared = ARRIVING / 3 / EACH;
 const rate = (n: number) => `${n} / s`;
 
 const steps: Step[] = [
   {
     title: "One server, too many requests",
     text: `A shop has a sale. ${ARRIVING} requests arrive each second, but its server can answer ${EACH}. The rest wait in line, and the line grows every second. Soon customers give up.`,
-    scene: draw({ servers: [{ tone: "active", name: "server 1" }], direct: true, waiting: requests(1, [0, 0, 0, 0]) }),
+    scene: draw({ servers: [{ tone: "active", name: "server 1" }], direct: true, waiting: requests(1, [0, 0, 0, 0]), load: ARRIVING / EACH }),
     counters: counters({ Arriving: rate(ARRIVING), "Can answer": rate(EACH) }),
   },
   {
     title: "Buy a bigger server?",
     text: "A machine twice as strong helps, but not enough. Each step up costs more, and at some point no bigger machine exists. And if this one machine stops, the whole shop stops.",
-    scene: draw({ servers: [{ tone: "active", name: "bigger server", height: 3.2 }], direct: true, waiting: requests(1, [0, 0]) }),
+    scene: draw({ servers: [{ tone: "active", name: "bigger server", height: 3.2 }], direct: true, waiting: requests(1, [0, 0]), load: ARRIVING / (2 * EACH) }),
     counters: counters({ Arriving: rate(ARRIVING), "Can answer": rate(2 * EACH) }),
   },
   {
@@ -74,28 +78,28 @@ const steps: Step[] = [
     title: "Put a load balancer in front",
     text: "The load balancer has the one address everybody knows. It answers no questions itself. It only passes each request to a server, and passes the reply back.",
     callout: { kind: "idea", text: "Customers see one address, so servers can be added or removed without anyone noticing." },
-    scene: draw({ servers: three }),
+    scene: draw({ servers: three, load: shared }),
     counters: counters({ Arriving: rate(ARRIVING), "Can answer": rate(3 * EACH) }),
     lines: [1, 3, 4],
   },
   {
     title: "Take turns",
     text: "The simplest rule is to take turns. Request 1 goes to server 1, request 2 to server 2, request 3 to server 3. This is called round robin.",
-    scene: draw({ servers: three, waiting: requests(1, share(3, [true, true, true])) }),
+    scene: draw({ servers: three, waiting: requests(1, share(3, [true, true, true])), load: shared }),
     counters: counters({ "Per server": rate(83), "Each can answer": rate(EACH) }),
     lines: [2, 3],
   },
   {
     title: "Then start again from the first",
     text: "Request 4 goes to server 1 again, and so on. Every server gets the same number of requests: about 83 each second, well below the 100 it can answer.",
-    scene: draw({ servers: three, waiting: requests(4, share(3, [true, true, true])) }),
+    scene: draw({ servers: three, waiting: requests(4, share(3, [true, true, true])), load: shared }),
     counters: counters({ "Per server": rate(83), "Each can answer": rate(EACH) }),
     lines: [2, 3],
   },
   {
     title: "Server 2 stops",
     text: "Machines fail. The balancer does not know yet, so it still gives request 8 to server 2. No answer comes back. One customer in three now sees an error.",
-    scene: draw({ servers: twoFailed, waiting: requests(7, [0, 1, 2]).map((r) => (r.server === 1 ? { ...r, tone: "active" } : r)) }),
+    scene: draw({ servers: twoFailed, load: shared, waiting: requests(7, [0, 1, 2]).map((r) => (r.server === 1 ? { ...r, tone: "active" } : r)) }),
     lines: [2, 3],
   },
   {
@@ -112,7 +116,7 @@ const steps: Step[] = [
     title: "The others carry its share",
     text: "New requests go only to servers 1 and 3, and customers stop seeing errors. But each now gets 125 requests a second and can answer 100. Lines start to grow again.",
     callout: { kind: "watch-out", text: "Have enough servers to lose one. Here that means four, so three are still enough." },
-    scene: draw({ servers: twoFailed, unused: 1, waiting: requests(10, share(4, [true, false, true])) }),
+    scene: draw({ servers: twoFailed, unused: 1, waiting: requests(10, share(4, [true, false, true])), load: ARRIVING / 2 / EACH }),
     counters: counters({ "Per server": rate(ARRIVING / 2), "Each can answer": rate(EACH) }),
     lines: [0, 2, 3],
   },
@@ -130,12 +134,12 @@ const steps: Step[] = [
     title: "What if the balancer stops?",
     text: "Now everything depends on the balancer. So real systems run at least two. The spare watches the first one, and takes over its address if it stops answering.",
     callout: { kind: "watch-out", text: "Ask of every part: what happens if this one stops?" },
-    scene: draw({ servers: three, spare: true }),
+    scene: draw({ servers: three, spare: true, load: shared }),
   },
   {
     title: "The whole idea",
     text: "Put one address in front of many servers. Share the requests between them, check that each server is well, and skip the ones that are not. To grow, add another server.",
-    scene: draw({ servers: three, waiting: requests(19, share(3, [true, true, true])).map((r) => ({ ...r, tone: "done" })) }),
+    scene: draw({ servers: three, load: shared, waiting: requests(19, share(3, [true, true, true])).map((r) => ({ ...r, tone: "done" })) }),
   },
 ];
 

@@ -7,9 +7,9 @@ const networkFor = (ending: string): Network => ({
   hosts: [
     { ...phone, place: [-10, 5] },
     { id: "resolver", name: "resolver", piece: "server", place: [-2.5, 5] },
-    { id: "root", name: "root server", piece: "database", place: [6, -3] },
-    { id: "ending", name: `.${ending} server`, piece: "database", place: [9, 5] },
-    { id: "site", name: "site's server", piece: "database", place: [6, 13] },
+    { id: "root", name: "root server", piece: "server", place: [6, -3] },
+    { id: "ending", name: `.${ending} server`, piece: "server", place: [9, 5] },
+    { id: "site", name: "site's server", piece: "server", place: [6, 13] },
   ],
   lines: [["phone", "resolver"], ["resolver", "root"], ["resolver", "ending"], ["resolver", "site"]],
 });

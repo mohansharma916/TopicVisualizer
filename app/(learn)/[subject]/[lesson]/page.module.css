@@ -1,7 +1,5 @@
 .main {
-  max-width: 84rem;
-  margin-inline: auto;
-  padding: var(--space-2) var(--space-6) var(--space-12);
+  padding: var(--space-2) var(--space-4) var(--space-12);
 }
 
 .notes {
@@ -12,10 +10,6 @@
   padding-top: var(--space-12);
   border-top: 2px solid var(--line);
   font-size: 1.125rem;
-}
-
-.sidebar {
-  display: none;
 }
 
 .notes section {
@@ -84,36 +78,4 @@
   border-radius: var(--radius);
   background: var(--surface);
   font-size: 0.875rem;
-}
-
-@media (min-width: 1400px) {
-  .main {
-    display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr);
-    column-gap: var(--space-8);
-    max-width: 100rem;
-  }
-
-  .main > :not(.sidebar) {
-    grid-column: 2;
-  }
-
-  .sidebar {
-    display: block;
-    grid-row: 1 / span 2;
-    position: sticky;
-    top: var(--space-4);
-    align-self: start;
-    margin-left: calc(var(--space-3) * -1);
-  }
-}
-
-.sidebar > p {
-  padding: var(--space-2) var(--space-3);
-}
-
-@media (max-width: 960px) {
-  .main {
-    padding-inline: var(--space-4);
-  }
 }

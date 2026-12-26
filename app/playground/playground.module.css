@@ -12,6 +12,9 @@
 }
 
 .stage {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--floor);
   min-height: 0;
 }
 

@@ -3,7 +3,7 @@ import sitemap from "@/app/sitemap";
 import { cheatSheets, downtime, perSecond } from "@/content/cheatsheets";
 import { comparisons } from "@/content/comparisons";
 import { practices } from "@/content/practice";
-import { extrasOf } from "@/lib/extras";
+import { extras } from "@/lib/extras";
 import { lessonLinks, lessons, openSubjects } from "@/lib/lessons";
 import { parseProgress, saveStep, unfinished } from "@/lib/progress";
 import { findLessons } from "@/lib/search";
@@ -76,8 +76,13 @@ test("every related lesson exists, is another lesson, and says why", () => {
 test("every open subject has page text, and the sitemap lists every page once", () => {
   for (const subject of openSubjects) expect(subjectPages[subject], subject).toBeDefined();
   const paths = sitemap().map(({ url }) => new URL(url).pathname);
-  expect(paths).toEqual(["/", ...openSubjects.map((s) => `/${s}`), ...lessonLinks.map(({ path }) => path), ...extrasOf().flatMap(({ links }) => links.map(({ path }) => path))]);
+  expect(paths).toEqual(["/", ...openSubjects.map((s) => `/${s}`), ...lessonLinks.map(({ path }) => path), ...extras.flatMap(({ path, links }) => [path, ...links.map(({ path }) => path)])]);
   expect(new Set(paths).size).toBe(paths.length);
+  for (const { path, seoTitle, description } of extras) {
+    expect(seoTitle.length, path).toBeLessThanOrEqual(60);
+    expect(description.length, path).toBeGreaterThanOrEqual(70);
+    expect(description.length, path).toBeLessThanOrEqual(160);
+  }
 });
 
 test("cheat sheets and comparisons link to real lessons, fill every column and have what search engines need", () => {
