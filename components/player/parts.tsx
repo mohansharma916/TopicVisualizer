@@ -10,7 +10,7 @@ const about: Record<Piece, [name: string, text: string]> = {
   cache: ["Cache", "Small and fast. It keeps copies of recent answers in memory."],
   database: ["Database", "Keeps the data safe on disk, also when the power goes off."],
   router: ["Router", "Passes packets on towards the network they are meant for."],
-  gate: ["Limiter", "Looks at every request, and lets it pass or sends it back."],
+  gate: ["Gate", "Looks at everything that arrives, and lets it pass or keeps it out."],
   battery: ["Battery", "Pushes the current around the circuit, out of its plus side."],
   switch: ["Switch", "Closes the circuit to let current through, and opens it to stop the current."],
   resistor: ["Resistor", "Holds the current back. The coloured rings are a code for its ohms."],

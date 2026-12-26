@@ -35,7 +35,7 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
   security: {
     seoTitle: "Learn Cybersecurity Visually, Step by Step",
     description:
-      "Free animated lessons on password hashing, two-factor codes, encryption, SQL injection, XSS and CSRF. See each attack, then what stops it.",
+      "Free animated lessons on passwords, passkeys, encryption, SQL injection, XSS, access control and firewalls. See each attack, then what stops it.",
     intro:
       "Security is about what happens when somebody does not play by the rules. These lessons show an attack from the side of the defender: how it works, why it was possible, and what closes the hole. Whatever belongs to the attacker is red. Try things only on what is yours.",
   },

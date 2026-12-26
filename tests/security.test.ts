@@ -1,7 +1,13 @@
 import { createHash, createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { expect, test } from "vitest";
+import { above, below, fingerprints as fileFingerprints } from "@/content/security/supply-chain-attacks";
+import { mayRead, orders, people } from "@/content/security/access-control";
 import { escapeHtml } from "@/content/security/cross-site-scripting";
+import { decide, rules } from "@/content/security/firewalls";
+import { exchange } from "@/content/security/man-in-the-middle";
+import { answer, fits, isRight, LATER, NUMBER } from "@/content/security/phishing-and-passkeys";
+import { yearsToGuess } from "@/content/security/sessions";
 import { fingerprint, isGenuine, sign } from "@/content/security/digital-signatures";
 import { COMBINATIONS, fingerprints, secondsFast, yearsSlow } from "@/content/security/password-hashing";
 import { N, OPEN, powerMod, SECRET } from "@/content/security/public-key-encryption";
@@ -73,4 +79,53 @@ test("a token bucket allows a rush, then a steady pace, and never overfills", ()
   expect(allowed([0, 0, 1000, 1000, 1000], 2, 5)).toBe("11110");
   expect([secondsWithout, hoursWith]).toEqual([100, 33]);
   expect(buildLimits({ times: "5, 3", size: "3", every: "5" })).toHaveProperty("error");
+});
+
+test("guessing a session number takes as long as the lesson says", () => {
+  expect(yearsToGuess / 1e15).toBeGreaterThan(5);
+  expect(yearsToGuess / 1e15).toBeLessThan(5.5);
+});
+
+test("between two halves, the attacker always ends up with both keys, for every pair of secrets", () => {
+  for (let ann = 2; ann <= 21; ann++) {
+    for (let shop = 2; shop <= 21; shop++) {
+      const { half, shared, annKey, shopKey, middleKeys } = exchange(ann, shop);
+      expect(half.ann).toBe(Number(BigInt(5) ** BigInt(ann) % BigInt(23)));
+      expect(shared).toBe(Number(BigInt(half.ann) ** BigInt(shop) % BigInt(23)));
+      expect(middleKeys).toEqual([annKey, shopKey]);
+    }
+  }
+  expect(exchange(6, 15).shared).toBe(2);
+});
+
+test("a passkey answers for its own site only, and each number needs a new signature", () => {
+  const site = "mail.example";
+  for (const page of ["mail.example", "www.mail.example"]) expect(fits(page), page).toBe(true);
+  for (const page of ["mail.example.login-check.test", "xmail.example", "example", "mail.example.", "mail-example.test"]) expect(fits(page), page).toBe(false);
+  expect(isRight(site, NUMBER, answer(site, NUMBER))).toBe(true);
+  expect(isRight(site, LATER, answer(site, NUMBER))).toBe(false);
+  // Four different numbers, so that nobody takes one for another.
+  expect(new Set([NUMBER, LATER, answer(site, NUMBER), answer(site, LATER)]).size).toBe(4);
+});
+
+test("nobody reads an order that is not theirs, except helpers", () => {
+  const seen = Object.fromEntries(Object.keys(people).map((name) => [name, orders.filter((order) => mayRead(name, order)).map(({ id }) => id).join()]));
+  expect(seen).toEqual({ Ann: "1001,1003", Ben: "1002", Zoe: "1001,1002,1003" });
+  expect(orders.some((order) => mayRead("a stranger", order))).toBe(false);
+});
+
+test("the package tree is counted right, and its fingerprints are real SHA-256", () => {
+  expect(below("shop")).toHaveLength(7);
+  expect(above("zip").sort()).toEqual(["images", "shop"]);
+  expect(above("text").sort()).toEqual(["dates", "login", "shop"]);
+  for (const [text, shown] of Object.entries(fileFingerprints)) expect(createHash("sha256").update(text).digest("hex").slice(0, 8), text).toBe(shown);
+});
+
+test("the firewall lets in the website for all, repairs from the office, and nothing else", () => {
+  for (let port = 1; port <= 65_535; port++) {
+    if (decide("elsewhere", port).pass !== (port === 443)) throw new Error(`elsewhere ${port}`);
+    if (decide("office", port).pass !== (port === 443 || port === 22)) throw new Error(`office ${port}`);
+  }
+  expect(decide("office", 22, [rules[2], ...rules])).toEqual({ at: 0, pass: false });
+  expect(decide("office", 22, [])).toEqual({ at: -1, pass: false });
 });

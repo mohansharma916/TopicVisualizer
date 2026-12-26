@@ -421,7 +421,7 @@ New sites usually take months to earn search traffic. Social clips are the early
 - [x] Fifth subject, told from the side of the defender
 - [x] First eight lessons: Password Hashing, Two-Factor Codes, Public-Key Encryption, Digital Signatures, SQL Injection, Cross-Site Scripting, Cross-Site Request Forgery, Rate Limiting
 - [x] Practice page, two comparisons and a web security checklist
-- [ ] Next: Man in the Middle, Phishing and Passkeys, Firewalls, Access Control, Sessions, Supply Chain Attacks
+- [x] The other six, so the subject is complete: Sessions, Man in the Middle, Phishing and Passkeys, Access Control, Supply Chain Attacks, Firewalls
 
 **Done when:** every hash, code and key is calculated again by the tests, and each attack is shown together with what stops it.
 

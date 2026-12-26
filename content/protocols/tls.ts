@@ -241,6 +241,7 @@ export const lesson: Lesson = {
   related: [
     { path: "/protocols/http", why: "The messages that travel inside the encrypted connection." },
     { path: "/system-design/how-a-request-travels", why: "Where this handshake fits in when you open a page, and how long it takes." },
+    { path: "/security/man-in-the-middle", why: "What happens when somebody swaps the two halves." },
     { path: "/security/public-key-encryption", why: "How two keys can keep a secret, with numbers you can check by hand." },
   ],
 };

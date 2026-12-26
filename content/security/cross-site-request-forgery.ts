@@ -148,6 +148,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["csrf", "xsrf", "samesite", "cookie", "token", "session", "owasp", "web security"],
   related: [
+    { path: "/security/sessions", why: "What the number in the cookie is, and how it is kept safe." },
     { path: "/protocols/http", why: "Where the cookie comes from, and why the web needs it." },
     { path: "/security/cross-site-scripting", why: "What happens when the attack runs inside the page itself." },
   ],

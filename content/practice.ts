@@ -378,8 +378,8 @@ curl -v https://shop.example/`,
     subject: "security",
     seoTitle: "Cybersecurity Practice: Questions and Challenges",
     description:
-      "Test yourself on passwords, encryption, SQL injection, XSS and CSRF. Quick questions with reasons, and three tasks: review a login, read a link.",
-    intro: "Six quick questions, then three tasks from the side of the defender: find the holes in a login, judge a message, and plan a safe way back in.",
+      "Test yourself on logins, encryption, phishing, access control and attacks on websites. Quick questions with reasons, and three tasks for defenders.",
+    intro: "Eleven quick questions, then three tasks from the side of the defender: find the holes in a login, judge a message, and plan a safe way back in.",
     questions: [
       {
         ask: "You click “forgot my password”, and a site sends you your old one. What does this tell you?",
@@ -423,6 +423,41 @@ curl -v https://shop.example/`,
         why: "It only has to lead your browser to that link. The browser adds your cookie by itself.",
         lesson: "/security/cross-site-request-forgery",
       },
+      {
+        ask: "You change your password because somebody was in your account. They are still in. Why?",
+        options: ["They guessed the new one", "Their session goes on", "The change needs a day"],
+        answer: 1,
+        why: "The password is only asked at the login. The site should have ended all other sessions.",
+        lesson: "/security/sessions",
+      },
+      {
+        ask: "Your password manager offers nothing on the page of your bank today. What do you do?",
+        options: ["Copy the password in by hand", "Look at the site's name in the address", "Turn the manager off and on"],
+        answer: 1,
+        why: "It compares the name of the site. Perhaps this is not your bank.",
+        lesson: "/security/phishing-and-passkeys",
+      },
+      {
+        ask: "On a café's Wi-Fi, your browser warns that a certificate is not right. The page is encrypted anyway. Go on?",
+        options: ["No, you may be sharing the key with a stranger", "Yes, encrypted is encrypted"],
+        answer: 0,
+        why: "Encryption keeps others out. It does not say who is at the other end.",
+        lesson: "/security/man-in-the-middle",
+      },
+      {
+        ask: "A page shows your invoice at /invoice?id=88. You try 89, and see somebody else's. What is missing?",
+        options: ["A longer number", "A login", "A check of whose invoice it is"],
+        answer: 2,
+        why: "The site knows who you are, but never asks if invoice 89 is yours.",
+        lesson: "/security/access-control",
+      },
+      {
+        ask: "Your server has a good firewall that only allows port 443. Can your website still be attacked?",
+        options: ["Yes, through port 443", "No, everything else is closed"],
+        answer: 0,
+        why: "Attacks on the website come in through the same door as its visitors.",
+        lesson: "/security/firewalls",
+      },
     ],
     challenges: [
       {
@@ -453,7 +488,7 @@ def login(name, password):
           "The hurry is a sign as well. It should stop you from thinking.",
           "Do not follow the link, and do not answer. Open your bank as you always do, or call the number on your card. A password manager or a passkey helps too: neither offers anything on a site with another name.",
         ],
-        lesson: "/security/two-factor-codes",
+        lesson: "/security/phishing-and-passkeys",
       },
       {
         title: "Plan “forgot my password”",

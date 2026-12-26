@@ -169,6 +169,7 @@ def totp(secret, now=None):
   ],
   keywords: ["2fa", "mfa", "totp", "authenticator", "one-time password", "otp", "passkey", "multi-factor", "login", "phishing"],
   related: [
+    { path: "/security/phishing-and-passkeys", why: "The false site that asks for both, and what gives it nothing." },
     { path: "/security/password-hashing", why: "How the first factor should be stored." },
     { path: "/security/rate-limiting", why: "How a server stops a program from trying all the codes." },
   ],

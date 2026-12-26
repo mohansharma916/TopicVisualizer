@@ -25,13 +25,19 @@ import { lesson as http } from "@/content/protocols/http";
 import { lesson as tcp } from "@/content/protocols/tcp";
 import { lesson as tls } from "@/content/protocols/tls";
 import { lesson as udp } from "@/content/protocols/udp";
+import { lesson as accessControl } from "@/content/security/access-control";
 import { lesson as crossSiteRequestForgery } from "@/content/security/cross-site-request-forgery";
 import { lesson as crossSiteScripting } from "@/content/security/cross-site-scripting";
 import { lesson as digitalSignatures } from "@/content/security/digital-signatures";
+import { lesson as firewalls } from "@/content/security/firewalls";
+import { lesson as manInTheMiddle } from "@/content/security/man-in-the-middle";
 import { lesson as passwordHashing } from "@/content/security/password-hashing";
+import { lesson as phishingAndPasskeys } from "@/content/security/phishing-and-passkeys";
 import { lesson as publicKeyEncryption } from "@/content/security/public-key-encryption";
 import { lesson as rateLimiting } from "@/content/security/rate-limiting";
+import { lesson as sessions } from "@/content/security/sessions";
 import { lesson as sqlInjection } from "@/content/security/sql-injection";
+import { lesson as supplyChainAttacks } from "@/content/security/supply-chain-attacks";
 import { lesson as twoFactorCodes } from "@/content/security/two-factor-codes";
 import { lesson as caching } from "@/content/system-design/caching";
 import { lesson as howARequestTravels } from "@/content/system-design/how-a-request-travels";
@@ -79,12 +85,18 @@ export const lessons: Lesson[] = [
   transistorSwitch,
   passwordHashing,
   twoFactorCodes,
+  sessions,
   publicKeyEncryption,
   digitalSignatures,
+  manInTheMiddle,
+  phishingAndPasskeys,
   sqlInjection,
   crossSiteScripting,
   crossSiteRequestForgery,
+  accessControl,
+  supplyChainAttacks,
   rateLimiting,
+  firewalls,
 ];
 
 export const findLesson = (subject: string, slug: string) =>

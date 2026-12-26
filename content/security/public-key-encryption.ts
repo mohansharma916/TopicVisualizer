@@ -215,6 +215,7 @@ print(private, locked, opened)  # 7 31 4`,
   ],
   keywords: ["rsa", "asymmetric", "private key", "public key", "encryption", "cryptography", "man in the middle", "aes", "symmetric"],
   related: [
+    { path: "/security/man-in-the-middle", why: "The swapped key, step by step, and what stops it." },
     { path: "/security/digital-signatures", why: "The same two keys, the other way round." },
     { path: "/protocols/tls", why: "How your browser and a site agree on a key, packet by packet." },
   ],
