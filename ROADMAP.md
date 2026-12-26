@@ -343,10 +343,10 @@ New sites usually take months to earn search traffic. Social clips are the early
 
 ### Phase 3: Prove the format on algorithms
 
-- [ ] Five lessons that stress different visuals: Two Pointers, Linked List, Merge Sort, Binary Tree Traversal, Breadth-First Search
-- [ ] Node, edge, tree and graph pieces
-- [ ] Automatic checks on every lesson: unique ids, valid links, text length, required SEO fields
-- [ ] A short lesson-writing guide
+- [x] Five lessons that stress different visuals: Two Pointers, Linked List, Merge Sort, Binary Tree Traversal, Breadth-First Search
+- [x] Node, edge, tree and graph pieces
+- [x] Automatic checks on every lesson: unique ids, valid links, text length, required SEO fields
+- [x] A short lesson-writing guide (`content/README.md`)
 
 **Done when:** the sixth lesson needs a content file and no changes to the player.
 

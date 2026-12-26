@@ -1,34 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { lessons } from "@/lib/lessons";
-import { frameScene, restPoses } from "@/lib/scene";
-import { build, javascript, search } from "./algorithms/binary-search";
-
-describe.each(lessons)("$subject/$slug", (lesson) => {
-  test("every step draws, is short, and points at real code lines", () => {
-    expect(lesson.steps.length).toBeGreaterThanOrEqual(6);
-    expect(lesson.steps.length).toBeLessThanOrEqual(12);
-    for (const step of lesson.steps) {
-      restPoses(step.scene);
-      frameScene(step.scene);
-      expect(step.text.split(/\s+/).length, step.title).toBeLessThan(60);
-      for (const line of step.lines ?? []) expect(lesson.code[line], step.title).toBeDefined();
-    }
-  });
-
-  test("search result text fits", () => {
-    expect(lesson.seoTitle.length).toBeLessThanOrEqual(60);
-    expect(lesson.description.length).toBeGreaterThanOrEqual(70);
-    expect(lesson.description.length).toBeLessThanOrEqual(160);
-  });
-
-  test("is plain data that can be sent to the browser", () => {
-    expect(JSON.parse(JSON.stringify(lesson))).toEqual(lesson);
-  });
-});
-
-test("lesson addresses are unique", () => {
-  expect(new Set(lessons.map((l) => `${l.subject}/${l.slug}`)).size).toBe(lessons.length);
-});
+import { build, javascript, search } from "@/content/algorithms/binary-search";
+import { restPoses } from "@/lib/scene";
 
 describe("binary search", () => {
   const published = new Function(`${javascript}; return binarySearch`)() as (n: number[], t: number) => number;

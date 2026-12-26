@@ -1,5 +1,6 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
-import type { Entity, Scene } from "@/lib/scene";
+import type { Scene } from "@/lib/scene";
+import { bars, count, counters, GAP, pointAt, readNumber, readNumbers, row, sorted, strip, type LookName } from "../kit";
 
 type Event = { low: number; high: number; middle: number; looks: number } & (
   | { kind: "look" | "found" | "missing" }
@@ -29,10 +30,6 @@ export function search(numbers: number[], target: number): Event[] {
   return events;
 }
 
-const GAP = 1.45;
-const FLAT = 0.12;
-const RAISED = 1.7;
-
 type Picture = {
   low: number;
   high: number;
@@ -46,31 +43,23 @@ type Picture = {
 };
 
 function draw(numbers: number[], { low, high, pointer, found, bounds, order, lost }: Picture): Scene {
-  const inRange = (i: number) => i >= low && i <= high;
-  const place = order ?? numbers.map((_, i) => i);
-  const height = (i: number) => (!inRange(i) ? FLAT : i === pointer?.at ? RAISED : 0.9);
-  const entities: Entity[] = place.map((which, i) => ({
-    kind: "block",
-    id: `n${which}`,
-    at: [i * GAP, 0],
-    size: [1, 1, height(i)],
-    tone: i === lost ? "active" : !inRange(i) ? "muted" : i !== pointer?.at ? "base" : found ? "done" : "active",
-    text: String(numbers[which]),
-  }));
+  const look = (i: number): LookName => {
+    if (i === lost) return "lost";
+    if (i < low || i > high) return "out";
+    if (i !== pointer?.at) return "waiting";
+    return found ? "done" : "active";
+  };
+  const scene: Scene = { entities: row(numbers, look, order), focus: numbers.map((_, i) => `n${i}`) };
   if (low <= high) {
-    entities.push({ kind: "platform", id: "range", at: [low * GAP - 0.25, -0.25], size: [(high - low) * GAP + 1.5, 1.5] });
+    scene.entities.push(strip(low, high));
     if (bounds) {
-      entities.push({ kind: "label", id: "low", at: [low * GAP + 0.5, 1.85], text: "low" });
-      entities.push({ kind: "label", id: "high", at: [high * GAP + 0.5, low === high ? 2.75 : 1.85], text: "high" });
+      scene.entities.push({ kind: "label", id: "low", at: [low * GAP + 0.5, 1.85], text: "low" });
+      scene.entities.push({ kind: "label", id: "high", at: [high * GAP + 0.5, low === high ? 2.75 : 1.85], text: "high" });
     }
   }
-  if (pointer) {
-    entities.push({ kind: "pointer", id: "pointer", at: [pointer.at * GAP + 0.5, 0.5, height(pointer.at)], text: pointer.text });
-  }
-  return { entities, focus: numbers.map((_, i) => `n${i}`) };
+  if (pointer) scene.entities.push(pointAt("pointer", pointer.at, pointer.text, look(pointer.at)));
+  return scene;
 }
-
-const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 function record(numbers: number[], target: number): Step[] {
   return search(numbers, target).map((event): Step => {
@@ -78,13 +67,7 @@ function record(numbers: number[], target: number): Step[] {
     const value = numbers[middle];
     const left = Math.max(0, high - low + 1);
     const base = {
-      counters: [
-        { label: "Looks", value: String(looks) },
-        { label: "Still possible", value: String(event.kind === "found" ? 1 : left) },
-        { label: "low", value: String(low) },
-        { label: "middle", value: String(middle) },
-        { label: "high", value: String(high) },
-      ],
+      counters: counters({ Looks: looks, "Still possible": event.kind === "found" ? 1 : left, low, middle, high }),
       scene: draw(numbers, {
         low,
         high,
@@ -143,25 +126,18 @@ const target = 31;
 const last = numbers.length - 1;
 const position = numbers.indexOf(target);
 
-const sizes = [
-  { name: "10", looks: 4 },
-  { name: "1K", looks: 10 },
-  { name: "1M", looks: 20 },
-  { name: "1B", looks: 30 },
-];
-
 const steps: Step[] = [
   {
     title: `Is ${target} in this list?`,
     text: `Here are nine numbers, sorted from small to large. You want to know whether ${target} is one of them, and where. You can only look at one number at a time.`,
     scene: draw(numbers, { low: 0, high: last }),
-    counters: [{ label: "Looks", value: "0" }],
+    counters: counters({ Looks: 0 }),
   },
   {
     title: "One by one is slow",
     text: `You could start at the left and check every number. Here that takes ${position + 1} looks. With a million numbers it could take a million.`,
     scene: draw(numbers, { low: position, high: last, found: true, pointer: { at: position, text: `look ${position + 1}` } }),
-    counters: [{ label: "Looks", value: String(position + 1) }],
+    counters: counters({ Looks: position + 1 }),
   },
   ...record(numbers, target),
   {
@@ -182,9 +158,11 @@ const steps: Step[] = [
     text: "Doubling the list adds only one more look. Ten numbers need at most 4 looks, a thousand need 10, a million need 20, and a billion need 30.",
     callout: { kind: "cost", text: "The time grows with log n, written O(log n)." },
     scene: {
-      entities: sizes.flatMap(({ name, looks }, i): Entity[] => [
-        { kind: "block", id: `size-${name}`, at: [0, (sizes.length - 1 - i) * 2.6], size: [1, 1, looks / 9], tone: i === 3 ? "active" : "base", text: name },
-        { kind: "label", id: `looks-${name}`, at: [0.5, (sizes.length - 1 - i) * 2.6 + 0.5, looks / 9 + 0.75], text: `${looks} looks` },
+      entities: bars([
+        { name: "10", value: 4, label: "4 looks" },
+        { name: "1K", value: 10, label: "10 looks" },
+        { name: "1M", value: 20, label: "20 looks" },
+        { name: "1B", value: 30, label: "30 looks" },
       ]),
     },
   },
@@ -198,28 +176,20 @@ const steps: Step[] = [
 const MAX_NUMBERS = 10;
 
 export const build: BuildSteps = (values) => {
-  const parts = values.numbers.split(/[\s,]+/).filter(Boolean);
-  const isWhole = (text: string) => /^\d{1,3}$/.test(text);
-  const wrong = parts.find((part) => !isWhole(part));
-  if (wrong !== undefined) return { error: `"${wrong.slice(0, 20)}" can't be used. Use whole numbers from 0 to 999.` };
-  if (parts.length < 2 || parts.length > MAX_NUMBERS) {
-    return { error: `Enter between 2 and ${MAX_NUMBERS} numbers. You entered ${parts.length}.` };
-  }
-  const goal = values.target.trim();
-  if (!isWhole(goal)) return { error: "The number to find must be a whole number from 0 to 999." };
-
-  const given = parts.map(Number);
-  const own = [...given].sort((a, b) => a - b);
-  const wasSorted = own.every((n, i) => n === given[i]);
+  const given = readNumbers(values.numbers, 2, MAX_NUMBERS);
+  if (typeof given === "string") return { error: given };
+  const goal = readNumber(values.target, "The number to find");
+  if (typeof goal === "string") return { error: goal };
+  const { numbers: own, wasSorted } = sorted(given);
   return {
     steps: [
       {
-        title: `Is ${Number(goal)} in your list?`,
+        title: `Is ${goal} in your list?`,
         text: `${wasSorted ? "Your list is already sorted, so it is ready to search." : "Binary search needs a sorted list, so your numbers have been put in order first."} There are ${own.length} of them.`,
         scene: draw(own, { low: 0, high: own.length - 1 }),
-        counters: [{ label: "Looks", value: "0" }],
+        counters: counters({ Looks: 0 }),
       },
-      ...record(own, Number(goal)),
+      ...record(own, goal),
     ],
   };
 };

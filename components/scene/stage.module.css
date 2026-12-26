@@ -65,6 +65,30 @@
   fill: var(--platform);
 }
 
+.arrow {
+  fill: var(--text);
+}
+
+.arrow polygon {
+  transition: fill var(--motion-ui);
+}
+
+.arrow[data-tone="base"] {
+  fill: light-dark(#7599b3, #5f7ba6);
+}
+
+.arrow[data-tone="muted"] {
+  fill: light-dark(#a5c4da, #3a5277);
+}
+
+.arrow[data-tone="active"] {
+  fill: light-dark(#bd3d22, #ff8f70);
+}
+
+.arrow[data-tone="done"] {
+  fill: light-dark(#17804f, #63d69a);
+}
+
 .words {
   fill: var(--text);
 }

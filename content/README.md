@@ -1,0 +1,39 @@
+# Writing a lesson
+
+A lesson is one file. The player, page, search data and share image are built from it.
+
+1. Create `content/<subject>/<slug>.ts` and export `lesson`. `algorithms/two-pointers.ts` is a good one to copy.
+2. Add it to the list in `lib/lessons.ts`. The order there is the teaching order.
+3. Run `pnpm test`, then look at every step with `pnpm dev`.
+
+## Steps
+
+- Use 6 to 12 steps, with one idea each and fewer than 60 words.
+- Start with a problem, not a definition.
+- Show the slow or obvious way first, so the learner sees why the idea is needed.
+- Include a step where the idea fails or costs something, and end with a recap.
+- For algorithms, run the real algorithm, record what it does, and turn that record into steps. Never write the pictures by hand: they will disagree with the code sooner or later.
+- Write for someone who has never seen the topic. Use the same word for the same thing every time.
+
+## Pictures
+
+A scene lists everything on screen. The player works out the movement between two scenes by comparing ids.
+
+- **Same thing, same id.** It then moves instead of vanishing and coming back.
+- **A new arrow needs a new id.** Name arrows after both ends, such as `n1>n2`. An arrow that keeps its id but points elsewhere jumps.
+- `x` runs down and to the right, `y` down and to the left, and `z` up. For trees and graphs, `spot(across, down)` in `kit.ts` is easier.
+- Tall blocks hide what is behind them. Leave room, or keep them low.
+- Set `focus` when things come and go, so the camera stays still.
+- Colours: yellow is waiting, red is being looked at, green is done, pale blue is out of play. Change the height or add a pointer as well, because not everyone can tell the colours apart.
+
+`kit.ts` has rows, nodes, lines, bars, pointers and input checks. Use those first, and add to them when two lessons need the same thing.
+
+## Learners' own values
+
+List the fields in `input` and export `build`, which returns steps or an error message. The message should say what to type instead.
+
+## What the tests check for you
+
+Repeated ids, arrows to missing blocks, hidden numbers, text length, code lines that do not exist or do not fit, search title and description, and that the suggested values work.
+
+They cannot check whether it is true or clear. Check facts against a textbook or specification, test the algorithm and the printed code, and ask someone new to the topic to explain it back.

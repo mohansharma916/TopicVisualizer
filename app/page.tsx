@@ -11,11 +11,15 @@ export default function Home() {
         Algorithms, system design, protocols and electronics, explained one
         moving picture at a time.
       </p>
-      {lessons.map((lesson) => (
-        <Link key={lesson.slug} className={styles.lesson} href={lessonPath(lesson)}>
-          Start with {lesson.title}
-        </Link>
-      ))}
+      <ul className={styles.lessons}>
+        {lessons.map((lesson) => (
+          <li key={lesson.slug}>
+            <Link className={styles.lesson} href={lessonPath(lesson)}>
+              {lesson.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }

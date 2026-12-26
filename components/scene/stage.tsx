@@ -38,7 +38,7 @@ function EntityShape({ entity, poses }: { entity: Entity; poses: Poses }) {
       );
     case "arrow":
       return (
-        <g data-id={entity.id} className={styles.words}>
+        <g data-id={entity.id} data-tone={entity.tone} className={styles.arrow}>
           <polygon {...attributes[0]} />
         </g>
       );

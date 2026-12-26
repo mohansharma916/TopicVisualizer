@@ -112,7 +112,7 @@
   align-content: start;
   gap: var(--space-3);
   /* Holds the longest step, so the buttons below stay put. */
-  min-height: 19.5rem;
+  min-height: 21.5rem;
   font-size: 1.125rem;
 }
 

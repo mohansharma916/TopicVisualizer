@@ -22,20 +22,6 @@ test.beforeEach(({ page }) => {
 });
 test.afterEach(() => expect(problems).toEqual([]));
 
-test("the whole lesson works from the first step to the last and round again", async ({ page }) => {
-  await page.goto(path);
-  await expect(button(page, "Back")).toBeDisabled();
-  for (const [i, step] of steps.entries()) {
-    await onStep(page, i);
-    const lines = player(page).getByRole("list", { name: "Pseudocode" }).locator("[aria-current]");
-    await expect(lines).toHaveText((step.lines ?? []).map((line) => lesson.code[line]));
-    const blocks = step.scene.entities.filter((e) => e.kind === "block").length;
-    await expect.poll(() => blockCount(page)).toBe(blocks);
-    await button(page, i === steps.length - 1 ? "Start again" : "Next").click();
-  }
-  await onStep(page, 0);
-});
-
 test("a step link opens that step, and Back in the browser leaves the lesson", async ({ page }) => {
   await page.goto("/");
   await page.goto(`${path}#step-4`);

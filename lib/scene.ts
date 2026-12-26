@@ -10,11 +10,14 @@ export type Block = {
   size?: [width: number, depth: number, height: number];
   tone?: Tone;
   text?: string;
+  /** Drawn as a cylinder, for the nodes of trees and graphs. */
+  round?: boolean;
 };
 export type Platform = { kind: "platform"; id: string; at: Point; size: [width: number, depth: number] };
 export type Label = { kind: "label"; id: string; at: Point; text: string };
 export type Pointer = { kind: "pointer"; id: string; at: Point; text?: string };
-export type Arrow = { kind: "arrow"; id: string; from: string; to: string };
+/** Connects two blocks. With `plain`, a line without a head, as between the nodes of a graph. */
+export type Arrow = { kind: "arrow"; id: string; from: string; to: string; plain?: boolean; tone?: Tone };
 export type Entity = Block | Platform | Label | Pointer | Arrow;
 
 /** One complete picture. Entities that keep their id between scenes move instead of being replaced. */
@@ -76,24 +79,46 @@ function hides(p: Pose, x: number, y: number) {
   return Math.max(p.x - margin - x, p.y - margin - y, 0) <= Math.min(p.x + p.w + margin - x, p.y + p.d + margin - y, p.h);
 }
 
-function arrowPoints(a: Pose, b: Pose, drawn: number) {
+const ARC = 14; // straight pieces per arc
+
+/** Corners of an arc around a round block, by angle on the floor in degrees. */
+function arc(p: Pose, z: number, from: number, to: number) {
+  return Array.from({ length: ARC + 1 }, (_, i): [number, number, number] => {
+    const angle = ((from + ((to - from) * i) / ARC) * Math.PI) / 180;
+    return [p.x + (p.w / 2) * (1 + Math.cos(angle)), p.y + (p.d / 2) * (1 + Math.sin(angle)), z];
+  });
+}
+
+/** Left side, right side and lid of a cylinder. On screen its edge runs from 135 degrees, past the front at 45, to -45. */
+function roundSides(p: Pose) {
+  const top = p.z + p.h;
+  const side = (from: number, to: number) => ({ points: points(...arc(p, p.z, from, to), ...arc(p, top, to, from)) });
+  return [side(135, 20), side(20, -45), { points: points(...arc(p, top, 0, 180), ...arc(p, top, 180, 360)) }];
+}
+
+function arrowPoints(a: Pose, b: Pose, drawn: number, plain?: boolean) {
   const [from, to] = [middle(a), middle(b)];
   const distance = Math.hypot(to.x - from.x, to.y - from.y);
   if (distance === 0) return "";
   const ux = (to.x - from.x) / distance;
   const uy = (to.y - from.y) / distance;
   const edge = (p: Pose) => Math.min(p.w / 2 / Math.abs(ux), p.d / 2 / Math.abs(uy)) + 0.12;
+  const at = (along: number, side: number): [number, number, number] => [
+    from.x + ux * along - uy * side,
+    from.y + uy * along + ux * side,
+    0,
+  ];
+  if (plain) {
+    // Runs from centre to centre; the blocks are drawn over its ends.
+    const length = distance * drawn;
+    return points(at(0, 0.06), at(length, 0.06), at(length, -0.06), at(0, -0.06));
+  }
   const start = edge(a);
   let stop = distance - edge(b);
   while (stop > start && hides(b, from.x + ux * stop, from.y + uy * stop)) stop -= 0.05;
   const tip = start + (stop - start) * drawn;
   if (tip <= start) return "";
   const neck = Math.max(start, tip - 0.32);
-  const at = (along: number, side: number): [number, number, number] => [
-    from.x + ux * along - uy * side,
-    from.y + uy * along + ux * side,
-    0,
-  ];
   return points(at(start, 0.05), at(neck, 0.05), at(neck, 0.18), at(tip, 0), at(neck, -0.18), at(neck, -0.05), at(start, -0.05));
 }
 
@@ -104,18 +129,24 @@ export function shapes(entity: Entity, pose: Pose, poses: Poses): Record<string,
   switch (entity.kind) {
     case "block": {
       const lid = project(x + w / 2, y + d / 2, top);
+      const sides = entity.round
+        ? roundSides(pose)
+        : [
+            { points: points([x, front, z], [right, front, z], [right, front, top], [x, front, top]) },
+            { points: points([right, front, z], [right, y, z], [right, y, top], [right, front, top]) },
+            { points: points([x, y, top], [right, y, top], [right, front, top], [x, front, top]) },
+          ];
       return [
-        { points: points([x, front, z], [right, front, z], [right, front, top], [x, front, top]) },
-        { points: points([right, front, z], [right, y, z], [right, y, top], [right, front, top]) },
-        { points: points([x, y, top], [right, y, top], [right, front, top], [x, front, top]) },
-        { transform: `matrix(${[...floorPlane, lid.x, lid.y].map((n) => Math.round(n * 1e4) / 1e4).join(" ")})` },
+        ...sides,
+        // Text lies flat on a square lid, and stands upright on a round one, where it has no edges to follow.
+        { transform: `matrix(${[...(entity.round ? [1, 0, 0, 1] : floorPlane), lid.x, lid.y].map((n) => Math.round(n * 1e4) / 1e4).join(" ")})` },
       ];
     }
     case "platform":
       return [{ points: points([x, y, z], [right, y, z], [right, front, z], [x, front, z]) }];
     case "arrow": {
       const [from, to] = [poses.get(entity.from), poses.get(entity.to)];
-      return [{ points: from && to ? arrowPoints(from, to, pose.o) : "" }];
+      return [{ points: from && to ? arrowPoints(from, to, pose.o, entity.plain) : "" }];
     }
     default: {
       const at = project(x, y, z);
