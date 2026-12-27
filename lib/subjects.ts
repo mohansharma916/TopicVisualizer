@@ -42,8 +42,8 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
   ai: {
     seoTitle: "Learn AI and LLMs Visually, Step by Step",
     description:
-      "Free animated lessons on tokens, neural networks, attention, RAG, AI agents, MCP, LangChain and LangGraph. See what happens inside, and try it.",
+      "Free animated lessons on tokens, attention, training, prompts, RAG, AI agents, memory, MCP, LangChain and LangGraph. See inside, and try it.",
     intro:
-      "An LLM writes texts, answers questions and runs tools, and it is easy to believe that it thinks like us. These lessons open it up: what it reads, how it picks each word, how you give it facts and tools, and where it goes wrong. New to this? Take them in order.",
+      "An LLM writes texts, answers questions and runs tools, and it is easy to believe that it thinks like us. These lessons open it up: what it reads, how it picks each word, how you give it facts and tools, and how you find out where it goes wrong. New to this? Take them in order.",
   },
 };

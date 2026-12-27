@@ -1,16 +1,24 @@
 import { expect, test } from "vitest";
 import * as agents from "@/content/ai/ai-agents";
 import * as attention from "@/content/ai/attention";
+import * as memory from "@/content/ai/agent-memory";
 import * as context from "@/content/ai/context-window";
 import * as embeddings from "@/content/ai/embeddings";
 import * as learning from "@/content/ai/how-a-model-learns";
+import * as tuning from "@/content/ai/fine-tuning";
 import * as writer from "@/content/ai/how-an-llm-writes";
 import * as graph from "@/content/ai/langgraph";
 import * as mcp from "@/content/ai/model-context-protocol";
 import * as network from "@/content/ai/neural-networks";
 import * as injection from "@/content/ai/prompt-injection";
 import * as rag from "@/content/ai/retrieval-augmented-generation";
+import * as team from "@/content/ai/several-agents";
+import * as form from "@/content/ai/structured-output";
+import * as evals from "@/content/ai/testing-ai-answers";
 import * as tokens from "@/content/ai/tokens";
+import * as big from "@/content/ai/training-an-llm";
+import * as vectors from "@/content/ai/vector-search";
+import * as prompts from "@/content/ai/writing-prompts";
 import type { BuildSteps } from "@/lib/lesson";
 import { frameScene } from "@/lib/scene";
 
@@ -215,4 +223,94 @@ test("one common plug needs apps plus tools, and only all three powers leak", ()
   const titles = answers.flatMap((data) => answers.flatMap((strangers) => answers.map((out) => stepsOf(injection.build, { data, strangers, out })[1].title)));
   expect(titles.filter((title) => title === "Your data can be stolen")).toHaveLength(1);
   expect(titles[0]).toBe("Your data can be stolen");
+});
+
+test("the walk through the net finds more with more candidates, and all of it with enough", () => {
+  const { search } = published(vectors.javascript, "search");
+  const distance = (query: number[], text: number) => Math.hypot(query[0] - vectors.places[text][0], query[1] - vectors.places[text][1]);
+  const neighbours = vectors.links.map((one) => [...one]);
+  for (let run = 0; run < 300; run++) {
+    const query: [number, number] = [random(11), random(11)];
+    const keep = 1 + random(8);
+    const { best, path, seen } = vectors.search(query, keep);
+    expect(search(query, 0, neighbours, distance, keep)).toEqual(best);
+    // Every step of the way goes along a link from a text visited before.
+    path.slice(1).forEach((here, i) => expect(path.slice(0, i + 1).some((from) => vectors.links[from].has(here))).toBe(true));
+    expect(seen).toEqual(expect.arrayContaining(best));
+    expect(vectors.search(query, vectors.places.length).best[0]).toBe(vectors.nearest(query));
+    const wrong = best[0] !== vectors.nearest(query);
+    expect(stepsOf(vectors.build, { x: String(query[0]), y: String(query[1]), keep: String(keep) })[1].title.includes("but")).toBe(wrong);
+  }
+  expect([1, 2, 4].map(vectors.recall)).toEqual([47, 85, 100]);
+});
+
+test("training, thin tables and open questions are counted correctly", () => {
+  expect(big.exercises("a b c")).toEqual([{ start: "a", next: "b" }, { start: "a b", next: "c" }]);
+  const one = big.training(7e10, 1.5e13, 1000);
+  expect(big.training(7e10, 1.5e13, 2000).days).toBeCloseTo(one.days / 2);
+  for (const cards of [1, 24, 500_000]) stepsOf(big.build, { weights: "70", tokens: "15", cards: String(cards) });
+
+  expect(tuning.spread([1, 2], [3, 0])).toEqual([[3, 0], [6, 0]]);
+  for (const [side, rank] of [[2, 1], [100, 49], [100, 50], [4096, 16]]) {
+    // Count the numbers in tables of this size, and see when it no longer pays.
+    const thin = rank * (Array(side).length + Array(side).length);
+    expect(tuning.sizes(side, rank)).toEqual({ full: side * side, small: thin });
+    expect(stepsOf(tuning.build, { side: String(side), rank: String(rank) })[1].title.includes("saves nothing")).toBe(thin >= side * side);
+  }
+
+  expect(prompts.ways({ task: "write" })).toBe(243);
+  expect(prompts.ways({ task: "write", reader: "Ana", facts: "none", length: "short", form: "mail", example: "this" })).toBe(1);
+});
+
+test("what doesn't fit the form gets no chance, and the reply can be read", () => {
+  const { allow } = published(form.javascript, "allow");
+  form.written.forEach((token, place) => {
+    const list = form.allow(place);
+    expect(list.reduce((sum, { now }) => sum + now, 0)).toBe(100);
+    const fits = (one: string) => list.some((entry) => entry.token === one && entry.now > 0);
+    const shares = allow(Object.fromEntries(list.map((entry) => [entry.token, entry.chance])), fits);
+    for (const { token: one, now } of list) expect(Math.round(100 * (shares[one] ?? 0))).toBe(now);
+    expect(fits(token)).toBe(true);
+  });
+  expect(JSON.parse(form.written.join(""))).toEqual({ item: "bike", count: 2 });
+  expect(form.problem(form.written.join(""))).toBeUndefined();
+  for (const wrong of ["Sure!", "[]", "null", "2", '{"item": "bike"}', '{"item": 2, "count": 2}', '{"item": "bike", "count": "two"}', '{"item": "bike", "count": 2.5}', '{"item": "bike", "count": 2, "x": 1}']) {
+    expect(form.problem(wrong)).toBeDefined();
+    expect(stepsOf(form.build, { reply: wrong })[1].title).toBe("It does not fit");
+  }
+  expect(stepsOf(form.build, { reply: '{"count": 1, "item": ""}' })[1].title).toBe("It fits");
+});
+
+test("a team is only faster when there is enough to share", () => {
+  for (let topics = 1; topics <= 20; topics++) {
+    for (const minutes of [1, 2, 3, 30]) {
+      const { alone, team: together } = team.compare(topics, minutes);
+      expect(alone.window).toBeGreaterThan(together.window);
+      expect(stepsOf(team.build, { topics: String(topics), minutes: String(minutes) })[1].text.includes("It is faster")).toBe(together.minutes < alone.minutes);
+    }
+    expect(team.compare(1, topics).team.minutes).toBeGreaterThan(topics);
+  }
+});
+
+test("a note replaces the old one, and only notes that fit are found", () => {
+  const notes = memory.save([{ name: "city", text: "lives in Bern" }, { name: "bike", text: "has a red bike" }], { name: "city", text: "lives in Oslo" });
+  expect(notes.map(({ text }) => text)).toEqual(["lives in Oslo", "has a red bike"]);
+  expect(memory.recall(notes, "Is my BIKE ready?").map(({ name }) => name)).toEqual(["bike"]);
+  expect(memory.recall(notes, "red bikes in Oslo?", 1).map(({ name }) => name)).toEqual(["bike"]);
+  expect(memory.recall(notes, "Is it in the shop?")).toEqual([]);
+  expect(stepsOf(memory.build, { fact: "allergic to nuts", message: "Anything with a nut?" })[1].text).toContain("allergic to nuts");
+  expect(stepsOf(memory.build, { fact: "allergic to nuts", message: "hello" })[1].title).toBe("No note fits");
+});
+
+test("the likely range holds exactly the shares that fit the result", () => {
+  for (const [right, total] of [[0, 1], [1, 1], [8, 10], [17, 20], [800, 1000], [0, 10_000]]) {
+    // Wilson's range: all true shares that lie within 1.96 standard errors of the result.
+    const inside = Array.from({ length: 10_001 }, (_, i) => i / 10_000).filter((p) => Math.abs(right / total - p) <= 1.96 * Math.sqrt((p * (1 - p)) / total) + 1e-9);
+    const [low, high] = evals.range(right, total);
+    expect(Math.abs(low - 100 * inside[0])).toBeLessThan(0.52);
+    expect(Math.abs(high - 100 * inside.at(-1)!)).toBeLessThan(0.52);
+    stepsOf(evals.build, { right: String(right), total: String(total) });
+  }
+  expect([evals.score("first"), evals.score("second")]).toEqual([3, 5]);
+  expect("error" in evals.build({ right: "11", total: "10" })).toBe(true);
 });

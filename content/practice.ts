@@ -562,8 +562,8 @@ def login(name, password):
     subject: "ai",
     seoTitle: "AI and LLM Practice: Questions and Challenges",
     description:
-      "Test yourself on tokens, attention, RAG, agents, MCP, prompt injection, LangChain and LangGraph. Quick questions with reasons, and three tasks.",
-    intro: "Fifteen quick questions, then three tasks: work out what a chatbot costs, find the holes in an agent, and repair one that gives wrong answers.",
+      "Test yourself on tokens, training, prompts, RAG, agents, memory, MCP, LangChain and LangGraph. Quick questions with reasons, and three tasks.",
+    intro: "Twenty-three quick questions, then three tasks: work out what a chatbot costs, find the holes in an agent, and repair one that gives wrong answers.",
     questions: [
       {
         ask: "An LLM gets the letters of a long word wrong. What is the most likely reason?",
@@ -669,6 +669,62 @@ def login(name, password):
         answer: 2,
         why: "An LLM may ignore a sentence. It can't take a way that does not exist.",
         lesson: "/ai/langgraph",
+      },
+      {
+        ask: "A base model is asked “What is the capital of France?” and writes three more questions. Why?",
+        options: ["It does not know the answer", "It only learned to continue a text", "Its temperature is too low"],
+        answer: 1,
+        why: "On a quiz page, more questions would follow. Answering is what it learns in the second stage of the training.",
+        lesson: "/ai/training-an-llm",
+      },
+      {
+        ask: "Your vector search now and then misses the best text. Which number do you raise first?",
+        options: ["How many candidates it keeps", "The length of the texts", "The temperature"],
+        answer: 0,
+        why: "More candidates find more, and take a little longer. You can change it at any time, without building the net again.",
+        lesson: "/ai/vector-search",
+      },
+      {
+        ask: "What does LoRA train?",
+        options: ["All weights, but fewer times", "Two thin tables beside the frozen weights", "Only the prompt"],
+        answer: 1,
+        why: "Column times row gives a change for every weight, though only a few numbers were trained.",
+        lesson: "/ai/fine-tuning",
+      },
+      {
+        ask: "You ask an LLM for the invoice number in a mail that has none. How do you avoid a made-up one?",
+        options: ["Write “be careful”", "Ask twice", "Say what it should write if there is none"],
+        answer: 2,
+        why: "Without a way out, a guess is the only answer it can give.",
+        lesson: "/ai/writing-prompts",
+      },
+      {
+        ask: "The LLM must fill in a form, and every reply fits. What can still be wrong?",
+        options: ["A bracket may be missing", "The values", "Nothing"],
+        answer: 1,
+        why: "What does not fit the form is crossed out before it can be written. Whether 20 bikes were ordered, or 2, the form can't know.",
+        lesson: "/ai/structured-output",
+      },
+      {
+        ask: "Which task gains the most from several agents?",
+        options: ["Reading up on ten companies", "Changing one file", "Answering a short question"],
+        answer: 0,
+        why: "The ten parts don't depend on each other. Each helper reads one, and sends back a short report.",
+        lesson: "/ai/several-agents",
+      },
+      {
+        ask: "A customer has moved from Bern to Oslo. What does the memory of your assistant do?",
+        options: ["Add a second city", "Replace the note about the city", "Train the model again"],
+        answer: 1,
+        why: "With two cities in its notes, the LLM would pick one of them, and not always the right one.",
+        lesson: "/ai/agent-memory",
+      },
+      {
+        ask: "Your new prompt gets 9 of 10 test questions right, the old one 8 of 10. What do you know?",
+        options: ["The new one is better", "The new one is 10% better", "Not much yet"],
+        answer: 2,
+        why: "One more of ten may be luck. Ask more questions, and look at which answers changed.",
+        lesson: "/ai/testing-ai-answers",
       },
     ],
     challenges: [

@@ -449,7 +449,7 @@ Small batches, one subject at a time.
 - [ ] Electronics: 11
 - [x] AI and LLMs, first batch: Tokens, How an LLM Writes, Embeddings, RAG, AI Agents and Tool Calling, LangChain, LangGraph
 - [x] AI and LLMs, second batch: Neural Networks, How a Model Learns, Attention, Context Window, MCP, Prompt Injection
-- [ ] AI and LLMs: the other 8
+- [x] AI and LLMs, third batch: Training an LLM, Vector Search, Fine-Tuning, Writing Prompts, Structured Output, Several Agents Together, Agent Memory, Testing AI Answers
 
 ---
 
