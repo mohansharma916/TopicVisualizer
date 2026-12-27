@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { HeroScene, StartButton } from "@/components/shell/hero";
+import type { CSSProperties } from "react";
 import { JsonLd } from "@/components/shell/json-ld";
-import { LessonCards } from "@/components/shell/lesson-cards";
-import { SheetLinks } from "@/components/shell/sheet-links";
-import { lesson as binarySearch } from "@/content/algorithms/binary-search";
-import { listing } from "@/content/kit";
-import { extrasOf } from "@/lib/extras";
-import { subjects, type Subject } from "@/lib/lesson";
-import { lessonLinks, lessons, openSubjects } from "@/lib/lessons";
+import { LessonStatus } from "@/components/shell/lesson-list";
+import { StartButton } from "@/components/shell/start-button";
+import { World } from "@/components/shell/world";
+import { world } from "@/content/world";
+import { extras } from "@/lib/extras";
+import { subjects } from "@/lib/lesson";
+import { lessonLinks, openSubjects } from "@/lib/lessons";
 import { absolute, siteName } from "@/lib/site";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-const coming = (Object.keys(subjects) as Subject[]).filter((subject) => !openSubjects.includes(subject));
+const groups = openSubjects.map((subject) => ({ subject, links: lessonLinks.filter((lesson) => lesson.subject === subject) }));
+
+/** How many columns of the index a subject takes, so that every row is about seven lessons high. */
+const columnsFor = (count: number) => (count > 14 ? 4 : count > 7 ? 2 : 1);
 
 export default function Home() {
   return (
@@ -23,29 +26,44 @@ export default function Home() {
       <section className={styles.hero}>
         <div className={styles.words}>
           <h1>See how it works</h1>
-          <p>
-            Free lessons that show technical ideas as moving pictures. Go one step at a time, forwards or back, and
-            try them on your own numbers.
-          </p>
+          <p>Free lessons that show technical ideas as moving pictures. Pick a land and step inside.</p>
           <StartButton lessons={lessonLinks} />
         </div>
-        <HeroScene
-          scenes={binarySearch.steps.slice(2, 7).map((step) => step.scene)}
-          description="A binary search finds 31 among nine sorted numbers in three looks, ruling out half of what is left each time."
-        />
+        <World lands={groups.map(({ subject, links }) => ({ ...world[subject], subject, count: links.length }))} />
       </section>
-      {openSubjects.map((subject) => (
-        <section key={subject} className={styles.subject}>
-          <h2>
-            <Link href={`/${subject}`}>{subjects[subject]}</Link>
-          </h2>
-          <LessonCards lessons={lessons.filter((lesson) => lesson.subject === subject)} />
-        </section>
-      ))}
-      {extrasOf().map((extra) => (
-        <SheetLinks key={extra.title} {...extra} />
-      ))}
-      {coming.length > 0 && <p className={styles.coming}>Coming next: {listing(coming.map((subject) => subjects[subject]))}.</p>}
+      <section className={styles.index}>
+        <h2>All {lessonLinks.length} lessons</h2>
+        <div className={styles.groups}>
+          {groups.map(({ subject, links }) => (
+            <div key={subject} data-columns={columnsFor(links.length)} style={{ "--accent": `var(--${subject})` } as CSSProperties}>
+              <h3>
+                <Link href={`/${subject}`}>{subjects[subject]}</Link>
+              </h3>
+              <ol>
+                {links.map(({ path, title }) => (
+                  <li key={path}>
+                    {/* All of them are on screen at once: fetching every lesson ahead would cost too much. */}
+                    <Link href={path} prefetch={false}>
+                      {title}
+                    </Link>{" "}
+                    <LessonStatus path={path} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+          <div data-columns={1}>
+            <h3>Test yourself and look things up</h3>
+            <ul>
+              {extras.map(({ path, title }) => (
+                <li key={path}>
+                  <Link href={path}>{title}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

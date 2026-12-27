@@ -1,0 +1,225 @@
+.world {
+  --edge: 14px;
+  position: relative;
+}
+
+.lands {
+  position: relative;
+  aspect-ratio: 1 / 1.45;
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+/* A land is a square on the floor: twice as wide as it is deep, seen from the engine's angle. */
+.lands li {
+  --platform: light-dark(oklch(from var(--accent) 0.88 0.075 h), oklch(from var(--accent) 0.38 0.065 h));
+  --left: light-dark(oklch(from var(--accent) 0.72 0.12 h), oklch(from var(--accent) 0.29 0.06 h));
+  --right: light-dark(oklch(from var(--accent) 0.63 0.12 h), oklch(from var(--accent) 0.24 0.055 h));
+  position: absolute;
+  left: 0;
+  width: 58%;
+  aspect-ratio: 1.732;
+}
+
+/* On narrow screens the lands lie in a zigzag. */
+.lands li:nth-child(even) {
+  left: 42%;
+}
+
+.lands li:nth-child(2) {
+  top: 14.8%;
+}
+
+.lands li:nth-child(3) {
+  top: 29.6%;
+}
+
+.lands li:nth-child(4) {
+  top: 44.4%;
+}
+
+.lands li:nth-child(5) {
+  top: 59.2%;
+}
+
+.lands li:nth-child(6) {
+  top: 74%;
+}
+
+/* The box of a land covers corners of its neighbours, so only what is drawn can be pointed at. */
+.lands a {
+  position: absolute;
+  inset: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lands li {
+  pointer-events: none;
+}
+
+.lands a::before,
+.lands svg > g,
+.sign {
+  pointer-events: auto;
+}
+
+/* The parts rise one by one. If the link rose as a whole, the next land would cover its sign. */
+.lands a:is(:hover, :focus-visible, [data-playing]) {
+  --up: -8px;
+}
+
+.lands a::before,
+.ground {
+  translate: 0 var(--up, 0px);
+  transition: translate var(--motion-ui);
+}
+
+/* The thickness of the ground. It grows as the land comes up, and stays just under the far edges. */
+.lands a::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 calc(var(--edge) * -1);
+  background: linear-gradient(90deg, var(--left) 50%, var(--right) 50%);
+  clip-path: polygon(0 calc(50% - var(--edge) / 2), 50% 4px, 100% calc(50% - var(--edge) / 2), 100% calc(50% + var(--edge) / 2), 50% 100%, 0 calc(50% + var(--edge) / 2));
+}
+
+.lands a:is(:hover, :focus-visible, [data-playing])::before {
+  --edge: 22px;
+}
+
+/* The picture has room above the ground and a margin around it: this puts its ground onto the land. */
+.ground {
+  position: absolute;
+  left: -4.82%;
+  top: -32.84%;
+  width: 109.64%;
+  height: 141.19%;
+}
+
+/* No floor lines: these grounds have their own colour. */
+.ground svg > rect {
+  display: none;
+}
+
+.sign {
+  position: absolute;
+  z-index: 1;
+  top: 100%;
+  left: 50%;
+  display: grid;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--bg);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+  translate: -50% calc(-35% + var(--up, 0px));
+  transition: translate var(--motion-ui);
+}
+
+.sign strong {
+  font-size: 1.0625rem;
+}
+
+.sign span {
+  font-size: var(--text-sm);
+}
+
+.lands a:focus-visible {
+  outline: none;
+}
+
+.lands a:focus-visible .sign {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+.lands a:hover strong {
+  text-decoration: underline;
+}
+
+.now {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 36rem;
+  min-height: 6rem;
+  margin: var(--space-8) auto 0;
+  padding: var(--space-4);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.now p {
+  line-height: 1.4;
+}
+
+.now button {
+  min-width: 6.5rem;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (min-width: 1280px) {
+  .lands {
+    aspect-ratio: 1320 / 520;
+    max-width: none;
+  }
+
+  .lands li {
+    width: 31.82%;
+  }
+
+  .lands li:nth-child(1) {
+    left: 34.09%;
+    top: 0;
+  }
+
+  .lands li:nth-child(2) {
+    left: 68.18%;
+    top: 0;
+  }
+
+  .lands li:nth-child(3) {
+    left: 17.05%;
+    top: 25%;
+  }
+
+  .lands li:nth-child(4) {
+    left: 51.14%;
+    top: 25%;
+  }
+
+  .lands li:nth-child(5) {
+    left: 34.09%;
+    top: 50%;
+  }
+
+  .lands li:nth-child(6) {
+    left: 0;
+    top: 50%;
+  }
+
+  .sign {
+    display: block;
+    padding: var(--space-2) var(--space-4);
+  }
+
+  .now {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 24rem;
+    margin: 0;
+  }
+}

@@ -3,9 +3,11 @@ import sitemap from "@/app/sitemap";
 import { cheatSheets, downtime, perSecond } from "@/content/cheatsheets";
 import { comparisons } from "@/content/comparisons";
 import { practices } from "@/content/practice";
+import { world } from "@/content/world";
 import { extras } from "@/lib/extras";
 import { lessonLinks, lessons, openSubjects } from "@/lib/lessons";
 import { parseProgress, saveStep, unfinished } from "@/lib/progress";
+import { frameScene } from "@/lib/scene";
 import { findLessons } from "@/lib/search";
 import { subjectPages } from "@/lib/subjects";
 
@@ -123,4 +125,9 @@ test("calculated numbers on the cheat sheets", () => {
   expect(downtime(99.999, 24 * 60)).toBe("0.864 seconds");
   expect([1_000_000, 100_000_000].map(perSecond)).toEqual(["12", "1,200"]);
   expect([1000, 1_000_000].map((n) => Math.floor(n * Math.log10(2)) + 1)).toEqual([302, 301_030]);
+});
+
+test("every picture on the home page has the same frame, so the lands fit together", () => {
+  const views = Object.values(world).flatMap(({ scenes }) => scenes.map((scene) => JSON.stringify(frameScene(scene))));
+  expect(new Set(views).size).toBe(1);
 });

@@ -86,14 +86,27 @@ test("every page fits the screen and has its own title, one heading and a share 
   expect(titles.size).toBe(paths.length);
 });
 
-test("the home page scene plays once and can be paused", async ({ page }) => {
+test("the lands on the home page play once around and can be paused", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await page.clock.runFor(20_000);
   await page.getByRole("button", { name: "Play", exact: true }).click();
-  for (let i = 0; i < 6; i++) await page.clock.runFor(2_000);
+  for (let i = 0; i < 30; i++) await page.clock.runFor(2_000);
   await expect(page.getByRole("button", { name: "Play again" })).toBeVisible();
+});
+
+test("a land someone points at plays and opens its subject", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const land = page.getByRole("link", { name: `Protocols ${lessons.filter((l) => l.subject === "protocols").length} lessons` });
+  if (!isMobile) {
+    // The neighbours are drawn later, and must not cover the sign of a land that has come up.
+    await land.locator("strong").hover();
+    await expect(page.getByText("A phone and a server greet each other")).toBeVisible();
+    await expect(land).toHaveAttribute("data-playing");
+  }
+  await land.locator("strong").click();
+  await expect(page.getByRole("heading", { level: 1, name: /Protocols/ })).toBeVisible();
 });
 
 test("the course panel opens folders, shows progress, follows the lesson and folds away", async ({ page, isMobile }) => {
