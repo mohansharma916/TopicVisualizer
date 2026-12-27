@@ -56,9 +56,11 @@ test("the keyboard moves through the lesson but leaves text fields alone", async
   await page.keyboard.press("r");
   await onStep(page, 1);
   await page.keyboard.press("Space");
+  await onStep(page, 2);
   await expect(button(page, "Pause")).toBeVisible();
   await page.keyboard.press("Space");
   await expect(button(page, "Play")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
 
   await player(page).getByLabel("Number to find").fill("7");
   await page.keyboard.press("ArrowLeft");
@@ -67,14 +69,22 @@ test("the keyboard moves through the lesson but leaves text fields alone", async
   await expect(button(page, "Play")).toBeVisible();
 });
 
-test("Play moves on by itself and stops at the end", async ({ page }) => {
+test("Play moves at once, then by itself, and stops at the end", async ({ page }) => {
   await page.clock.install();
   await page.goto(`${path}#step-${steps.length - 2}`);
   await onStep(page, steps.length - 3);
   await button(page, "Play").click();
-  await page.clock.runFor(20_000);
   await onStep(page, steps.length - 2);
-  await page.clock.runFor(20_000);
+  await expect(button(page, "Pause")).toBeVisible();
+  await page.clock.runFor(15_000);
+  await onStep(page, steps.length - 1);
+  // From the end it starts over. Onto the last step, there is nothing left to wait for.
+  await button(page, "Play").click();
+  await onStep(page, 0);
+  await button(page, "Pause").click();
+  await page.goto(`${path}#step-${steps.length - 1}`);
+  await onStep(page, steps.length - 2);
+  await button(page, "Play").click();
   await onStep(page, steps.length - 1);
   await expect(button(page, "Play")).toBeVisible();
 });

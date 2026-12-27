@@ -24,7 +24,7 @@ const calloutTitles = { idea: "Key idea", "watch-out": "Watch out", cost: "What 
 const speeds = [1, 2, 0.5];
 const SWIPE = 50;
 
-/** Time to watch and read a step before Play moves on, in milliseconds. */
+/** Time to read a step without hurry, in milliseconds. Play waits half of it, and 0.5× all of it. */
 const readingTime = (step: Step, question?: Question) =>
   2000 + `${step.text} ${step.callout?.text ?? ""} ${question?.ask ?? ""} ${question?.options.join(" ") ?? ""}`.split(" ").length * 280;
 
@@ -85,8 +85,9 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
     else if (index > 0) setReplays((n) => n + 1);
   };
   function togglePlay() {
-    if (!playing && isLast && !system) goToStep(0);
-    setPlaying(!playing);
+    // Moving at once shows that the button worked: the first wait would be several seconds long.
+    if (!playing && !system) moveTo(isLast ? 0 : index + 1, steps.length, saveAs);
+    setPlaying(!playing && (system !== null || index !== steps.length - 2));
   }
   async function runLive() {
     try {
@@ -98,6 +99,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
       // Not loaded, for example without a connection. The steps stay, and the button can be pressed again.
     }
   }
+  const wait = readingTime(steps[index], question) / 2 / speed;
   const flip = (which: number) => system && setSystem({ ...system, up: system.up.map((isUp, i) => (i === which ? !isUp : isUp)) });
 
   useEffect(() => {
@@ -107,14 +109,14 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
       : setTimeout(() => {
           moveTo(index + 1, steps.length, saveAs);
           if (index + 1 === steps.length - 1) setPlaying(false);
-        }, readingTime(steps[index], question) / speed);
+        }, wait);
     const pause = () => setPlaying(false);
     document.addEventListener("visibilitychange", pause);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", pause);
     };
-  }, [playing, index, speed, steps, saveAs, question, system]);
+  }, [playing, index, speed, steps, saveAs, wait, system]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -263,6 +265,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
                   <path d={playing ? "M3 2h3.5v12H3zM9.5 2H13v12H9.5z" : "M3 1.5v13L14 8z"} />
                 </svg>
                 <span>{playing ? "Pause" : "Play"}</span>
+                {playing && !system && <i key={`${index} ${speed}`} style={{ animationDuration: `${wait}ms` }} />}
               </button>
               <button type="button" onClick={replay} disabled={index === 0 && !system}>
                 <svg viewBox="0 0 16 16" aria-hidden="true">
