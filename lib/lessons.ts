@@ -1,8 +1,14 @@
 import { lesson as aiAgents } from "@/content/ai/ai-agents";
+import { lesson as attention } from "@/content/ai/attention";
+import { lesson as contextWindow } from "@/content/ai/context-window";
 import { lesson as embeddings } from "@/content/ai/embeddings";
+import { lesson as howAModelLearns } from "@/content/ai/how-a-model-learns";
 import { lesson as howAnLlmWrites } from "@/content/ai/how-an-llm-writes";
 import { lesson as langchain } from "@/content/ai/langchain";
 import { lesson as langgraph } from "@/content/ai/langgraph";
+import { lesson as modelContextProtocol } from "@/content/ai/model-context-protocol";
+import { lesson as neuralNetworks } from "@/content/ai/neural-networks";
+import { lesson as promptInjection } from "@/content/ai/prompt-injection";
 import { lesson as retrievalAugmentedGeneration } from "@/content/ai/retrieval-augmented-generation";
 import { lesson as tokens } from "@/content/ai/tokens";
 import { lesson as arrays } from "@/content/algorithms/arrays";
@@ -130,9 +136,15 @@ export const lessons: Lesson[] = [
   firewalls,
   tokens,
   howAnLlmWrites,
+  neuralNetworks,
+  howAModelLearns,
+  attention,
+  contextWindow,
   embeddings,
   retrievalAugmentedGeneration,
   aiAgents,
+  modelContextProtocol,
+  promptInjection,
   langchain,
   langgraph,
 ];

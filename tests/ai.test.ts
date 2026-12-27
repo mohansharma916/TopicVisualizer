@@ -1,8 +1,14 @@
 import { expect, test } from "vitest";
 import * as agents from "@/content/ai/ai-agents";
+import * as attention from "@/content/ai/attention";
+import * as context from "@/content/ai/context-window";
 import * as embeddings from "@/content/ai/embeddings";
+import * as learning from "@/content/ai/how-a-model-learns";
 import * as writer from "@/content/ai/how-an-llm-writes";
 import * as graph from "@/content/ai/langgraph";
+import * as mcp from "@/content/ai/model-context-protocol";
+import * as network from "@/content/ai/neural-networks";
+import * as injection from "@/content/ai/prompt-injection";
 import * as rag from "@/content/ai/retrieval-augmented-generation";
 import * as tokens from "@/content/ai/tokens";
 import type { BuildSteps } from "@/lib/lesson";
@@ -130,4 +136,83 @@ test("the graph never sends what is too long or not approved, and always ends", 
       expect(stepsOf(graph.build, { limit: String(limit), answer: answer ? "yes" : "no" })).toHaveLength(events.length);
     }
   }
+});
+
+test("the small network is on for exactly one switch, and one neuron never is", () => {
+  const { lamp } = published(network.javascript, "lamp");
+  for (const [a, b] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
+    expect(network.network(a, b).lamp).toBe(a === b ? 0 : 1);
+    expect(lamp(a, b)).toBe(a === b ? 0 : 1);
+    for (let weight = 0; weight <= 9; weight++) {
+      const [, last] = stepsOf(network.build, { a: String(a), b: String(b), weight: String(weight) });
+      expect(last.title).toBe(network.network(a, b, weight).lamp > 0 ? "The lamp is on" : "The lamp is off");
+      expect(last.text.includes("too small")).toBe(a + b === 2 && weight < 2);
+    }
+  }
+  for (let run = 0; run < 2000; run++) {
+    const [first, second, start] = [random(21) - 10, random(21) - 10, random(21) - 10];
+    const isOn = (a: number, b: number) => a * first + b * second + start > 0;
+    expect(!isOn(0, 0) && isOn(0, 1) && isOn(1, 0) && !isOn(1, 1)).toBe(false);
+  }
+});
+
+test("the model walks down its valley, and only large steps climb out", () => {
+  const { learn } = published(learning.javascript, "learn");
+  for (let start = 0; start <= 5; start++) {
+    // The slope is what the loss really does when the weight grows a little.
+    expect(learning.slope(start)).toBeCloseTo((learning.loss(start + 1e-5) - learning.loss(start - 1e-5)) / 2e-5, 4);
+    for (let percent = 1; percent <= 20; percent++) {
+      const weights = learning.learn(start, percent / 100, 5);
+      expect(learn(learning.rides, start, percent / 100, 5)).toBeCloseTo(weights[5], 9);
+      const grows = learning.loss(weights[5]) > learning.loss(start);
+      expect(grows).toBe(start !== 3 && percent > 14);
+      const steps = stepsOf(learning.build, { start: String(start), rate: String(percent) });
+      expect(steps[2].text.includes("The loss grew")).toBe(grows);
+    }
+  }
+});
+
+test("attention gives shares of 100% and tells the banks apart", () => {
+  const { attention: attend } = published(attention.javascript, "attention");
+  const meanings: Record<string, number[]> = { swam: [3, 0], boat: [2, 0], cash: [0, 3], work: [0, 2], we: [0, 0], the: [0, 0] };
+  for (let run = 0; run < 200; run++) {
+    const words = [...Array.from({ length: 1 + random(7) }, () => pick(Object.keys(meanings))), "bank"];
+    const { shares, mixed } = attention.attend(words);
+    expect(shares.reduce((a, b) => a + b)).toBeCloseTo(1);
+    const lists = words.map((word) => meanings[word] ?? [1, 1]);
+    attend([1, 1], lists, lists).forEach((value: number, i: number) => expect(value).toBeCloseTo(mixed[i]));
+    stepsOf(attention.build, { words: words.slice(0, -1).join(" ") });
+  }
+  const [wet, rich] = ["we swam to the bank", "we paid at the bank"].map((text) => attention.attend(text.split(" ")).mixed);
+  expect(wet[0]).toBeGreaterThan(wet[1]);
+  expect(rich[1]).toBeGreaterThan(rich[0]);
+  let looks = 0;
+  for (let word = 0; word < 100; word++) for (let other = 0; other <= word; other++) looks++;
+  expect(attention.looks(100)).toBe(looks);
+});
+
+test("the window holds the rules and the longest run of newest messages that fits", () => {
+  for (let run = 0; run < 500; run++) {
+    const sizes = Array.from({ length: 2 + random(7) }, () => random(100));
+    const [limit, answer] = [10 + random(400), random(100)];
+    const room = limit - answer - sizes[0];
+    const kept = context.fit(sizes, limit, answer);
+    // Try every length from the longest down.
+    const longest = sizes.slice(1).map((_, i) => sizes.slice(i + 1)).concat([[]]).find((run) => run.reduce((a, b) => a + b, 0) <= room);
+    expect(kept?.slice(1).map((i) => sizes[i])).toEqual(room < 0 ? undefined : longest);
+    stepsOf(context.build, { sizes: sizes.join(" "), limit: String(limit), answer: String(answer) });
+  }
+});
+
+test("one common plug needs apps plus tools, and only all three powers leak", () => {
+  for (let apps = 1; apps <= 6; apps++) {
+    for (let tools = 1; tools <= 6; tools++) {
+      const lines = stepsOf(mcp.build, { apps: String(apps), tools: String(tools) }).map(({ scene }) => scene.entities.filter(({ kind }) => kind === "arrow").length);
+      expect(lines).toEqual([mcp.cables(apps, tools).without, mcp.cables(apps, tools).with]);
+    }
+  }
+  const answers = ["yes", "no"];
+  const titles = answers.flatMap((data) => answers.flatMap((strangers) => answers.map((out) => stepsOf(injection.build, { data, strangers, out })[1].title)));
+  expect(titles.filter((title) => title === "Your data can be stolen")).toHaveLength(1);
+  expect(titles[0]).toBe("Your data can be stolen");
 });

@@ -448,7 +448,8 @@ Small batches, one subject at a time.
 - [ ] Protocols: 10
 - [ ] Electronics: 11
 - [x] AI and LLMs, first batch: Tokens, How an LLM Writes, Embeddings, RAG, AI Agents and Tool Calling, LangChain, LangGraph
-- [ ] AI and LLMs: the other 14
+- [x] AI and LLMs, second batch: Neural Networks, How a Model Learns, Attention, Context Window, MCP, Prompt Injection
+- [ ] AI and LLMs: the other 8
 
 ---
 

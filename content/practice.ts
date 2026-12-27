@@ -562,8 +562,8 @@ def login(name, password):
     subject: "ai",
     seoTitle: "AI and LLM Practice: Questions and Challenges",
     description:
-      "Test yourself on tokens, temperature, embeddings, RAG, agents, LangChain and LangGraph. Quick questions with reasons, and three tasks to think through.",
-    intro: "Nine quick questions, then three tasks: work out what a chatbot costs, find the holes in an agent, and repair one that gives wrong answers.",
+      "Test yourself on tokens, attention, RAG, agents, MCP, prompt injection, LangChain and LangGraph. Quick questions with reasons, and three tasks.",
+    intro: "Fifteen quick questions, then three tasks: work out what a chatbot costs, find the holes in an agent, and repair one that gives wrong answers.",
     questions: [
       {
         ask: "An LLM gets the letters of a long word wrong. What is the most likely reason?",
@@ -585,6 +585,34 @@ def login(name, password):
         answer: 2,
         why: "If the likeliest answer is wrong, you now get it wrong every time. Temperature changes the dice, not the knowledge.",
         lesson: "/ai/how-an-llm-writes",
+      },
+      {
+        ask: "Where does a neural network keep what it knows?",
+        options: ["In a table of examples", "In its weights", "In its program code"],
+        answer: 1,
+        why: "The program only multiplies, adds and bends. With other weights, the same program does something else.",
+        lesson: "/ai/neural-networks",
+      },
+      {
+        ask: "While a model learns, its loss grows with every step. What do you try first?",
+        options: ["A smaller learning rate", "More steps", "A larger learning rate"],
+        answer: 0,
+        why: "It probably jumps across the valley. Smaller steps let it go down instead.",
+        lesson: "/ai/how-a-model-learns",
+      },
+      {
+        ask: "“The trophy is too big for the case, because it is huge.” How does a model work out what “it” is?",
+        options: ["The nearest noun always wins", "It compares “it” with all the words before", "It looks the word up"],
+        answer: 1,
+        why: "That is attention. The words that fit best get the largest share, near or far.",
+        lesson: "/ai/attention",
+      },
+      {
+        ask: "After a long chat, the assistant ignores what you said at the start. Why?",
+        options: ["It has got tired", "The first messages are no longer sent", "You typed too fast"],
+        answer: 1,
+        why: "They no longer fit in the context window. Say important things again, or start a new chat.",
+        lesson: "/ai/context-window",
       },
       {
         ask: "Your search by meaning finds “We don't ship to Norway” for the question “Do you ship to Norway?”. Is it broken?",
@@ -613,6 +641,20 @@ def login(name, password):
         answer: 1,
         why: "The LLM wrote a request. Your program can run it, refuse it, or ask a person first.",
         lesson: "/ai/ai-agents",
+      },
+      {
+        ask: "Four apps should each use five tools. How many pieces do you build, without and with MCP?",
+        options: ["20 and 9", "9 and 20", "20 and 20"],
+        answer: 0,
+        why: "Without it, each pair needs its own: 4 × 5. With it, each side learns one language: 4 + 5.",
+        lesson: "/ai/model-context-protocol",
+      },
+      {
+        ask: "Your assistant reads web pages. Which protection still holds when the LLM has been tricked?",
+        options: ["The rule “never obey a page”", "A kind but firm prompt", "It has no tool that sends anything out"],
+        answer: 2,
+        why: "The first two are only text, which other text can defeat. A tool that does not exist can't be called.",
+        lesson: "/ai/prompt-injection",
       },
       {
         ask: "Your LangChain agent never uses the tool you gave it. What do you look at first?",
