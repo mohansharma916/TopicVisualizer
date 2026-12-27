@@ -1,0 +1,12 @@
+{
+  "name": "topic-visualizer",
+  "deploy": {
+    "install": "pnpm install --frozen-lockfile",
+    "build": "pnpm exec adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}
