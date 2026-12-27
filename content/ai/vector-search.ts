@@ -56,9 +56,9 @@ export function recall(keep: number) {
 }
 
 const at = ([x, y]: Place): Point => spot((x - 5) * 1.9, (y - 5) * 1.6);
-type Picture = { query?: Place; seen?: number[]; path?: number[]; found?: number; missed?: number; linked?: boolean; only?: number[] };
+type Picture = { query?: Place; seen?: number[]; path?: number[]; found?: number; missed?: number; linked?: boolean; only?: number[]; named?: boolean };
 
-function draw({ query, seen = [], path = [], found, missed, linked = true, only }: Picture = {}): Scene {
+function draw({ query, seen = [], path = [], found, missed, linked = true, only, named = true }: Picture = {}): Scene {
   const tone = (i: number): Tone => (i === found ? "done" : i === missed || i === path.at(-1) ? "active" : path.includes(i) || seen.includes(i) ? "base" : query || only ? "muted" : "base");
   const isStep = (a: number, b: number) => path.some((one, i) => (one === a && path[i + 1] === b) || (one === b && path[i + 1] === a));
   const pairs = only ? only.flatMap((a, i) => only.slice(i + 1).map((b) => [a, b])) : linked ? others.flatMap((a) => [...links[a]].filter((b) => b > a).map((b) => [a, b])) : [];
@@ -66,7 +66,8 @@ function draw({ query, seen = [], path = [], found, missed, linked = true, only 
     entities: [
       ...places.map((place, i) => node(nameOf(i), at(place), nameOf(i), only?.includes(i) ? "done" : tone(i), tone(i) === "muted" && !only?.includes(i) ? 0.2 : 0.5)),
       ...pairs.map(([a, b]) => line(nameOf(a), nameOf(b), isStep(a, b) || only ? "active" : query ? "muted" : "base")),
-      ...(query ? [node("query", at(query), "?", "active", 0.9), { kind: "pointer" as const, id: "pointer", at: [at(query)[0], at(query)[1], 0.9] as Point, text: "question" }] : []),
+      ...(query ? [node("query", at(query), "?", "active", 0.9)] : []),
+      ...(query && named ? [{ kind: "pointer" as const, id: "pointer", at: [at(query)[0], at(query)[1], 0.9] as Point, text: "question" }] : []),
     ],
   };
 }
@@ -162,11 +163,12 @@ export const build: BuildSteps = (values) => {
   const shown = covered ? undefined : query;
   const { best, path, seen } = search(query, Number(keep));
   const right = nearest(query);
-  const start = { query: shown, path: path.slice(0, 1), seen: [0, ...links[0]] };
+  // Its name could cover a text, so only the question mark is drawn.
+  const start = { query: shown, named: false, path: path.slice(0, 1), seen: [0, ...links[0]] };
   return {
     steps: [
-      { title: `Start at ${nameOf(0)}`, text: `Measure ${names([0, ...links[0]])}. The nearest of them comes next.${covered ? " Your question lies almost on a text, so it is not drawn." : ""}`, scene: draw(start), counters: counters({ Compared: 1 + links[0].size }), lines: [1, 2] },
-      { title: best[0] === right ? `Found ${nameOf(right)}, the nearest` : `Found ${nameOf(best[0])}, but ${nameOf(right)} is nearer`, text: `The way was ${names(path)}. It took ${count(seen.length, "measurement")} instead of ${places.length}.${best[0] === right ? "" : " Try it again with more candidates."}`, scene: draw({ query: shown, path, seen, found: best[0] === right ? right : undefined, missed: best[0] === right ? undefined : right }), counters: counters({ Compared: seen.length }), lines: [2, 3, 4] },
+      { title: `Start at ${nameOf(0)}`, text: `Measure ${names([0, ...links[0]])}. The nearest of them comes next.${covered ? " Your question lies almost on a text, so it is not drawn." : " The question mark is your question."}`, scene: draw(start), counters: counters({ Compared: 1 + links[0].size }), lines: [1, 2] },
+      { title: best[0] === right ? `Found ${nameOf(right)}, the nearest` : `Found ${nameOf(best[0])}, but ${nameOf(right)} is nearer`, text: `The way was ${names(path)}. It took ${count(seen.length, "measurement")} instead of ${places.length}.${best[0] === right ? "" : " Try it again with more candidates."}`, scene: draw({ query: shown, named: false, path, seen, found: best[0] === right ? right : undefined, missed: best[0] === right ? undefined : right }), counters: counters({ Compared: seen.length }), lines: [2, 3, 4] },
     ],
   };
 };

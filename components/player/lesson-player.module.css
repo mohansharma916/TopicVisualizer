@@ -240,6 +240,7 @@
 }
 
 .explanation {
+  overflow-wrap: anywhere;
   display: grid;
   align-content: start;
   gap: var(--space-3);
