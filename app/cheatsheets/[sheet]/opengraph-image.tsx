@@ -4,6 +4,7 @@ import { lessonPath } from "@/lib/lesson";
 import { coverScene, lessons } from "@/lib/lessons";
 import { shareImage, shareSize } from "@/lib/share-image";
 
+export const dynamic = "force-static";
 export const alt = "A lesson scene drawn with isometric blocks";
 export const size = shareSize;
 export const contentType = "image/png";

@@ -3,6 +3,8 @@ import { extras } from "@/lib/extras";
 import { lessonLinks, openSubjects } from "@/lib/lessons";
 import { absolute } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
