@@ -1,18 +1,36 @@
 import { lesson as agentMemory } from "@/content/ai/agent-memory";
 import { lesson as aiAgents } from "@/content/ai/ai-agents";
 import { lesson as attention } from "@/content/ai/attention";
+import { lesson as chunkingForRag } from "@/content/ai/chunking-for-rag";
 import { lesson as contextWindow } from "@/content/ai/context-window";
+import { lesson as diffusionModels } from "@/content/ai/diffusion-models";
 import { lesson as embeddings } from "@/content/ai/embeddings";
 import { lesson as fineTuning } from "@/content/ai/fine-tuning";
+import { lesson as guardrailsAndPii } from "@/content/ai/guardrails-and-pii";
+import { lesson as hallucinationsAndGrounding } from "@/content/ai/hallucinations-and-grounding";
 import { lesson as howAModelLearns } from "@/content/ai/how-a-model-learns";
 import { lesson as howAnLlmWrites } from "@/content/ai/how-an-llm-writes";
+import { lesson as humanInTheLoop } from "@/content/ai/human-in-the-loop";
+import { lesson as hybridSearchAndReranking } from "@/content/ai/hybrid-search-and-reranking";
+import { lesson as kvCache } from "@/content/ai/kv-cache";
 import { lesson as langchain } from "@/content/ai/langchain";
 import { lesson as langgraph } from "@/content/ai/langgraph";
+import { lesson as llmAsAJudge } from "@/content/ai/llm-as-a-judge";
+import { lesson as loraFineTuning } from "@/content/ai/lora-fine-tuning";
+import { lesson as mixtureOfExperts } from "@/content/ai/mixture-of-experts";
 import { lesson as modelContextProtocol } from "@/content/ai/model-context-protocol";
+import { lesson as modelRouting } from "@/content/ai/model-routing";
+import { lesson as multimodalModels } from "@/content/ai/multimodal-models";
 import { lesson as neuralNetworks } from "@/content/ai/neural-networks";
 import { lesson as promptInjection } from "@/content/ai/prompt-injection";
+import { lesson as quantization } from "@/content/ai/quantization";
+import { lesson as reasoningModels } from "@/content/ai/reasoning-models";
 import { lesson as retrievalAugmentedGeneration } from "@/content/ai/retrieval-augmented-generation";
+import { lesson as rlhfAndDpo } from "@/content/ai/rlhf-and-dpo";
+import { lesson as samplingTopKTopP } from "@/content/ai/sampling-top-k-top-p";
+import { lesson as semanticCaching } from "@/content/ai/semantic-caching";
 import { lesson as severalAgents } from "@/content/ai/several-agents";
+import { lesson as speculativeDecoding } from "@/content/ai/speculative-decoding";
 import { lesson as structuredOutput } from "@/content/ai/structured-output";
 import { lesson as testingAiAnswers } from "@/content/ai/testing-ai-answers";
 import { lesson as tokens } from "@/content/ai/tokens";
@@ -72,12 +90,40 @@ import { lesson as sessions } from "@/content/security/sessions";
 import { lesson as sqlInjection } from "@/content/security/sql-injection";
 import { lesson as supplyChainAttacks } from "@/content/security/supply-chain-attacks";
 import { lesson as twoFactorCodes } from "@/content/security/two-factor-codes";
+import { lesson as apiGateway } from "@/content/system-design/api-gateway";
+import { lesson as apiStyles } from "@/content/system-design/api-styles";
+import { lesson as backpressure } from "@/content/system-design/backpressure";
+import { lesson as bloomFilters } from "@/content/system-design/bloom-filters";
 import { lesson as caching } from "@/content/system-design/caching";
+import { lesson as capTheorem } from "@/content/system-design/cap-theorem";
+import { lesson as capacityEstimates } from "@/content/system-design/capacity-estimates";
+import { lesson as cdn } from "@/content/system-design/cdn";
+import { lesson as chatSystem } from "@/content/system-design/chat-system";
+import { lesson as consensusAndLeaderElection } from "@/content/system-design/consensus-and-leader-election";
+import { lesson as consistentHashing } from "@/content/system-design/consistent-hashing";
+import { lesson as deadLetterQueues } from "@/content/system-design/dead-letter-queues";
+import { lesson as distributedLocks } from "@/content/system-design/distributed-locks";
+import { lesson as distributedTracing } from "@/content/system-design/distributed-tracing";
+import { lesson as failoverAndHighAvailability } from "@/content/system-design/failover-and-high-availability";
 import { lesson as howARequestTravels } from "@/content/system-design/how-a-request-travels";
+import { lesson as idempotency } from "@/content/system-design/idempotency";
+import { lesson as indexes } from "@/content/system-design/indexes";
+import { lesson as latencyAndThroughput } from "@/content/system-design/latency-and-throughput";
 import { lesson as loadBalancing } from "@/content/system-design/load-balancing";
 import { lesson as messageQueues } from "@/content/system-design/message-queues";
+import { lesson as newsFeed } from "@/content/system-design/news-feed";
+import { lesson as notificationSystem } from "@/content/system-design/notification-system";
+import { lesson as pubSub } from "@/content/system-design/pub-sub";
+import { lesson as quorums } from "@/content/system-design/quorums";
 import { lesson as replication } from "@/content/system-design/replication";
+import { lesson as retriesAndCircuitBreakers } from "@/content/system-design/retries-and-circuit-breakers";
+import { lesson as searchAutocomplete } from "@/content/system-design/search-autocomplete";
 import { lesson as sharding } from "@/content/system-design/sharding";
+import { lesson as sqlVsNosql } from "@/content/system-design/sql-vs-nosql";
+import { lesson as statelessServices } from "@/content/system-design/stateless-services";
+import { lesson as urlShortener } from "@/content/system-design/url-shortener";
+import { lesson as webCrawler } from "@/content/system-design/web-crawler";
+import { lesson as writeAheadLog } from "@/content/system-design/write-ahead-log";
 import { lessonPath, subjects, type Lesson, type LessonLink, type Subject } from "./lesson";
 import type { Entity, Scene } from "./scene";
 
@@ -110,11 +156,39 @@ export const lessons: Lesson[] = [
   unionFind,
   minimumSpanningTree,
   howARequestTravels,
+  latencyAndThroughput,
+  capacityEstimates,
   loadBalancing,
+  statelessServices,
   caching,
+  cdn,
+  apiGateway,
+  apiStyles,
+  sqlVsNosql,
+  indexes,
   replication,
   sharding,
+  consistentHashing,
+  capTheorem,
+  consensusAndLeaderElection,
+  quorums,
+  bloomFilters,
+  writeAheadLog,
   messageQueues,
+  pubSub,
+  deadLetterQueues,
+  failoverAndHighAvailability,
+  retriesAndCircuitBreakers,
+  idempotency,
+  backpressure,
+  distributedLocks,
+  distributedTracing,
+  urlShortener,
+  newsFeed,
+  chatSystem,
+  notificationSystem,
+  webCrawler,
+  searchAutocomplete,
   dns,
   tcp,
   udp,
@@ -144,24 +218,42 @@ export const lessons: Lesson[] = [
   firewalls,
   tokens,
   howAnLlmWrites,
+  samplingTopKTopP,
   neuralNetworks,
   howAModelLearns,
   attention,
+  kvCache,
   trainingAnLlm,
+  rlhfAndDpo,
+  quantization,
+  mixtureOfExperts,
+  speculativeDecoding,
+  reasoningModels,
   contextWindow,
+  multimodalModels,
+  diffusionModels,
   embeddings,
   vectorSearch,
+  chunkingForRag,
+  hybridSearchAndReranking,
   retrievalAugmentedGeneration,
+  semanticCaching,
   fineTuning,
+  loraFineTuning,
   writingPrompts,
   structuredOutput,
+  modelRouting,
   aiAgents,
   modelContextProtocol,
   langchain,
   langgraph,
   severalAgents,
   agentMemory,
+  humanInTheLoop,
+  guardrailsAndPii,
+  hallucinationsAndGrounding,
   testingAiAnswers,
+  llmAsAJudge,
   promptInjection,
 ];
 

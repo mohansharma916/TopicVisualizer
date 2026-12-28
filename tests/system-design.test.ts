@@ -1,10 +1,36 @@
 import { expect, test } from "vitest";
+import { graphqlPayloadBytes, grpcPayloadBytes, restPayloadBytes } from "@/content/system-design/api-styles";
+import { backpressureStep } from "@/content/system-design/backpressure";
+import { bloomCheck, buildFilter } from "@/content/system-design/bloom-filters";
 import { averageTime, run } from "@/content/system-design/caching";
+import { simulateCap } from "@/content/system-design/cap-theorem";
+import { estimateCapacity } from "@/content/system-design/capacity-estimates";
+import { averageWait } from "@/content/system-design/cdn";
+import { pollRequestsPerMin } from "@/content/system-design/chat-system";
+import { canElectLeader, quorumOf } from "@/content/system-design/consensus-and-leader-election";
+import { movedKeys, ringOwner, ringSlot, type RingNode } from "@/content/system-design/consistent-hashing";
+import { processWithDlq } from "@/content/system-design/dead-letter-queues";
+import { leaseExpiredDuringPause } from "@/content/system-design/distributed-locks";
+import { traceSummary } from "@/content/system-design/distributed-tracing";
+import { allowedDowntimeMinutes } from "@/content/system-design/failover-and-high-availability";
 import { journey } from "@/content/system-design/how-a-request-travels";
+import { chargesMade } from "@/content/system-design/idempotency";
+import { indexReads, scanReads, writeOps } from "@/content/system-design/indexes";
+import { throughput } from "@/content/system-design/latency-and-throughput";
 import { build as buildBalancing, leastBusy, live as balancing, nextSecond, share } from "@/content/system-design/load-balancing";
 import { build as buildQueue, live as queue, simulate } from "@/content/system-design/message-queues";
+import { feedStrategy } from "@/content/system-design/news-feed";
+import { notificationPlan } from "@/content/system-design/notification-system";
+import { live as pubsub, stepPubSub } from "@/content/system-design/pub-sub";
+import { hasOverlap } from "@/content/system-design/quorums";
 import { build as buildReplication } from "@/content/system-design/replication";
+import { live as breaker, nextBreaker } from "@/content/system-design/retries-and-circuit-breakers";
+import { topMatches } from "@/content/system-design/search-autocomplete";
 import { byLetter, shardFor } from "@/content/system-design/sharding";
+import { pickDatabase } from "@/content/system-design/sql-vs-nosql";
+import { encodeBase62 } from "@/content/system-design/url-shortener";
+import { crawlDurationSec } from "@/content/system-design/web-crawler";
+import { walSurviving } from "@/content/system-design/write-ahead-log";
 import type { BuildSteps } from "@/lib/lesson";
 import { letterSum, readNumber } from "@/content/kit";
 
@@ -116,4 +142,121 @@ test("live queue: every order is finished or waiting, whatever the workers do", 
     state = queue.next(state, [minute % 2 > 0, minute > 40, minute > 30]);
     expect(state.finished + state.waiting).toBe(minute * 4);
   }
+});
+
+test("cdn average wait reflects hit rate and ocean distance", () => {
+  expect(Math.round(averageWait(0.9, 180, 15))).toBe(33);
+  expect(averageWait(1, 180, 15)).toBe(15);
+  expect(averageWait(0, 180, 15)).toBe(195);
+});
+
+test("consistent hashing wraps clockwise and moves only keys in the new slice", () => {
+  const three: RingNode[] = [
+    { id: "s0", pos: 15, label: "S0" },
+    { id: "s1", pos: 50, label: "S1" },
+    { id: "s2", pos: 82, label: "S2" },
+  ];
+  expect(ringOwner(29, three).id).toBe("s1");
+  expect(ringOwner(91, three).id).toBe("s0");
+  const four = [...three, { id: "s3", pos: 65, label: "S3" }];
+  const keys = ["Ann", "Ben", "Cat", "Dan", "Eve", "Jan", "Sam", "Zoe"];
+  const moved = movedKeys(keys, three, four);
+  for (const key of moved) {
+    expect(ringOwner(ringSlot(key), four).id).toBe("s3");
+  }
+  expect(moved.length).toBeLessThan(keys.length);
+});
+
+test("live pub/sub isolates stopped subscribers and catches up on restart", () => {
+  let state = pubsub.start;
+  for (let t = 0; t < 5; t++) state = stepPubSub(state, [true, false, true]);
+  expect(state.published).toBe(10);
+  expect(state.delivered[0]).toBe(10);
+  expect(state.delivered[1]).toBe(0);
+  expect(state.pending[1]).toBe(10);
+  for (let t = 0; t < 10; t++) state = stepPubSub(state, [true, true, true]);
+  expect(state.pending).toEqual([0, 0, 0]);
+  expect(state.delivered).toEqual([30, 30, 30]);
+});
+
+test("circuit breaker trips open after 3 failures, probes half-open, and closes when healed", () => {
+  let state = breaker.start;
+  for (let i = 0; i < 3; i++) state = nextBreaker(state, false);
+  expect(state.mode).toBe("open");
+  expect(state.cooldown).toBe(3);
+
+  for (let i = 0; i < 3; i++) state = nextBreaker(state, false);
+  expect(state.mode).toBe("half-open");
+  expect(state.fastFailed).toBe(30);
+
+  state = nextBreaker(state, false);
+  expect(state.mode).toBe("open");
+
+  for (let i = 0; i < 3; i++) state = nextBreaker(state, true);
+  expect(state.mode).toBe("half-open");
+  state = nextBreaker(state, true);
+  expect(state.mode).toBe("closed");
+});
+
+test("indexes speed up lookups logarithmically while adding per-index writes", () => {
+  expect(scanReads(1_000_000)).toBe(1_000_000);
+  expect(indexReads(1_000_000)).toBe(20);
+  expect(writeOps(3)).toBe(4);
+});
+
+test("CAP theorem chooses between error (CP) and stale read (AP) only when partitioned", () => {
+  expect(simulateCap("cp", false)).toEqual({ readStatus: "fresh", answer: "0" });
+  expect(simulateCap("cp", true)).toEqual({ readStatus: "error", answer: "503" });
+  expect(simulateCap("ap", true)).toEqual({ readStatus: "stale", answer: "1" });
+});
+
+test("url shortener encodes positive integers to deterministic base62 strings", () => {
+  expect(encodeBase62(0)).toBe("0");
+  expect(encodeBase62(62)).toBe("10");
+  expect(encodeBase62(12345678)).toBe("PNFQ");
+});
+
+test("chat polling cost scales linearly with user count and frequency", () => {
+  expect(pollRequestsPerMin(5000, 2)).toBe(150_000);
+});
+
+test("latency/throughput, capacity estimates, and API payload sizing models", () => {
+  expect(throughput(4, 50)).toBe(80);
+  expect(estimateCapacity(1_000_000, 10, 2)).toMatchObject({ dailyRequests: 10_000_000, avgQps: 116, peakQps: 348 });
+  expect(grpcPayloadBytes(10, 2)).toBeLessThan(graphqlPayloadBytes(10, 2));
+  expect(graphqlPayloadBytes(10, 2)).toBeLessThan(restPayloadBytes(10));
+});
+
+test("SQL vs NoSQL, consensus quorums, W+R>N quorums, bloom filters, and WAL", () => {
+  expect(pickDatabase(true, 500)).toBe("SQL");
+  expect(pickDatabase(false, 20_000)).toBe("NoSQL");
+  expect(quorumOf(5)).toBe(3);
+  expect(canElectLeader(5, 3)).toBe(true);
+  expect(canElectLeader(5, 2)).toBe(false);
+  expect(hasOverlap(3, 2, 1)).toBe(false);
+  expect(hasOverlap(3, 2, 2)).toBe(true);
+  const bits = buildFilter(["Ann", "Cat"], 10);
+  expect(bloomCheck(bits, "Ann")).toBe(true);
+  expect(bloomCheck(bits, "Cat")).toBe(true);
+  expect(walSurviving(6, true, true)).toBe(6);
+  expect(walSurviving(6, false, true)).toBe(0);
+});
+
+test("failover nines, idempotency, backpressure, DLQ, and tracing models", () => {
+  expect(allowedDowntimeMinutes(99.99)).toBeCloseTo(52.6, 1);
+  expect(chargesMade(4, true)).toBe(1);
+  expect(chargesMade(4, false)).toBe(4);
+  expect(backpressureStep(300, 100, 50)).toEqual({ processed: 100, queued: 50, rejected: 150 });
+  expect(processWithDlq(25, 2, 3)).toEqual({ succeeded: 23, dlq: 2, wastedTries: 6 });
+  expect(traceSummary([15, 45, 290])).toEqual({ total: 350, slowestIdx: 2, slowestMs: 290, sharePct: 83 });
+});
+
+test("news feed, notifications, distributed locks, crawler, and autocomplete models", () => {
+  expect(feedStrategy(350)).toEqual({ mode: "fanout-write", writeCopies: 350 });
+  expect(feedStrategy(50_000)).toEqual({ mode: "hybrid-pull", writeCopies: 0 });
+  expect(notificationPlan(50_000, 20)).toEqual({ delivered: 40_000, optedOut: 10_000 });
+  expect(leaseExpiredDuringPause(5000, 7000)).toBe(true);
+  expect(leaseExpiredDuringPause(5000, 2000)).toBe(false);
+  expect(crawlDurationSec(200, 20, 1)).toBe(10);
+  expect(topMatches("sy", 3)).toEqual(["system", "sync", "syntax"]);
 });

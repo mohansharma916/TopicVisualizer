@@ -2,17 +2,35 @@ import { expect, test } from "vitest";
 import * as agents from "@/content/ai/ai-agents";
 import * as attention from "@/content/ai/attention";
 import * as memory from "@/content/ai/agent-memory";
+import { chunkWords } from "@/content/ai/chunking-for-rag";
 import * as context from "@/content/ai/context-window";
+import { remainingNoisePct } from "@/content/ai/diffusion-models";
 import * as embeddings from "@/content/ai/embeddings";
-import * as learning from "@/content/ai/how-a-model-learns";
 import * as tuning from "@/content/ai/fine-tuning";
+import { redactPii } from "@/content/ai/guardrails-and-pii";
+import { verifyCitations } from "@/content/ai/hallucinations-and-grounding";
+import * as learning from "@/content/ai/how-a-model-learns";
 import * as writer from "@/content/ai/how-an-llm-writes";
+import { approvalRule } from "@/content/ai/human-in-the-loop";
+import { rrfScore } from "@/content/ai/hybrid-search-and-reranking";
+import { kvCacheMb, workWithCache, workWithoutCache } from "@/content/ai/kv-cache";
 import * as graph from "@/content/ai/langgraph";
+import { judgePairScore } from "@/content/ai/llm-as-a-judge";
+import { fullLayerParams, loraLayerParams } from "@/content/ai/lora-fine-tuning";
+import { activeExpertBillions } from "@/content/ai/mixture-of-experts";
 import * as mcp from "@/content/ai/model-context-protocol";
+import { routingStats } from "@/content/ai/model-routing";
+import { patchCount, totalPromptTokens } from "@/content/ai/multimodal-models";
 import * as network from "@/content/ai/neural-networks";
 import * as injection from "@/content/ai/prompt-injection";
+import { modelMemoryGb, quantizeWeight } from "@/content/ai/quantization";
+import { reasoningAccuracy } from "@/content/ai/reasoning-models";
 import * as rag from "@/content/ai/retrieval-augmented-generation";
+import { preferenceOdds } from "@/content/ai/rlhf-and-dpo";
+import { candidates as samplingCandidates, filterCandidates } from "@/content/ai/sampling-top-k-top-p";
+import { semanticCacheStats } from "@/content/ai/semantic-caching";
 import * as team from "@/content/ai/several-agents";
+import { expectedAcceptedPerPass } from "@/content/ai/speculative-decoding";
 import * as form from "@/content/ai/structured-output";
 import * as evals from "@/content/ai/testing-ai-answers";
 import * as tokens from "@/content/ai/tokens";
@@ -313,4 +331,49 @@ test("the likely range holds exactly the shares that fit the result", () => {
   }
   expect([evals.score("first"), evals.score("second")]).toEqual([3, 5]);
   expect("error" in evals.build({ right: "11", total: "10" })).toBe(true);
+});
+
+test("inference and sampling models: top-k/top-p, kv cache, quantization, moe, reasoning, speculative decoding", () => {
+  const { kept, dropped } = filterCandidates(samplingCandidates, 4, 0.8);
+  expect(kept.reduce((s, c) => s + c.prob, 0)).toBeCloseTo(1);
+  expect(kept).toHaveLength(3);
+  expect(dropped).toEqual(["water", "soup", "lava"]);
+
+  expect(workWithoutCache(100)).toBe(5050);
+  expect(workWithCache(100)).toBe(100);
+  expect(kvCacheMb(1000, 32)).toBe(16);
+
+  expect(modelMemoryGb(70, 16)).toBe(140);
+  expect(modelMemoryGb(70, 4)).toBe(35);
+  expect(quantizeWeight(0.314, 4).error).toBeLessThan(0.1);
+
+  expect(activeExpertBillions(64, 8, 2)).toBe(16);
+  expect(reasoningAccuracy(4)).toBe(95);
+  expect(expectedAcceptedPerPass(4, 0.8)).toBeGreaterThan(3);
+});
+
+test("training, multimodal, production RAG, safety and eval models", () => {
+  expect(preferenceOdds(4, 100)).toEqual({ chosen: 82, rejected: 18 });
+  expect(loraLayerParams(4096, 16)).toBeLessThan(fullLayerParams(4096) * 0.01);
+  expect(patchCount(8)).toBe(64);
+  expect(totalPromptTokens(8, 12)).toBe(76);
+  expect(remainingNoisePct(10, 20)).toBe(50);
+
+  expect(chunkWords(["a", "b", "c", "d", "e", "f"], 4, 2)).toHaveLength(2);
+  expect(rrfScore(1, 12)).toBeGreaterThan(rrfScore(null, 12));
+  expect(semanticCacheStats(50, 1200, 10)).toEqual({ avgMs: 605, savedPct: 50 });
+  expect(routingStats(70).savingsPct).toBeGreaterThan(60);
+
+  expect(redactPii("email ann@acme.com key sk-abc12345")).toEqual({
+    safe: "email [EMAIL] key [SECRET]",
+    maskedCount: 2,
+  });
+  expect(approvalRule("read", 500)).toBe("auto");
+  expect(approvalRule("refund", 120)).toBe("pause");
+  expect(approvalRule("delete", 0)).toBe("pause");
+
+  expect(verifyCitations(["30 days"], "Returns accepted within 30 days.").grounded).toBe(true);
+  expect(verifyCitations(["60 days"], "Returns accepted within 30 days.").grounded).toBe(false);
+  expect(judgePairScore("A", "B")).toEqual({ consistent: false, verdict: "tie" });
+  expect(judgePairScore("A", "A")).toEqual({ consistent: true, verdict: "A" });
 });
