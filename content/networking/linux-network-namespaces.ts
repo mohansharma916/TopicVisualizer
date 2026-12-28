@@ -285,7 +285,7 @@ export const lesson: Lesson = {
     "ip netns add ns-red && ip netns add ns-blue",
     "ip link add eth0-r type veth peer name veth-r",
     "ip link set eth0-r netns ns-red",
-    "ip link add br0 type bridge && ip link set br0 up",
+    "ip link add br0 type bridge; ip link set br0 up",
     "ip link set veth-r master br0",
     "sysctl -w net.ipv4.ip_forward=1",
     "iptables -t nat -A POSTROUTING -j MASQUERADE",

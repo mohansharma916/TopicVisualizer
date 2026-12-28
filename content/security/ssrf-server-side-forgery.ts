@@ -324,8 +324,8 @@ export const lesson: Lesson = {
     "egress proxy",
   ],
   related: [
-    { path: "/security/metadata-service-ssrf-defense", why: "Dive deeper into IMDSv2, hop limits, and cloud IAM credential protection." },
+    { path: "/security/service-accounts-and-workload-id", why: "Dive deeper into IMDSv2, hop limits, and cloud IAM credential protection." },
     { path: "/security/firewalls", why: "Understand why perimeter firewalls trust internal VPC egress by default." },
-    { path: "/security/cloud-iam-privilege-escalation", why: "See what attackers do once temporary IAM keys are stolen via SSRF." },
+    { path: "/aws/iam", why: "See what attackers do once temporary IAM keys are stolen via SSRF." },
   ],
 };

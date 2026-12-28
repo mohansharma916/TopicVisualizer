@@ -181,7 +181,7 @@ export const build: BuildSteps = (values) => {
   return {
     steps: [
       {
-        title: `Establish SSH session (${cmd})`,
+        title: `Open SSH tunnel (${mode} :${localPort})`,
         text: `Laptop checks the bastion host key, performs X25519 key exchange, and authenticates via Ed25519 before opening multiplexed channel support on TCP/22.`,
         scene: draw({
           active: "bastion",
@@ -248,7 +248,7 @@ export const lesson: Lesson = {
     "sign challenge with private Ed25519 user key",
     "mux numbered channels inside one TCP:22 stream",
     "-L lport:host:rport -> local bind -> bastion fwd",
-    "-R rport:local:lport -> bastion bind -> local fwd",
+    "-R rport:local:lp -> bastion binds rport",
     "-D lport -> local SOCKS5 proxy via bastion",
   ],
   steps,

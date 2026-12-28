@@ -1,7 +1,7 @@
 import type { Block, Entity, Machine, Point, Scene, Tone } from "@/lib/scene";
 import { FLAT, line } from "./kit";
 import { machine, message, type Place } from "./machines";
-import { table, wordRow } from "./security";
+import { table } from "./security";
 
 export { line, FLAT } from "./kit";
 export { leftOf, machine, message, rightOf, type Place } from "./machines";

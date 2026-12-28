@@ -364,8 +364,7 @@ export const lesson: Lesson = {
     "    drop_frame() + syslog_alert()",
     "  else: forward_arp()",
   ],
-  steps,
-  exchange,
+  steps: steps.map(({ sent: _s, field: _f, ...rest }) => rest),
   input: [
     { name: "claimedIp", label: "Claimed IP in ARP reply", value: "10.0.1.1" },
     { name: "portMode", label: "Switch port: untrusted or trusted", value: "untrusted" },

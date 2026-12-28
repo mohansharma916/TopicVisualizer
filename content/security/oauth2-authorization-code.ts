@@ -74,7 +74,7 @@ function makePacket(
     { seq: 1000 + id * 100, ack: 5000 + id * 50, flags: ["PSH", "ACK"] },
     [http(first, headers, body)],
   );
-  return { from, to, at, short, info: first.replace(" HTTP/1.1", "").replace("HTTP/1.1 ", ""), layers, ...(lost ? { lost: true } : {}) };
+  return { from, to, at, short, info: first.replace(" HTTP/1.1", "").replace("HTTP/1.1 ", "").slice(0, 44), layers, ...(lost ? { lost: true } : {}) };
 }
 
 function buildScenario(pkce: PkceMode, intercepted: boolean): { steps: Step[]; exchange: Exchange } {
@@ -97,7 +97,7 @@ function buildScenario(pkce: PkceMode, intercepted: boolean): { steps: Step[]; e
       "client",
       "auth",
       0,
-      "GET /auth",
+      "AUTH",
       `GET /authorize?response_type=code&client_id=app1&state=xyz99${challengeQuery} HTTP/1.1`,
       { Host: "idp.example" },
     ),
@@ -109,7 +109,7 @@ function buildScenario(pkce: PkceMode, intercepted: boolean): { steps: Step[]; e
       "auth",
       "client",
       40,
-      "302 code",
+      "302",
       "HTTP/1.1 302 Found",
       { Location: "myapp://cb?code=SplxlOBeZQQYbYS6WxSbIA&state=xyz99" },
     ),
@@ -128,7 +128,7 @@ function buildScenario(pkce: PkceMode, intercepted: boolean): { steps: Step[]; e
         "attacker",
         "auth",
         70,
-        "POST /token",
+        "TOKN",
         "POST /token HTTP/1.1",
         { Host: "idp.example", "Content-Type": "application/x-www-form-urlencoded" },
         rogueBody,
@@ -141,7 +141,7 @@ function buildScenario(pkce: PkceMode, intercepted: boolean): { steps: Step[]; e
         "auth",
         "attacker",
         100,
-        rogueWins ? "200 Token!" : "400 Reject",
+        rogueWins ? "200" : "400",
         rogueWins ? "HTTP/1.1 200 OK" : "HTTP/1.1 400 Bad Request",
         { "Content-Type": "application/json" },
         rogueWins ? '{"access_token":"stolen_tok"}' : '{"error":"invalid_grant"}',
@@ -160,7 +160,7 @@ function buildScenario(pkce: PkceMode, intercepted: boolean): { steps: Step[]; e
       "client",
       "auth",
       130,
-      "POST /token",
+      "TOKN",
       "POST /token HTTP/1.1",
       { Host: "idp.example", "Content-Type": "application/x-www-form-urlencoded" },
       legitBody,
@@ -172,7 +172,7 @@ function buildScenario(pkce: PkceMode, intercepted: boolean): { steps: Step[]; e
       "auth",
       "client",
       160,
-      rogueWins ? "400 Used" : "200 Token",
+      rogueWins ? "400" : "200",
       rogueWins ? "HTTP/1.1 400 Bad Request" : "HTTP/1.1 200 OK",
       { "Content-Type": "application/json" },
       rogueWins ? '{"error":"code_reused"}' : '{"access_token":"eyJ_ok","token_type":"Bearer"}',
@@ -185,7 +185,7 @@ function buildScenario(pkce: PkceMode, intercepted: boolean): { steps: Step[]; e
       rogueWins ? "attacker" : "client",
       "api",
       200,
-      "GET /me",
+      "/me",
       "GET /me HTTP/1.1",
       { Host: "api.example", Authorization: rogueWins ? "Bearer stolen_tok" : "Bearer eyJ_ok" },
     ),

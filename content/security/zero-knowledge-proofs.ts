@@ -349,7 +349,7 @@ export const lesson: Lesson = {
   ],
   related: [
     { path: "/security/digital-signatures", why: "Understand Schnorr-style signatures, which are Fiat-Shamir zero-knowledge proofs of key knowledge." },
-    { path: "/security/pii-anonymization-and-k-anonymity", why: "Compare zero-knowledge minimization with dataset anonymization techniques." },
+    { path: "/ai/guardrails-and-pii", why: "Compare zero-knowledge minimization with dataset anonymization techniques." },
     { path: "/security/oidc-identity-tokens", why: "Contrast traditional identity claims in OIDC tokens with minimal-disclosure ZK credentials." },
   ],
 };

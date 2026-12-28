@@ -85,7 +85,7 @@ function draw({
   ]);
 }
 
-export function simulateDoubleTag(outerTag: number, nativeVlan: number, targetVlan: number) {
+export function simulateDoubleTag(outerTag: number, nativeVlan: number, _targetVlan: number) {
   const outerStripped = outerTag === nativeVlan;
   return { outerStripped, reachedTarget: outerStripped };
 }

@@ -123,7 +123,7 @@ function run(mode: "socks5" | "connect" | "both", host: string, port: number, is
         lines: [0],
         counters: counters({ Protocol: "SOCKS5", Port: 1080, Auth: "0x00 (none)" }),
       },
-      send("phone", "proxy", 0, "050100", "SOCKS5 greeting (no auth)", [socksGreetingLayer()]),
+      send("phone", "proxy", 0, "0501", "SOCKS5 greeting (no auth)", [socksGreetingLayer()]),
       send("proxy", "phone", 6, "0500", "SOCKS5 method 0x00 selected", [socksMethodReplyLayer()]),
     );
 
@@ -137,8 +137,8 @@ function run(mode: "socks5" | "connect" | "both", host: string, port: number, is
         lines: [1, 2],
         counters: counters({ Command: "CONNECT (0x01)", ATYP: "0x03 (domain)", Target: target }),
       },
-      send("phone", "proxy", 14, "CONNECT", `SOCKS5 CONNECT ${target}`, [socksConnectReqLayer(host, port)]),
-      send("proxy", "phone", 34, "05 00", "SOCKS5 tunnel opened (0x00)", [socksConnectRepLayer(PROXY_IP, 44100)]),
+      send("phone", "proxy", 14, "CONN", `SOCKS5 CONNECT ${target}`, [socksConnectReqLayer(host, port)]),
+      send("proxy", "phone", 34, "0500", "SOCKS5 tunnel opened (0x00)", [socksConnectRepLayer(PROXY_IP, 44100)]),
     );
   }
 
@@ -152,10 +152,10 @@ function run(mode: "socks5" | "connect" | "both", host: string, port: number, is
         lines: [3, 4],
         counters: counters({ Protocol: "HTTP CONNECT", Port: 3128, Target: target }),
       },
-      send("phone", "proxy", mode === "both" ? 44 : 0, "CONNECT", `CONNECT ${target} HTTP/1.1`, [
+      send("phone", "proxy", mode === "both" ? 44 : 0, "CONN", `CONNECT ${target} HTTP/1.1`, [
         http(`CONNECT ${target} HTTP/1.1`, { Host: target }),
       ]),
-      send("proxy", "phone", mode === "both" ? 64 : 20, "200 OK", "HTTP/1.1 200 Connection Established", [
+      send("proxy", "phone", mode === "both" ? 64 : 20, "200", "HTTP/1.1 200 Connection Established", [
         http("HTTP/1.1 200 Connection Established", {}),
       ]),
     );
@@ -183,8 +183,8 @@ function run(mode: "socks5" | "connect" | "both", host: string, port: number, is
       lines: [5, 6],
       counters: counters({ "TLS endpoint": "Client <-> Origin", "Proxy sees": "SNI + byte count" }),
     },
-    send("phone", "proxy", t0, "TLS hi", "ClientHello via tunnel", [tls(recording.clientHello)]),
-    send("proxy", "server", t0 + 12, "TLS hi", "Relayed ClientHello", [tls(recording.clientHello)]),
+    send("phone", "proxy", t0, "CHLO", "ClientHello via tunnel", [tls(recording.clientHello)]),
+    send("proxy", "server", t0 + 12, "CHLO", "Relayed ClientHello", [tls(recording.clientHello)]),
   );
 
   step(
@@ -196,8 +196,8 @@ function run(mode: "socks5" | "connect" | "both", host: string, port: number, is
       lines: [6],
       counters: counters({ "Payload visible to proxy": "0 bytes (encrypted)" }),
     },
-    send("server", "proxy", t0 + 26, "TLS ok", "ServerHello + encrypted reply", [tls(recording.serverHello), tls(recording.answer)]),
-    send("proxy", "phone", t0 + 36, "TLS ok", "Relayed TLS response", [tls(recording.serverHello), tls(recording.answer)]),
+    send("server", "proxy", t0 + 26, "SHLO", "ServerHello + encrypted reply", [tls(recording.serverHello), tls(recording.answer)]),
+    send("proxy", "phone", t0 + 36, "SHLO", "Relayed TLS response", [tls(recording.serverHello), tls(recording.answer)]),
   );
 
   if (!isOwn) {

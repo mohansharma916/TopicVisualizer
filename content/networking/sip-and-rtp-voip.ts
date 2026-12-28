@@ -70,7 +70,7 @@ function voipStory() {
         from: pkt.from,
         tone,
       });
-      return pkt.lost ? { ...block, size: [0.8, 0.8, FLAT] } : block;
+      return [pkt.lost ? { ...block, size: [0.8, 0.8, FLAT] } : block];
     });
     return {
       entities: [
@@ -248,7 +248,7 @@ function run(codec: "opus" | "pcmu" = "opus", ptime = 20, custom = false) {
       {
         title: "SIP BYE tears down the media session",
         text: "When Bob hangs up, his phone sends SIP BYE and Alice replies 200 OK. Both endpoints close their UDP RTP sockets on ports 40000 and 50020.",
-        field: "Request line",
+        field: "Status line",
         lines: [8],
         counters: counters({ Teardown: "BYE -> 200 OK", Ports: "Freed" }),
       },
@@ -286,7 +286,7 @@ export const lesson: Lesson = {
   intro:
     "Internet voice calls split signaling from media. SIP negotiates who is calling and which IP, UDP port, and audio codec to use via SDP, while RTP streams real-time voice directly between phones over low-latency UDP.",
   code: [
-    "alice -> proxy: SIP INVITE + SDP offer (port, codec)",
+    "alice -> proxy: SIP INVITE + SDP offer",
     "SDP declares m=audio <port> RTP/AVP <payloadTypes>",
     "proxy -> bob: forward INVITE; bob -> 180 Ringing",
     "bob -> alice: 200 OK + SDP answer (chosen port/codec)",

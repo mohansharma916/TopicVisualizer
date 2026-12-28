@@ -1,7 +1,7 @@
 import type { BuildSteps, Lesson, Live, Step } from "@/lib/lesson";
 import type { Entity, Scene, Tone } from "@/lib/scene";
 import { counters, readNumber } from "../kit";
-import { leftOf, packetAt, rightOf, ruleTable, topology, windowSlots, type Place } from "../networking";
+import { leftOf, packetAt, ruleTable, topology, windowSlots, type Place } from "../networking";
 
 const VOICE: Place = [-8, 1.8];
 const BULK: Place = [-8, 7.6];
@@ -10,6 +10,15 @@ const WAN: Place = [8, 4.5];
 const FG_ORIGIN: [number, number] = [-4.8, 11.5];
 
 type SlotSpec = { text: string; tone: Tone; height: number; pulse?: boolean };
+
+type DrawOpts = {
+  voiceDown?: boolean;
+  bulkDown?: boolean;
+  routerPulse?: boolean;
+  voiceTone?: Tone;
+  bulkTone?: Tone;
+  wanTone?: Tone;
+};
 
 function drawScene(
   foreground: Entity[],
@@ -20,8 +29,8 @@ function drawScene(
     routerPulse = false,
     voiceTone,
     bulkTone,
-    wanTone = "base" as Tone,
-  } = {},
+    wanTone = "base",
+  }: DrawOpts = {},
 ): Scene {
   return topology(
     [
@@ -204,7 +213,7 @@ export const build: BuildSteps = (values) => {
         title: `Bucket fills at ${cir} Mbps (CBS ${burst} KB)`,
         text: `The token bucket refills at ${cir} Mbps and holds up to ${burst} KB of burst credit (${burstMs} ms worth of line time).`,
         scene: drawScene(
-          Array.from({ length: 4 }, (_, i) => ({ text: `T${i + 1}`, tone: "done", height: 0.6 })),
+          slots(Array.from({ length: 4 }, (_, i) => ({ text: `T${i + 1}`, tone: "done", height: 0.6 }))),
         ),
         counters: counters({ CIR: `${cir} Mbps`, CBS: `${burst} KB`, "Burst window": `${burstMs} ms` }),
         lines: [5],
@@ -216,7 +225,7 @@ export const build: BuildSteps = (values) => {
             ? `Traffic arrives faster than ${cir} Mbps, draining tokens. Excess ${excess} Mbps is queued by a shaper or dropped/remarked by a policer.`
             : `Traffic stays within the ${cir} Mbps token refill rate, so every packet acquires a token and transmits with zero shaping delay.`,
         scene: drawScene(
-          tokenSlots,
+          slots(tokenSlots),
           [
             packetAt("b-out", "wan", "router", leftOf(WAN, 0, 1.3), excess > 0 ? `${cir}M cap` : `${offer}M ok`, {
               tone: excess > 0 ? "active" : "done",
@@ -260,7 +269,7 @@ export const live: Live<QosState> = {
       return {
         title: "Idle link: token bucket refills to full",
         text: "Neither EF voice nor BE bulk is sending, so tokens accumulate up to the CBS cap.",
-        scene: drawScene(fg, [], { voiceDown: true, bulkDown: true }),
+        scene: drawScene(slots(fg), [], { voiceDown: true, bulkDown: true }),
         counters: counters({ Tokens: `${state.tokens}/4`, Active: "None" }),
         lines: [5],
       };
@@ -269,7 +278,7 @@ export const live: Live<QosState> = {
       return {
         title: "EF voice alone: zero queue contention",
         text: "Voice packets spend 1 token per tick and glide through strict priority with < 1 ms jitter.",
-        scene: drawScene(fg, [packetAt("lv", "wan", "router", leftOf(WAN, 0, 1.3), "EF 46", { tone: "done" })], {
+        scene: drawScene(slots(fg), [packetAt("lv", "wan", "router", leftOf(WAN, 0, 1.3), "EF 46", { tone: "done" })], {
           bulkDown: true,
           wanTone: "done",
         }),
@@ -281,7 +290,7 @@ export const live: Live<QosState> = {
       return {
         title: "Bulk only: shaped by token bucket",
         text: "Bulk traffic uses available tokens up to the committed rate without hurting any voice calls.",
-        scene: drawScene(fg, [packetAt("lb", "wan", "router", leftOf(WAN, 0, 1.3), "BE shaped", { tone: "base" })], {
+        scene: drawScene(slots(fg), [packetAt("lb", "wan", "router", leftOf(WAN, 0, 1.3), "BE shaped", { tone: "base" })], {
           voiceDown: true,
         }),
         counters: counters({ Tokens: `${state.tokens}/4`, Priority: "BE only" }),
@@ -291,7 +300,7 @@ export const live: Live<QosState> = {
     return {
       title: "LLQ sends EF first while shaping BE",
       text: "Voice preempts bulk in strict LLQ, while bulk traffic consumes leftover tokens at the committed rate.",
-      scene: drawScene(fg, [packetAt("lm", "wan", "router", leftOf(WAN, 0, 1.3), "EF -> BE", { tone: "done" })], {
+      scene: drawScene(slots(fg), [packetAt("lm", "wan", "router", leftOf(WAN, 0, 1.3), "EF -> BE", { tone: "done" })], {
         wanTone: "done",
       }),
       counters: counters({ Tokens: `${state.tokens}/4`, Voice: "Preempts", Bulk: "Shaped" }),

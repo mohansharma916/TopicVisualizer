@@ -253,7 +253,7 @@ function run(prefix: string, iid: string, conflict: boolean, isOwn = false) {
     });
   }
 
-  return { steps, exchange };
+  return { steps: steps.map(({ sent: _s, field: _f, ...rest }) => rest) };
 }
 
 export const build: BuildSteps = (values) => {

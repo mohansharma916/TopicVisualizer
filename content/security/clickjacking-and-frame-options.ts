@@ -364,7 +364,7 @@ export const lesson: Lesson = {
   ],
   related: [
     { path: "/security/cross-site-request-forgery", why: "Compare clickjacking with forged requests that lack user clicks." },
-    { path: "/security/security-headers-csp-hsts", why: "Explore the full Content-Security-Policy header alongside HSTS." },
-    { path: "/security/cookie-security-attributes", why: "See how SameSite cookies restrict cross-site iframe sessions." },
+    { path: "/security/cross-site-scripting", why: "Explore the full Content-Security-Policy header alongside HSTS." },
+    { path: "/security/sessions", why: "See how SameSite cookies restrict cross-site iframe sessions." },
   ],
 };

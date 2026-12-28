@@ -360,7 +360,7 @@ export const lesson: Lesson = {
   ],
   related: [
     { path: "/security/diffie-hellman-key-exchange", why: "Review classical Diffie-Hellman key exchange that ML-KEM replaces or augments." },
-    { path: "/security/cryptographic-agility", why: "Learn how to inventory and swap algorithms cleanly without breaking clients." },
+    { path: "/security/forward-secrecy", why: "Learn how to inventory and swap algorithms cleanly without breaking clients." },
     { path: "/security/forward-secrecy", why: "Understand why ephemeral key exchange matters alongside post-quantum resistance." },
   ],
 };

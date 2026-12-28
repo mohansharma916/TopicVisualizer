@@ -334,7 +334,7 @@ export const lesson: Lesson = {
     "gather host candidate (local NIC IP:port)",
     "query STUN server -> learn public srflx IP:port",
     "allocate TURN relay candidate as fallback",
-    "exchange SDP offer/answer + candidates via signaler",
+    "exchange SDP + candidates via signaler",
     "sort candidate pairs: host > srflx > relay",
     "send simultaneous STUN checks to punch NATs",
     "if symmetric NAT breaks srflx: check fails",

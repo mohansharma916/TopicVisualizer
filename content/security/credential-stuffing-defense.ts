@@ -267,7 +267,6 @@ export const live: Live<StuffState> = {
   next: (state, [wafUp, breachUp]) => {
     const incoming = 200;
     const leakedHits = 6; // 3% password reuse per wave
-    const passedGate = wafUp ? 12 : incoming;
     const stolen = breachUp ? 0 : wafUp ? 1 : leakedHits;
     const stopped = incoming - stolen;
     return {

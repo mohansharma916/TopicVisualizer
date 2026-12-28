@@ -353,6 +353,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/security/symmetric-aes-gcm", why: "How the local DEK encrypts and authenticates data with AES-GCM." },
     { path: "/security/hardware-security-modules", why: "Inside the tamper-resistant HSMs that hold the KEK." },
-    { path: "/security/secrets-sprawl-and-vault", why: "Managing credentials and KMS access without leaking secrets." },
+    { path: "/security/service-accounts-and-workload-id", why: "Managing credentials and KMS access without leaking secrets." },
   ],
 };

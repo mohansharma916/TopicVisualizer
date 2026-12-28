@@ -448,6 +448,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/security/firewalls", why: "Understand L3/L4 stateful rules that run before deep packet inspection." },
     { path: "/security/waf-and-bypass-evasion", why: "See how Layer-7 web firewalls inspect decrypted HTTP payloads." },
-    { path: "/security/siem-log-correlation", why: "Correlate IDS/IPS alerts with endpoint and auth logs in a SIEM." },
+    { path: "/security/zero-trust-architecture", why: "Correlate IDS/IPS alerts with endpoint and auth logs in a SIEM." },
   ],
 };

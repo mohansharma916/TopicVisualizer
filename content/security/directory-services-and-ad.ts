@@ -355,7 +355,7 @@ export const lesson: Lesson = {
   ],
   related: [
     { path: "/security/kerberos-and-tickets", why: "See how TGTs, SPNs, and the krbtgt secret work inside Kerberos." },
-    { path: "/security/lateral-movement-and-pth", why: "Follow how harvested NTLM hashes and TGTs move between hosts." },
+    { path: "/security/kerberos-and-tickets", why: "Follow how harvested NTLM hashes and TGTs move between hosts." },
     { path: "/security/least-privilege-and-jit", why: "Replace standing Domain Admin membership with time-bound JIT elevation." },
   ],
 };

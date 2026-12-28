@@ -255,7 +255,7 @@ function run(scenario: Scenario, seqStart: number, isOwn = false) {
     });
   }
 
-  return { steps, exchange };
+  return { steps: steps.map(({ sent: _s, field: _f, ...rest }) => rest) };
 }
 
 export const build: BuildSteps = (values) => {

@@ -130,7 +130,7 @@ const steps: Step[] = [
     counters: counters({ "QoS 0": "1 pkt", "QoS 1": "2 pkts", "QoS 2": "4 pkts" }),
   },
   {
-    title: "Retained flag gives new subscribers instant state",
+    title: "Retained flag gives new clients instant state",
     text: "When soil-1 publishes with RETAIN=1, the broker caches that single latest value per topic. A newly booted Dashboard subscribing to farm/+/temp immediately receives the last reading instead of waiting minutes.",
     scene: mqttScene({
       brokerTone: "done",
@@ -302,7 +302,7 @@ export const lesson: Lesson = {
   intro:
     "MQTT is a lightweight publish-subscribe protocol built for constrained IoT sensors on lossy networks. A central broker decouples publishers from subscribers, shrinks headers to 2 bytes, routes with + and # wildcards, and triggers Last Will alerts on silent disconnects.",
   code: [
-    "header = [Type:4b | Flags:4b][RemainingLen:1..4B]",
+    "hdr = [Type:4b | Flags:4b][RemLen:1..4B]",
     "client -> broker: CONNECT(clientId, keepAlive, LWT)",
     "broker saves LWT topic + payload for ungraceful drop",
     "subscriber -> broker: SUBSCRIBE('farm/+/temp', 'farm/#')",

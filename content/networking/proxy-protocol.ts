@@ -257,7 +257,7 @@ export const lesson: Lesson = {
   code: [
     "l4_lb: cannot inject XFF inside encrypted TLS",
     "on backend_tcp_open:",
-    "  v1: write 'PROXY TCP4 <src> <dst> <sp> <dp>\\r\\n'",
+    "  v1: 'PROXY TCP4 <src> <dst> <sp> <dp>'",
     "  v2: write 12B_sig + ver_cmd + fam + len + addrs",
     "backend: parse PROXY header before first TLS read",
     "  set remote_addr = parsed_src_ip; start TLS()",

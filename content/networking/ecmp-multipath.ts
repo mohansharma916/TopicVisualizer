@@ -227,7 +227,6 @@ export const live: Live<EcmpState> = {
       }
     }
     const loads = perSpine.map((g) => g / 10);
-    const total = perSpine.reduce((a, b) => a + b, 0);
     const title =
       active.length === 0
         ? "All spines are down"

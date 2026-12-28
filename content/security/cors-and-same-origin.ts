@@ -364,6 +364,6 @@ export const lesson: Lesson = {
   related: [
     { path: "/security/cross-site-request-forgery", why: "See how cross-site writes happen even when CORS blocks reading." },
     { path: "/security/cross-site-scripting", why: "Understand why XSS on a whitelisted origin defeats any CORS policy." },
-    { path: "/security/cookie-security-attributes", why: "Pair strict CORS with SameSite, HttpOnly, and Secure cookies." },
+    { path: "/security/sessions", why: "Pair strict CORS with SameSite, HttpOnly, and Secure cookies." },
   ],
 };

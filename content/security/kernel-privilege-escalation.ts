@@ -373,7 +373,7 @@ export const lesson: Lesson = {
   ],
   related: [
     { path: "/security/sandboxing-seccomp-and-apparmor", why: "How seccomp blocks dangerous syscalls before they ever reach buggy kernel paths." },
-    { path: "/security/container-escape-and-namespaces", why: "How a kernel exploit inside a container breaks out to the host." },
+    { path: "/security/sandboxing-seccomp-and-apparmor", why: "How a kernel exploit inside a container breaks out to the host." },
     { path: "/security/aslr-dep-and-stack-canaries", why: "Compare user-space ASLR/NX with kernel-space KASLR/SMEP." },
   ],
 };

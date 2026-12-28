@@ -330,8 +330,8 @@ export const lesson: Lesson = {
     "false positives",
   ],
   related: [
-    { path: "/security/siem-log-correlation", why: "Route canary webhooks into your SIEM for automated triage." },
-    { path: "/security/secrets-sprawl-and-vault", why: "Replace real hardcoded secrets with Vault while leaving only monitored canaries." },
-    { path: "/security/lateral-movement-and-pth", why: "Detect attackers pivoting laterally across internal machines." },
+    { path: "/security/ids-vs-ips-signatures", why: "Route canary webhooks into your SIEM for automated triage." },
+    { path: "/security/service-accounts-and-workload-id", why: "Replace real hardcoded secrets with Vault while leaving only monitored canaries." },
+    { path: "/security/kerberos-and-tickets", why: "Detect attackers pivoting laterally across internal machines." },
   ],
 };

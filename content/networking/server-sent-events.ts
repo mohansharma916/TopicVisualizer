@@ -110,7 +110,7 @@ function run(lastId = 42, retryMs = 3000, custom = false) {
       lines: [4, 5],
       counters: counters({ "Event ID": lastId, "Retry hint": `${retryMs} ms` }),
     },
-    pushEvent(`id:${lastId}`, `SSE id:${lastId} data:tick=102`, [
+    pushEvent(`ev${lastId}`, `SSE id:${lastId} data:tick=102`, [
       `id: ${lastId}`,
       `retry: ${retryMs}`,
       "data: tick=102",
@@ -126,7 +126,7 @@ function run(lastId = 42, retryMs = 3000, custom = false) {
         lines: [4, 5],
         counters: counters({ Comment: ": ping (ignored)", Named: "event: alert" }),
       },
-      pushEvent("alert", "SSE comment + named alert", [
+      pushEvent("alrt", "SSE comment + named alert", [
         ": ping",
         "event: alert",
         `id: ${lastId + 1}`,
@@ -145,7 +145,7 @@ function run(lastId = 42, retryMs = 3000, custom = false) {
       lines: [6],
       counters: counters({ Status: "Socket lost", "Retry timer": `${retryMs} ms` }),
     },
-    pushEvent(`id:${droppedId}`, `Dropped SSE id:${droppedId}`, [`id: ${droppedId}`, "data: tick=104"], true),
+    pushEvent(`ev${droppedId}`, `Dropped SSE id:${droppedId}`, [`id: ${droppedId}`, "data: tick=104"], true),
   );
 
   const resumeId = custom ? lastId : lastId + 1;
@@ -157,12 +157,12 @@ function run(lastId = 42, retryMs = 3000, custom = false) {
       lines: [7, 8],
       counters: counters({ "Last-Event-ID": resumeId, Replayed: `id:${droppedId}` }),
     },
-    sendHttp("phone", "RECON", "GET /events HTTP/1.1", {
+    sendHttp("phone", "GET", "GET /events HTTP/1.1", {
       Host: HOST,
       Accept: "text/event-stream",
       "Last-Event-ID": String(resumeId),
     }),
-    pushEvent(`id:${droppedId}`, `Replayed id:${droppedId}`, [`id: ${droppedId}`, "data: tick=104"]),
+    pushEvent(`ev${droppedId}`, `Replayed id:${droppedId}`, [`id: ${droppedId}`, "data: tick=104"]),
   );
 
   if (!custom) {

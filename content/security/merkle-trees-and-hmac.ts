@@ -351,7 +351,7 @@ def verify(key: bytes, msg: bytes, tag: bytes) -> bool:
   ],
   keywords: ["hmac", "length extension", "merkle tree", "inclusion proof", "audit log", "constant time", "sha-256"],
   related: [
-    { path: "/security/webhook-signature-verification", why: "Apply HMAC + timestamps to authenticate incoming webhooks safely." },
+    { path: "/security/digital-signatures", why: "Apply HMAC + timestamps to authenticate incoming webhooks safely." },
     { path: "/security/digital-signatures", why: "Compare symmetric HMAC secrets with public-key signatures." },
     { path: "/security/supply-chain-attacks", why: "How transparency logs verify artifact integrity." },
   ],

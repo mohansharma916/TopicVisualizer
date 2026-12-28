@@ -395,7 +395,7 @@ export const lesson: Lesson = {
   keywords: ["Kerberos", "KDC", "TGT", "Golden Ticket", "krbtgt", "TGS-REQ", "Active Directory"],
   related: [
     { path: "/security/directory-services-and-ad", why: "Understand Active Directory domains, Tier-0 assets, and DCSync." },
-    { path: "/security/lateral-movement-and-pth", why: "See how attackers pivot using harvested hashes and tickets." },
+    { path: "/security/zero-trust-architecture", why: "See how attackers pivot using harvested hashes and tickets." },
     { path: "/security/symmetric-aes-gcm", why: "Explore the symmetric cryptography that seals tickets." },
   ],
 };

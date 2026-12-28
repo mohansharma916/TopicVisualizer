@@ -277,7 +277,7 @@ function run(intervalMs: number, meshTtl: number, isOwn = false) {
     });
   }
 
-  return { steps, exchange };
+  return { steps: steps.map(({ sent: _s, field: _f, ...rest }) => rest) };
 }
 
 export const build: BuildSteps = ({ intervalMs, meshTtl }) => {
@@ -288,7 +288,7 @@ export const build: BuildSteps = ({ intervalMs, meshTtl }) => {
   return run(interval, ttl, true);
 };
 
-const { steps, exchange } = run(30, 3);
+const { steps } = run(30, 3);
 
 export const lesson: Lesson = {
   subject: "networking",
@@ -310,7 +310,6 @@ export const lesson: Lesson = {
     "relay: if seq unseen && ttl > 1 -> rebroadcast",
   ],
   steps,
-  exchange,
   input: [
     { name: "intervalMs", label: "Connection interval (ms, 10 to 4000)", value: "30" },
     { name: "meshTtl", label: "BLE Mesh TTL (1 to 127)", value: "3" },

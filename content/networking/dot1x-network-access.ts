@@ -97,7 +97,7 @@ function drawScene({
   );
 }
 
-function buildScenario(identity: string, vlan: number, accept: boolean): { steps: Step[]; exchange: Exchange } {
+function buildScenario(identity: string, vlan: number, accept: boolean): { steps: Step[] } {
   const hosts = [
     { id: "supplicant", name: "Supplicant" },
     { id: "switch", name: "Switch (Authenticator)" },
@@ -381,7 +381,7 @@ function buildScenario(identity: string, vlan: number, accept: boolean): { steps
     );
   }
 
-  return { steps, exchange: { hosts, packets } };
+  return { steps: steps.map(({ sent: _s, field: _f, ...rest }) => rest) };
 }
 
 const initial = buildScenario("alice@corp", 20, true);
@@ -416,7 +416,6 @@ export const lesson: Lesson = {
     "port.state = AUTHORIZED // allow data",
   ],
   steps: initial.steps,
-  exchange: initial.exchange,
   input: [
     { name: "identity", label: "Supplicant identity", value: "alice@corp" },
     { name: "vlan", label: "Assigned VLAN ID (1-4094)", value: "20" },

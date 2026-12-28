@@ -51,12 +51,12 @@ const exchange: Exchange = {
     { id: "app", name: "SaaS Mailbox" },
   ],
   packets: [
-    makePacket(1, "victim", "proxy", 0, "POST /login", "POST /login HTTP/1.1", { Host: "login-corp.co" }, "user=alice&pass=Summer24!"),
-    makePacket(2, "proxy", "idp", 25, "Relay login", "POST /login HTTP/1.1", { Host: "idp.corp.com" }, "user=alice&pass=Summer24!"),
-    makePacket(3, "victim", "proxy", 60, "POST /otp", "POST /mfa HTTP/1.1", { Host: "login-corp.co" }, "otp=492817"),
-    makePacket(4, "proxy", "idp", 85, "Relay OTP", "POST /mfa HTTP/1.1", { Host: "idp.corp.com" }, "otp=492817"),
-    makePacket(5, "idp", "proxy", 115, "Set-Cookie!", "HTTP/1.1 302 Found", { "Set-Cookie": "sid=live_9f2a; HttpOnly; Secure" }),
-    makePacket(6, "proxy", "app", 150, "GET /mail", "GET /mail HTTP/1.1", { Host: "mail.corp.com", Cookie: "sid=live_9f2a" }),
+    makePacket(1, "victim", "proxy", 0, "LOGN", "POST /login HTTP/1.1", { Host: "login-corp.co" }, "user=alice&pass=Summer24!"),
+    makePacket(2, "proxy", "idp", 25, "RLY1", "POST /login HTTP/1.1", { Host: "idp.corp.com" }, "user=alice&pass=Summer24!"),
+    makePacket(3, "victim", "proxy", 60, "OTP", "POST /mfa HTTP/1.1", { Host: "login-corp.co" }, "otp=492817"),
+    makePacket(4, "proxy", "idp", 85, "RLY2", "POST /mfa HTTP/1.1", { Host: "idp.corp.com" }, "otp=492817"),
+    makePacket(5, "idp", "proxy", 115, "COOK", "HTTP/1.1 302 Found", { "Set-Cookie": "sid=live_9f2a; HttpOnly; Secure" }),
+    makePacket(6, "proxy", "app", 150, "MAIL", "GET /mail HTTP/1.1", { Host: "mail.corp.com", Cookie: "sid=live_9f2a" }),
   ],
 };
 

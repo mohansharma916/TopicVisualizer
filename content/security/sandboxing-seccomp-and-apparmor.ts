@@ -413,7 +413,7 @@ export const lesson: Lesson = {
   ],
   related: [
     { path: "/security/kernel-privilege-escalation", why: "Why blocking unneeded syscalls stops exploits from reaching Ring 0 driver bugs." },
-    { path: "/security/container-escape-and-namespaces", why: "How namespaces, cgroups, seccomp, and AppArmor isolate containers." },
+    { path: "/security/zero-trust-architecture", why: "How namespaces, cgroups, seccomp, and AppArmor isolate containers." },
     { path: "/security/least-privilege-and-jit", why: "Applying least privilege to OS processes just like cloud identities." },
   ],
 };
