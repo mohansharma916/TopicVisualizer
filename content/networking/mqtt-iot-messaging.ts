@@ -303,9 +303,9 @@ export const lesson: Lesson = {
     "MQTT is a lightweight publish-subscribe protocol built for constrained IoT sensors on lossy networks. A central broker decouples publishers from subscribers, shrinks headers to 2 bytes, routes with + and # wildcards, and triggers Last Will alerts on silent disconnects.",
   code: [
     "hdr = [Type:4b | Flags:4b][RemLen:1..4B]",
-    "client -> broker: CONNECT(clientId, keepAlive, LWT)",
-    "broker saves LWT topic + payload for ungraceful drop",
-    "subscriber -> broker: SUBSCRIBE('farm/+/temp', 'farm/#')",
+    "client -> broker: CONNECT(id, keepAlive, LWT)",
+    "broker saves LWT topic + payload on drop",
+    "sub -> broker: SUBSCRIBE('farm/+/temp','#')",
     "broker matches published topics against + and #",
     "QoS 0: PUB | QoS 1: PUB+PUBACK (at least once)",
     "QoS 2: PUB -> PUBREC -> PUBREL -> PUBCOMP (once)",

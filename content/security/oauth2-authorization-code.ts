@@ -418,6 +418,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ "Code reuse": "Revoke tokens", Redirect: "Exact match", PKCE: "Required (OAuth 2.1)" }),
+    sent: 7,
   },
   {
     title: "The whole idea",

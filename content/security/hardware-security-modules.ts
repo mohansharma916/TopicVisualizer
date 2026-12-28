@@ -347,7 +347,7 @@ export const lesson: Lesson = {
   ],
   related: [
     { path: "/security/envelope-encryption-kms", why: "See how cloud KMS uses HSM-backed master keys to wrap data encryption keys." },
-    { path: "/security/trusted-execution-environments", why: "Follow the UEFI-to-kernel boot measurements recorded in TPM PCRs." },
-    { path: "/security/side-channel-timing-and-spectre", why: "Explore physical voltage and clock glitch attacks that tamper meshes defend against." },
+    { path: "/security/kernel-privilege-escalation", why: "Understand why hardware key isolation matters when attackers gain OS kernel privilege." },
+    { path: "/security/aslr-dep-and-stack-canaries", why: "See how hardware NX/DEP and ASLR complement HSM/TPM isolation." },
   ],
 };

@@ -153,7 +153,7 @@ function run(lastId = 42, retryMs = 3000, custom = false) {
     {
       title: `Auto-reconnect with Last-Event-ID: ${resumeId}`,
       text: `After waiting ${retryMs} ms, EventSource automatically opens a new GET /events including the header Last-Event-ID: ${resumeId}. The server replays missed event ${droppedId} immediately.`,
-      field: "Last-Event-ID",
+      field: "Event block",
       lines: [7, 8],
       counters: counters({ "Last-Event-ID": resumeId, Replayed: `id:${droppedId}` }),
     },

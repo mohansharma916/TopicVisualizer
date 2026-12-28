@@ -112,6 +112,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ Prompts: "38 sent", Defense: "None (Approve/Deny)" }),
+    sent: 0,
     lines: [0],
   },
   {
@@ -129,6 +130,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ "Blind push": "Blocked", "Next threat": "AiTM proxy" }),
+    sent: 0,
   },
   {
     title: "AiTM proxy sits in the middle",
@@ -214,6 +216,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ Origin: "login-corp.co", "Key RP ID": "idp.corp.com" }),
+    sent: 6,
     lines: [3, 4],
   },
   {
@@ -230,6 +233,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ Result: "403 Rejected", Cookie: "Never issued" }),
+    sent: 6,
     lines: [5, 6],
   },
   {
@@ -239,6 +243,7 @@ const steps: Step[] = [
       green: ["victim", "idp", "app"],
       pkt: { id: "fin1", host: "idp", from: "victim", text: "Direct FIDO2", tone: "done" },
     }),
+    sent: 6,
   },
 ];
 

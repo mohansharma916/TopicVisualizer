@@ -158,6 +158,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ Type: "Bearer", Thief: "200 OK (Cash)" }),
+    sent: 0,
   },
   {
     title: "Why PKCE alone cannot stop token theft",
@@ -173,6 +174,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ PKCE: " Protects /token", "After issue": "Still Bearer" }),
+    sent: 0,
   },
   {
     title: "Client creates a non-exportable keypair",
@@ -187,6 +189,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ Alg: "ES256 (P-256)", "Private key": "Never leaves client" }),
+    sent: 0,
     lines: [0],
   },
   {
@@ -206,7 +209,7 @@ const steps: Step[] = [
     }),
     counters: counters({ token_type: "DPoP", "cnf.jkt": "SHA256(jwk)" }),
     sent: 2,
-    field: "DPoP",
+    field: "Body",
     lines: [1, 2],
   },
   {
@@ -276,6 +279,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ "jti cache": "Blocks replay", Nonce: "Fresh challenge" }),
+    sent: 6,
     lines: [6],
   },
   {
@@ -285,6 +289,7 @@ const steps: Step[] = [
       green: ["client", "auth", "api"],
       pkt: { id: "fin1", host: "api", from: "client", text: "Sender-Bound", tone: "done" },
     }),
+    sent: 6,
   },
 ];
 

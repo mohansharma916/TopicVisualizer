@@ -225,6 +225,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ Entropy: "32 bits (TXID+Port)", "On-path": "Vulnerable" }),
+    sent: 5,
     lines: [4],
   },
   {
@@ -240,6 +241,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ "DNSSEC record": "RRSIG + DNSKEY", Forgery: "Fails verify" }),
+    sent: 5,
     lines: [5],
   },
   {
@@ -256,6 +258,7 @@ const steps: Step[] = [
       ],
     }),
     counters: counters({ Forged: "SERVFAIL (rejected)", Trust: "Root -> TLD -> Zone" }),
+    sent: 5,
     lines: [6, 7],
   },
   {
@@ -265,6 +268,7 @@ const steps: Step[] = [
       green: ["client", "resolver", "auth"],
       pkt: { id: "d9", host: "resolver", from: "attacker", text: "Rejected", lost: true },
     }),
+    sent: 5,
   },
 ];
 

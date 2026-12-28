@@ -338,7 +338,7 @@ export const lesson: Lesson = {
     "sort candidate pairs: host > srflx > relay",
     "send simultaneous STUN checks to punch NATs",
     "if symmetric NAT breaks srflx: check fails",
-    "promote TURN relay pair for 100% media reachability",
+    "promote TURN relay pair for 100% reachability",
   ],
   steps,
   live: true,

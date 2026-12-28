@@ -310,7 +310,7 @@ function buildScenario(mode: Mode, smuggledPrefix: string): { steps: Step[]; exc
         counters: counters({ Hijacked: "Victim request", Executed: prefix }),
         lines: [3],
         sent: 5,
-        field: "Request line",
+        field: "Status line",
       },
     ],
   };
