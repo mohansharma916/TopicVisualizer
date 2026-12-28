@@ -172,7 +172,7 @@ function run(mode: "socks5" | "connect" | "both", host: string, port: number, is
     });
   }
 
-  const t0 = mode === "both" ? 72 : 28;
+  const t0 = mode === "both" ? 72 : mode === "socks5" ? 44 : 28;
   step(
     {
       title: "End-to-end TLS ClientHello passes untouched",
