@@ -771,4 +771,154 @@ send_mail(mail.sender, reply["text"])`,
       },
     ],
   },
+  {
+    subject: "aws",
+    seoTitle: "AWS Practice: Questions and Challenges",
+    description:
+      "Test yourself on AWS Regions and zones, IAM policies, VPC networks, S3, Auto Scaling and Lambda. Quick questions with reasons, and three tasks.",
+    intro: "Twelve quick questions, then three tasks: find out why a server cannot be reached, repair a dangerous policy, and choose the parts for a small shop.",
+    questions: [
+      {
+        ask: "You need 4 servers at the busiest hour, and run in two zones. How many do you start to survive the loss of a zone?",
+        options: ["4", "6", "8"],
+        answer: 2,
+        why: "The zone that is left must carry everything alone, so it needs 4. That makes 8 in all. With three zones, 6 would do.",
+        lesson: "/aws/regions-and-zones",
+      },
+      {
+        ask: "Your customers are in India, and the law says that their data must stay there. What do you choose first?",
+        options: ["The Region", "The zone", "The size of the server"],
+        answer: 0,
+        why: "The Region decides in which country the data lies. Zones are only parts of it.",
+        lesson: "/aws/regions-and-zones",
+      },
+      {
+        ask: "A user has no policy at all. What may this user do?",
+        options: ["Read everything", "Nothing", "Whatever nobody has forbidden"],
+        answer: 1,
+        why: "IAM says no unless something says yes. A missing rule is a no.",
+        lesson: "/aws/iam",
+      },
+      {
+        ask: "A program on an EC2 server must read a bucket. How does it get its rights?",
+        options: ["With your own key in the code", "With the root user's password", "With a role for the server"],
+        answer: 2,
+        why: "With a role, AWS hands the server keys that run out by themselves. There is nothing in the code that could be stolen.",
+        lesson: "/aws/iam",
+      },
+      {
+        ask: "What makes a subnet private?",
+        options: ["It has no route to an internet gateway", "It holds a database", "Its name is “private”"],
+        answer: 0,
+        why: "Only the route table counts. What stands in the subnet, and what it is called, change nothing.",
+        lesson: "/aws/vpc",
+      },
+      {
+        ask: "A server in a private subnet must download updates. What does it need?",
+        options: ["A public address", "A NAT gateway", "An open port 443 for everybody"],
+        answer: 1,
+        why: "The NAT gateway asks in its place and brings back the answer. Nobody outside can start a connection to the server.",
+        lesson: "/aws/vpc",
+      },
+      {
+        ask: "In a bucket with versioning, somebody deletes a file. How do you get it back?",
+        options: ["Remove the delete marker", "Ask AWS for a backup", "It is gone"],
+        answer: 0,
+        why: "The delete only put a marker on top. Without it, the newest version is there again.",
+        lesson: "/aws/s3",
+      },
+      {
+        ask: "Bills must be kept for seven years, and nobody reads them. Which class of S3 fits?",
+        options: ["Standard", "Express One Zone", "Glacier Deep Archive"],
+        answer: 2,
+        why: "It is the cheapest for storing. Fetching something takes hours, which does no harm here.",
+        lesson: "/aws/s3",
+      },
+      {
+        ask: "Three servers are 80% busy, and the goal is 60%. How many does the group want?",
+        options: ["3", "4", "5"],
+        answer: 1,
+        why: "3 × 80 ÷ 60 is exactly 4.",
+        lesson: "/aws/auto-scaling",
+      },
+      {
+        ask: "Your servers need five minutes to get ready, and every Friday at six the crowd comes within one minute. What helps?",
+        options: ["A goal of 95%", "Starting servers by the clock, before six", "A smaller highest number"],
+        answer: 1,
+        why: "Auto Scaling reacts when it is already full. If you know when the crowd comes, be ready before.",
+        lesson: "/aws/auto-scaling",
+      },
+      {
+        ask: "A function takes 200 ms and gets 50 requests a second. About how many environments are busy at once?",
+        options: ["10", "50", "250"],
+        answer: 0,
+        why: "50 × 0.2 seconds is 10.",
+        lesson: "/aws/lambda",
+      },
+      {
+        ask: "Where do you open the connection to the database in a Lambda function?",
+        options: ["At the start of the handler", "In a file in /tmp", "Outside the handler"],
+        answer: 2,
+        why: "What is outside runs once for each environment. All warm calls then use the same connection.",
+        lesson: "/aws/lambda",
+      },
+    ],
+    challenges: [
+      {
+        title: "Nobody can reach the server",
+        task: "You start a web server in a new subnet of your VPC. The program runs, but the browser waits for ever. In which order do you look?",
+        solution: [
+          "The address: does the server have a public address? Without one, the internet gateway cannot pass anything on.",
+          "The route: does the route table of this subnet have a line 0.0.0.0/0 that leads to the internet gateway? And is this table really the one of this subnet?",
+          "The guard: does the security group allow port 443, or 80, from everybody?",
+          "The network ACL of the subnet, if somebody has changed it. It must also let the answers out.",
+          "The program: does it listen on all addresses, or only on 127.0.0.1? Waiting for ever usually means that a packet was dropped on the way. “Connection refused” means that the server was reached, but nothing listens on that port.",
+        ],
+        lesson: "/aws/vpc",
+      },
+      {
+        title: "Repair this policy",
+        task: "This policy belongs to a program that makes photos small. It reads from the bucket shop-files, folder photos, and writes into the bucket shop-small. What is wrong, and what would you write?",
+        given: `{
+  "Version": "2012-10-17",
+  "Statement": [
+    { "Effect": "Allow", "Action": "*", "Resource": "*" }
+  ]
+}`,
+        solution: [
+          "The program may do everything in the whole account: read all bills, delete every bucket, make new users. If somebody finds a hole in it, all of that is theirs.",
+          "It needs two things: read photos, and write small ones. So it gets two statements, each with one action and one place.",
+          "It needs no Deny. What is not allowed is forbidden anyway.",
+        ],
+        code: `{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::shop-files/photos/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::shop-small/*"
+    }
+  ]
+}`,
+        lesson: "/aws/iam",
+      },
+      {
+        title: "A small shop on AWS",
+        task: "A shop has a website with a steady flow of customers, a database, product photos, and one job each night that writes a report in two minutes. Which parts do you choose, and where do they stand?",
+        solution: [
+          "The website: an Auto Scaling group with at least two servers in two zones, and a load balancer in front. Only the balancer stands in the public subnets.",
+          "The database: in private subnets, with a standby in a second zone. Its security group lets in only the web servers.",
+          "The photos: in S3, with versioning. The bucket stays private, and visitors get the photos through CloudFront.",
+          "The report: a Lambda function that the clock starts. Two minutes are far below the limit, and it costs nothing for the rest of the day.",
+          "Each part gets a role of its own, with only what it needs. For a shop with ten visitors a day, this is too much: one small server and good backups are an honest answer, too.",
+        ],
+        lesson: "/aws/regions-and-zones",
+      },
+    ],
+  },
 ];

@@ -15,7 +15,7 @@ export const extras: Kind[] = [
     title: "Practice",
     seoTitle: "Practice Questions for Algorithms, Systems and Networks",
     description:
-      "Short questions on algorithms, system design, protocols, electronics, security and AI. Answer one, see why, and go back to the lesson.",
+      "Short questions on algorithms, system design, protocols, electronics, security, AI and AWS. Answer one, see why, and go back to the lesson.",
     intro: "Check what stayed with you. Every question tells you why its answer is right, and which lesson shows it.",
     links: practices.map((practice) => ({ ...practice, path: practicePath(practice), title: `${subjects[practice.subject]} practice` })),
   },

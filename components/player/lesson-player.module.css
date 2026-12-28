@@ -72,6 +72,10 @@
   --accent: var(--ai);
 }
 
+.player[data-subject="aws"] {
+  --accent: var(--aws);
+}
+
 /* Buttons are painted blocks: they have a side, and go down when pressed. */
 .player button {
   --side: var(--line);

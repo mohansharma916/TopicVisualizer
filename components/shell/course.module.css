@@ -70,6 +70,10 @@
   --accent: var(--ai);
 }
 
+.folder[data-subject="aws"] {
+  --accent: var(--aws);
+}
+
 .folder summary {
   display: flex;
   align-items: center;

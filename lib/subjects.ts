@@ -46,4 +46,11 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
     intro:
       "An LLM writes texts, answers questions and runs tools, and it is easy to believe that it thinks like us. These lessons open it up: what it reads, how it picks each word, how you give it facts and tools, and how you find out where it goes wrong. New to this? Take them in order.",
   },
+  aws: {
+    seoTitle: "Learn AWS Visually, Step by Step",
+    description:
+      "Free animated lessons on AWS basics: Regions and zones, IAM, VPC, S3, EC2 Auto Scaling and Lambda. See each part work, and try your own numbers.",
+    intro:
+      "Amazon Web Services rents out computers, storage and networks over the internet. Its parts have short names and long manuals. These lessons show what the most used ones do, why they exist, and where they bite. You need no AWS account for them. New to this? Take them in order.",
+  },
 };

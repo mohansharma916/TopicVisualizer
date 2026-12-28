@@ -5,7 +5,7 @@
 
 .lands {
   position: relative;
-  aspect-ratio: 1 / 1.45;
+  aspect-ratio: 1 / 1.665;
   max-width: 36rem;
   margin: 0 auto;
   padding: 0;
@@ -29,23 +29,27 @@
 }
 
 .lands li:nth-child(2) {
-  top: 14.8%;
+  top: 12.9%;
 }
 
 .lands li:nth-child(3) {
-  top: 29.6%;
+  top: 25.8%;
 }
 
 .lands li:nth-child(4) {
-  top: 44.4%;
+  top: 38.7%;
 }
 
 .lands li:nth-child(5) {
-  top: 59.2%;
+  top: 51.6%;
 }
 
 .lands li:nth-child(6) {
-  top: 74%;
+  top: 64.5%;
+}
+
+.lands li:nth-child(7) {
+  top: 77.4%;
 }
 
 /* The box of a land covers corners of its neighbours, so only what is drawn can be pointed at. */
@@ -172,7 +176,7 @@
 
 @media (min-width: 1280px) {
   .lands {
-    aspect-ratio: 1320 / 520;
+    aspect-ratio: 1320 / 650;
     max-width: none;
   }
 
@@ -192,22 +196,27 @@
 
   .lands li:nth-child(3) {
     left: 17.05%;
-    top: 25%;
+    top: 20%;
   }
 
   .lands li:nth-child(4) {
     left: 51.14%;
-    top: 25%;
+    top: 20%;
   }
 
   .lands li:nth-child(5) {
     left: 34.09%;
-    top: 50%;
+    top: 40%;
   }
 
   .lands li:nth-child(6) {
     left: 0;
-    top: 50%;
+    top: 40%;
+  }
+
+  .lands li:nth-child(7) {
+    left: 17.05%;
+    top: 60%;
   }
 
   .sign {

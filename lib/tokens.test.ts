@@ -22,7 +22,7 @@ function contrast(a: string, b: string) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-const readable = ["text", "text-muted", "algorithms", "system-design", "protocols", "electronics", "security", "ai"];
+const readable = ["text", "text-muted", "algorithms", "system-design", "protocols", "electronics", "security", "ai", "aws"];
 
 test.each(readable)("%s is readable on every background in both themes", (name) => {
   for (const background of ["bg", "surface"]) {

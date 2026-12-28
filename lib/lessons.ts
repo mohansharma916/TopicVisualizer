@@ -63,6 +63,12 @@ import { lesson as topologicalSort } from "@/content/algorithms/topological-sort
 import { lesson as trie } from "@/content/algorithms/trie";
 import { lesson as twoPointers } from "@/content/algorithms/two-pointers";
 import { lesson as unionFind } from "@/content/algorithms/union-find";
+import { lesson as autoScaling } from "@/content/aws/auto-scaling";
+import { lesson as iam } from "@/content/aws/iam";
+import { lesson as lambda } from "@/content/aws/lambda";
+import { lesson as regionsAndZones } from "@/content/aws/regions-and-zones";
+import { lesson as s3 } from "@/content/aws/s3";
+import { lesson as vpc } from "@/content/aws/vpc";
 import { lesson as capacitorCharging } from "@/content/electronics/capacitor-charging";
 import { lesson as closedLoop } from "@/content/electronics/closed-loop";
 import { lesson as ledAndResistor } from "@/content/electronics/led-and-resistor";
@@ -255,6 +261,12 @@ export const lessons: Lesson[] = [
   testingAiAnswers,
   llmAsAJudge,
   promptInjection,
+  regionsAndZones,
+  iam,
+  vpc,
+  s3,
+  autoScaling,
+  lambda,
 ];
 
 export const findLesson = (subject: string, slug: string) =>

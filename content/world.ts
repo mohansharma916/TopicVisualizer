@@ -1,6 +1,7 @@
 import type { Subject } from "@/lib/lesson";
 import type { Block, Entity, Scene, Tone } from "@/lib/scene";
 import { big } from "./ai";
+import { bucket } from "./aws";
 import { part, wire } from "./circuits";
 import { line } from "./kit";
 import { leftOf, machine, message, type Place } from "./machines";
@@ -85,6 +86,12 @@ const writing = (words: string[], picked?: string) =>
   );
 const words = ["the", "cat", "sat", "on"];
 
+/** A photo reaches a bucket, which wakes a function. */
+const cloud = (tone: Tone | undefined, ...messages: Entity[]) =>
+  land(...machine("phone", "phone", [-4.6, 0.6]), ...bucket("bucket", [-0.4, 0.6]), ...big("lambda", [3.4, 0.6], "Lambda", { tone, height: 0.7 }), line("phone", "bucket"), line("bucket", "lambda"), ...messages);
+const photo = (host: string, from: string) => note("photo", host === "bucket" ? [-1.6, 4.4] : [2.4, 4.6], "cat.jpg", { host, from, tone: "active" });
+const small = note("small", [-1.6, 4.4], "small.jpg", { host: "bucket", from: "lambda", tone: "done" });
+
 export type Story = { caption: string; /** The last scene is the one a land rests at. */ scenes: Scene[] };
 
 /** What happens on each subject's land on the home page. */
@@ -117,5 +124,9 @@ export const world: Record<Subject, Story> = {
   ai: {
     caption: "An LLM picks one word, adds it to the text, and starts again.",
     scenes: [writing(words), writing(words, "the"), writing([...words, "the"], "mat"), writing([...words, "the", "mat"])],
+  },
+  aws: {
+    caption: "A photo lands in a bucket. A function wakes up, makes it small, and is gone.",
+    scenes: [cloud("muted"), cloud("muted", photo("bucket", "phone")), cloud("active", photo("lambda", "bucket")), cloud("muted", small)],
   },
 };
