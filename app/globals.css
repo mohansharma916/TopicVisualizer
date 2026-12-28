@@ -12,7 +12,7 @@
 
   --algorithms: light-dark(#99301d, #ff9f8a);
   --system-design: light-dark(#1d5f33, #7fd49a);
-  --protocols: light-dark(#1f45ad, #a5c0ff);
+  --networking: light-dark(#1f45ad, #a5c0ff);
   --electronics: light-dark(#6f4300, #ffd04a);
   --security: light-dark(#7a1f77, #f0a6ec);
   --ai: light-dark(#0b5560, #74dbe6);
@@ -79,7 +79,7 @@ pre {
 }
 
 :focus-visible {
-  outline: 2px solid var(--protocols);
+  outline: 2px solid var(--networking);
   outline-offset: 2px;
 }
 
