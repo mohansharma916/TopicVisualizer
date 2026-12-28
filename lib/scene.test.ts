@@ -10,6 +10,13 @@ const pose = (p: Partial<Pose>): Pose => ({ x: 0, y: 0, z: 0, w: 1, d: 1, h: 1, 
 const row: Scene = { entities: [block("a", 0), block("b", 2), block("c", 4)] };
 const swapped: Scene = { entities: [block("a", 4), block("b", 2), block("c", 0)] };
 
+test("the camera leaves room for a long name at the edge", () => {
+  const edge = frameScene(row);
+  const named = frameScene({ entities: [...row.entities, { kind: "label", id: "name", at: [4.5, 0.5], text: "a rather long name" }] });
+  expect(named.x + named.w).toBeGreaterThan(edge.x + edge.w + 50);
+  expect(named.x).toBe(edge.x);
+});
+
 describe("draw order", () => {
   test("nearer blocks come last", () => {
     const poses = new Map([["near", pose({ x: 2 })], ["far", pose({})], ["above", pose({ z: 1 })]]);

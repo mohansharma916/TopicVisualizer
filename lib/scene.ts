@@ -313,6 +313,9 @@ export function drawOrder(ids: string[], poses: Poses): string[] {
 
 const HEADROOM = 2.4;
 const PADDING = 36;
+/** Half the width of a letter in a name on a phone, where names are largest, and half the width of a meter. */
+const HALF_LETTER = 6.8;
+const HALF_METER = 50;
 
 /** The camera view for a scene. Depends on floor positions, so it stays still while blocks rise and sink. */
 export function frameScene(scene: Scene): View {
@@ -324,7 +327,15 @@ export function frameScene(scene: Scene): View {
     const top = Math.max(HEADROOM, p.z + p.h);
     return [project(p.x, p.y, top), project(p.x + p.w, p.y), project(p.x, p.y + p.d), project(p.x + p.w, p.y + p.d)];
   });
-  const xs = corners.map((c) => c.x);
+  // Names and meters are wider than the point they stand on. The padding already holds most of them.
+  const ends = framed.flatMap((entity) => {
+    if (entity.kind !== "label" && entity.kind !== "meter") return [];
+    const p = poses.get(entity.id)!;
+    const middle = project(p.x, p.y, p.z).x;
+    const beyond = (entity.kind === "label" ? entity.text.length * HALF_LETTER : HALF_METER) + 8 - PADDING;
+    return beyond > 0 ? [middle - beyond, middle + beyond] : [];
+  });
+  const xs = [...corners.map((c) => c.x), ...ends];
   const ys = corners.map((c) => c.y);
   const [x, y] = [Math.min(...xs) - PADDING, Math.min(...ys) - PADDING];
   return { x, y, w: Math.max(...xs) + PADDING - x, h: Math.max(...ys) + PADDING - y };
