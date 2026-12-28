@@ -109,7 +109,7 @@ export const world: Record<Subject, Story> = {
     caption: "A load balancer shares out requests, so no server gets them all.",
     scenes: [shared(0, true), shared(1, true), shared(2, true), shared(3, false)],
   },
-  protocols: {
+  networking: {
     caption: "A phone and a server greet each other before they send anything else.",
     scenes: [talk(), talk(hello), talk(hello, answer), talk(hello, answer, note("ack", [4.8, 2.6], "ACK", { host: "server", from: "phone", tone: "active" }))],
   },

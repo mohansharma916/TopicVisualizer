@@ -172,6 +172,6 @@ export const lesson: Lesson = {
   keywords: ["signature", "rsa", "certificate", "code signing", "integrity", "private key", "hash", "passkey", "update"],
   related: [
     { path: "/security/public-key-encryption", why: "The same pair of keys, used to keep a secret." },
-    { path: "/protocols/tls", why: "Where a server signs to prove that it is the right one." },
+    { path: "/networking/tls", why: "Where a server signs to prove that it is the right one." },
   ],
 };

@@ -15,7 +15,7 @@ export const extras: Kind[] = [
     title: "Practice",
     seoTitle: "Practice Questions for Algorithms, Systems and Networks",
     description:
-      "Short questions on algorithms, system design, protocols, electronics, security, AI and AWS. Answer one, see why, and go back to the lesson.",
+      "Short questions on algorithms, system design, networking, electronics, security, AI and AWS. Answer one, see why, and go back to the lesson.",
     intro: "Check what stayed with you. Every question tells you why its answer is right, and which lesson shows it.",
     links: practices.map((practice) => ({ ...practice, path: practicePath(practice), title: `${subjects[practice.subject]} practice` })),
   },
@@ -31,7 +31,7 @@ export const extras: Kind[] = [
     path: "/cheatsheets",
     title: "Cheat sheets",
     seoTitle: "Cheat Sheets for Algorithms, Systems and Electronics",
-    description: "One-page tables to look things up in, for algorithms, system design, protocols, electronics and security. Free, and easy to print.",
+    description: "One-page tables to look things up in, for algorithms, system design, networking, electronics and security. Free, and easy to print.",
     intro: "One page each, for looking things up. They print well too.",
     links: cheatSheets.map(sheetLink),
   },

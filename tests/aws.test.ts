@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { shareOf, wanted } from "@/content/aws/auto-scaling";
+import { deploy, limits } from "@/content/aws/ecs";
 import { decide, fits } from "@/content/aws/iam";
 import { LIMIT, atOnce, serve } from "@/content/aws/lambda";
 import { spread, toSurvive } from "@/content/aws/regions-and-zones";
@@ -77,4 +78,22 @@ test("Lambda uses a free environment again, and makes one for each request at th
   // Requests that arrive evenly need as many environments as the formula says.
   const evenly = serve(Array.from({ length: 1000 }, (_, i) => i * 10), 500);
   expect(new Set(evenly.map(({ environment }) => environment)).size).toBe(atOnce(100, 500));
+});
+
+test("a rolling deployment stays inside its limits, and ends or says that it cannot", () => {
+  // The examples of the AWS documentation.
+  expect([limits(4, 50, 200), limits(2, 75, 200), limits(3, 100, 125)]).toEqual([{ fewest: 2, most: 8 }, { fewest: 2, most: 4 }, { fewest: 3, most: 3 }]);
+  expect(deploy(3, 100, 125)).toEqual({ moves: [], isStuck: true });
+  expect(deploy(3, 100, 200).moves).toEqual([{ start: 3, stop: 0, old: 3, fresh: 3 }, { start: 0, stop: 3, old: 0, fresh: 3 }]);
+  for (let tasks = 1; tasks <= 4; tasks++) {
+    for (let minimum = 0; minimum <= 100; minimum += 5) {
+      for (let maximum = 100; maximum <= 200; maximum += 5) {
+        const { fewest, most } = limits(tasks, minimum, maximum);
+        const { moves, isStuck } = deploy(tasks, minimum, maximum);
+        expect(isStuck).toBe(fewest === tasks && most === tasks);
+        for (const { old, fresh } of moves) expect(old + fresh >= fewest && old + fresh <= most).toBe(true);
+        if (!isStuck) expect(moves.at(-1)).toMatchObject({ old: 0, fresh: tasks });
+      }
+    }
+  }
 });

@@ -3,15 +3,15 @@ import type { CheatSheet } from "./cheatsheets";
 export const comparisons: CheatSheet[] = [
   {
     slug: "tcp-vs-udp",
-    subject: "protocols",
+    subject: "networking",
     title: "TCP vs UDP",
     seoTitle: "TCP vs UDP: The Difference, Shown Packet by Packet",
     description:
       "TCP makes sure that everything arrives, in order. UDP just sends. Compare speed, headers and uses side by side, and watch both lose a packet.",
     intro:
       "TCP numbers every byte and sends again what got lost. UDP sends each packet once and forgets it. Use TCP when nothing may be missing, and UDP when late is worse than lost.",
-    cover: "/protocols/tcp",
-    compared: ["/protocols/tcp", "/protocols/udp"],
+    cover: "/networking/tcp",
+    compared: ["/networking/tcp", "/networking/udp"],
     tables: [
       {
         title: "Side by side",
@@ -40,15 +40,15 @@ export const comparisons: CheatSheet[] = [
   },
   {
     slug: "http-vs-https",
-    subject: "protocols",
+    subject: "networking",
     title: "HTTP vs HTTPS",
     seoTitle: "HTTP vs HTTPS: What the S Really Protects",
     description:
       "HTTPS is HTTP inside an encrypted connection. See side by side what others on the network can read, what it costs, and what it does not protect.",
     intro:
       "HTTPS is the same HTTP, sent through an encrypted connection called TLS. With plain HTTP, everyone on the way can read and change the page. With HTTPS they see that you visit the site, but not what you do there.",
-    cover: "/protocols/tls",
-    compared: ["/protocols/http", "/protocols/tls"],
+    cover: "/networking/tls",
+    compared: ["/networking/http", "/networking/tls"],
     tables: [
       {
         title: "What others on the way can see",
@@ -311,7 +311,7 @@ export const comparisons: CheatSheet[] = [
     intro:
       "Symmetric encryption uses one key for locking and opening. Public-key encryption, also called asymmetric, has one key for each. The first is fast, the second lets strangers start. Real systems use both together.",
     cover: "/security/public-key-encryption",
-    compared: ["/security/public-key-encryption", "/protocols/tls"],
+    compared: ["/security/public-key-encryption", "/networking/tls"],
     tables: [
       {
         title: "Side by side",

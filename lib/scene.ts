@@ -28,6 +28,8 @@ export type Block = {
   ohms?: number;
   /** A machine that has stopped: it shakes as it fails, and its lights go out. */
   down?: boolean;
+  /** Soft beacon pulse when the stage is live, for active alerts, threats or flaps. */
+  pulse?: boolean;
   /** Makes this a message, resting at the block with this id. It travels between blocks along the lines that join them. */
   host?: string;
   /** The block a new message sets out from. */
@@ -36,8 +38,8 @@ export type Block = {
 export type Platform = { kind: "platform"; id: string; at: Point; size: [width: number, depth: number] };
 export type Label = { kind: "label"; id: string; at: Point; text: string };
 export type Pointer = { kind: "pointer"; id: string; at: Point; text?: string };
-/** Connects two blocks. With `plain`, a line without a head, as between the nodes of a graph. With `flow`, traffic runs along it, as in a wire. */
-export type Arrow = { kind: "arrow"; id: string; from: string; to: string; plain?: boolean; tone?: Tone; flow?: number };
+/** Connects two blocks. With `plain`, a line without a head, as between the nodes of a graph. With `flow`, traffic runs along it, as in a wire. With `dashed`, an encrypted tunnel or overlay path. */
+export type Arrow = { kind: "arrow"; id: string; from: string; to: string; plain?: boolean; tone?: Tone; flow?: number; dashed?: boolean };
 /** A wire on the floor. Its dots move at the speed `flow`: 1 is normal, 0 stands still, and less than 0 goes backwards. */
 export type Wire = { kind: "wire"; id: string; points: [x: number, y: number][]; flow?: number };
 /** A small bar that shows how full or busy something is, from 0 to 1. */

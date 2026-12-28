@@ -64,6 +64,7 @@ import { lesson as trie } from "@/content/algorithms/trie";
 import { lesson as twoPointers } from "@/content/algorithms/two-pointers";
 import { lesson as unionFind } from "@/content/algorithms/union-find";
 import { lesson as autoScaling } from "@/content/aws/auto-scaling";
+import { lesson as ecs } from "@/content/aws/ecs";
 import { lesson as iam } from "@/content/aws/iam";
 import { lesson as lambda } from "@/content/aws/lambda";
 import { lesson as regionsAndZones } from "@/content/aws/regions-and-zones";
@@ -76,12 +77,12 @@ import { lesson as ohmsLaw } from "@/content/electronics/ohms-law";
 import { lesson as seriesAndParallel } from "@/content/electronics/series-and-parallel";
 import { lesson as transistorSwitch } from "@/content/electronics/transistor-switch";
 import { lesson as voltageDivider } from "@/content/electronics/voltage-divider";
-import { lesson as dhcp } from "@/content/protocols/dhcp";
-import { lesson as dns } from "@/content/protocols/dns";
-import { lesson as http } from "@/content/protocols/http";
-import { lesson as tcp } from "@/content/protocols/tcp";
-import { lesson as tls } from "@/content/protocols/tls";
-import { lesson as udp } from "@/content/protocols/udp";
+import { lesson as dhcp } from "@/content/networking/dhcp";
+import { lesson as dns } from "@/content/networking/dns";
+import { lesson as http } from "@/content/networking/http";
+import { lesson as tcp } from "@/content/networking/tcp";
+import { lesson as tls } from "@/content/networking/tls";
+import { lesson as udp } from "@/content/networking/udp";
 import { lesson as accessControl } from "@/content/security/access-control";
 import { lesson as crossSiteRequestForgery } from "@/content/security/cross-site-request-forgery";
 import { lesson as crossSiteScripting } from "@/content/security/cross-site-scripting";
@@ -266,6 +267,7 @@ export const lessons: Lesson[] = [
   vpc,
   s3,
   autoScaling,
+  ecs,
   lambda,
 ];
 

@@ -212,8 +212,8 @@ export const lesson: Lesson = {
   ],
   keywords: ["what happens when you type a url", "dns", "tcp", "tls", "https", "http", "latency", "network", "browser"],
   related: [
-    { path: "/protocols/dns", why: "The first part of this trip, up close: who the resolver asks, and what the packets say." },
-    { path: "/protocols/tls", why: "How two machines agree on a key while everyone is listening." },
+    { path: "/networking/dns", why: "The first part of this trip, up close: who the resolver asks, and what the packets say." },
+    { path: "/networking/tls", why: "How two machines agree on a key while everyone is listening." },
     { path: "/system-design/caching", why: "The best way to skip a long trip is to keep the answer nearby." },
     { path: "/system-design/load-balancing", why: "What happens when many people ask at the same time." },
   ],

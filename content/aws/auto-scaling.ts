@@ -229,6 +229,7 @@ export const lesson: Lesson = {
   keywords: ["ec2", "auto scaling group", "asg", "instance", "target tracking", "launch template", "ami", "scale out", "scale in", "elasticity", "cloudwatch", "virtual machine"],
   related: [
     { path: "/system-design/load-balancing", why: "How requests are shared out between the servers of a group." },
+    { path: "/aws/ecs", why: "The same idea for containers, which start faster than servers." },
     { path: "/aws/regions-and-zones", why: "Why the servers of a group should stand in several zones." },
   ],
 };

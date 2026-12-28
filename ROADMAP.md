@@ -450,13 +450,13 @@ Small batches, one subject at a time.
 - [x] AI and LLMs, first batch: Tokens, How an LLM Writes, Embeddings, RAG, AI Agents and Tool Calling, LangChain, LangGraph
 - [x] AI and LLMs, second batch: Neural Networks, How a Model Learns, Attention, Context Window, MCP, Prompt Injection
 - [x] AI and LLMs, third batch: Training an LLM, Vector Search, Fine-Tuning, Writing Prompts, Structured Output, Several Agents Together, Agent Memory, Testing AI Answers
-- [x] AWS, seventh subject, first batch: Regions and Availability Zones, IAM, VPC, S3, EC2 Auto Scaling, Lambda. Facts checked against the AWS documentation in December 2026
+- [x] AWS, seventh subject, first batch: Regions and Availability Zones, IAM, VPC, S3, EC2 Auto Scaling, ECS, Lambda. Facts checked against the AWS documentation in December 2026
 
 ---
 
 ## 9. Curriculum
 
-Target: 141 lessons. **Bold** lessons are in the first public launch.
+Target: 142 lessons. **Bold** lessons are in the first public launch.
 
 ### Algorithms (42)
 
@@ -519,13 +519,13 @@ Target: 141 lessons. **Bold** lessons are in the first public launch.
 | Building with it | Writing Prompts, Structured Output, AI Agents and Tool Calling, MCP, LangChain, LangGraph, Several Agents Together, Agent Memory |
 | Keeping it honest | Testing AI Answers, Prompt Injection |
 
-### AWS (6)
+### AWS (7)
 
 | Section | Lessons |
 |---|---|
 | Where and who | Regions and Availability Zones, IAM |
 | Network and storage | VPC, S3 |
-| Running programs | EC2 Auto Scaling, Lambda |
+| Running programs | EC2 Auto Scaling, ECS, Lambda |
 
 ---
 

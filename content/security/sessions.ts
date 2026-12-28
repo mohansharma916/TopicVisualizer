@@ -169,6 +169,6 @@ export const lesson: Lesson = {
   keywords: ["session", "cookie", "session id", "login", "logout", "session hijacking", "session fixation", "jwt", "token", "httponly", "owasp"],
   related: [
     { path: "/security/cross-site-request-forgery", why: "What another site can do with your cookie, without ever seeing it." },
-    { path: "/protocols/http", why: "Why every request starts from nothing, and what a cookie looks like in it." },
+    { path: "/networking/http", why: "Why every request starts from nothing, and what a cookie looks like in it." },
   ],
 };

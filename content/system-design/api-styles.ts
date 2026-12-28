@@ -214,6 +214,6 @@ export const lesson: Lesson = {
   keywords: ["rest", "graphql", "grpc", "protobuf", "over-fetching", "api design", "http2"],
   related: [
     { path: "/system-design/api-gateway", why: "The front door that often translates public REST/GraphQL into internal gRPC." },
-    { path: "/protocols/http", why: "The request-and-response protocol underneath all three styles." },
+    { path: "/networking/http", why: "The request-and-response protocol underneath all three styles." },
   ],
 };

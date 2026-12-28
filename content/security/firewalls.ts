@@ -222,7 +222,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["firewall", "port", "packet filter", "stateful", "ufw", "iptables", "waf", "zero trust", "network security", "dmz", "security group"],
   related: [
-    { path: "/protocols/tcp", why: "What ports are, and how a conversation starts." },
+    { path: "/networking/tcp", why: "What ports are, and how a conversation starts." },
     { path: "/security/rate-limiting", why: "What to do with too many packets for the door that must stay open." },
   ],
 };

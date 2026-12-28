@@ -259,7 +259,7 @@ export const cheatSheets: CheatSheet[] = [
           [lesson("Request forgery", "cross-site-request-forgery", "security"), "Another site sends orders with your cookie", "A token in every form", "SameSite cookies"],
           [lesson("Stolen password table", "password-hashing", "security"), "All passwords can be read or guessed", "A slow hash with a salt", "A second factor"],
           [lesson("Guessing passwords", "rate-limiting", "security"), "A program tries many of them", "Limits for each address and account", "A second factor"],
-          [lesson("Reading along", "tls", "protocols"), "Others on the network see everything", "HTTPS on every page", "Strict-Transport-Security"],
+          [lesson("Reading along", "tls", "networking"), "Others on the network see everything", "HTTPS on every page", "Strict-Transport-Security"],
           [lesson("Looking at other people's pages", "access-control", "security"), "/order/7 becomes /order/8 in the address", "Check on the server who may see it, every time", "Numbers that cannot be guessed"],
           [lesson("Phishing", "phishing-and-passkeys", "security"), "A false site asks for the password", "Passkeys", "A password manager that checks the name"],
           [lesson("Stolen session", "sessions", "security"), "Somebody else shows your cookie", "Secure and HttpOnly cookies, and HTTPS", "Sessions that end, and a list of devices"],

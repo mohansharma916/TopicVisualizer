@@ -98,7 +98,7 @@ test("the lands on the home page play once around and can be paused", async ({ p
 
 test("a land someone points at plays and opens its subject", async ({ page, isMobile }) => {
   await page.goto("/");
-  const land = page.getByRole("link", { name: `Protocols ${lessons.filter((l) => l.subject === "protocols").length} lessons` });
+  const land = page.getByRole("link", { name: `Networking ${lessons.filter((l) => l.subject === "networking").length} lessons` });
   if (!isMobile) {
     // The neighbours are drawn later, and must not cover the sign of a land that has come up.
     await land.locator("strong").hover();
@@ -106,7 +106,7 @@ test("a land someone points at plays and opens its subject", async ({ page, isMo
     await expect(land).toHaveAttribute("data-playing");
   }
   await land.locator("strong").click();
-  await expect(page.getByRole("heading", { level: 1, name: /Protocols/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Networking/ })).toBeVisible();
 });
 
 test("the course panel opens folders, shows progress, follows the lesson and folds away", async ({ page, isMobile }) => {
@@ -117,9 +117,9 @@ test("the course panel opens folders, shows progress, follows the lesson and fol
   await expect(panel.getByRole("link")).toHaveCount(inFirst);
   await expect(panel.locator("[aria-current=page]")).toHaveText(first.title);
 
-  await panel.locator("summary", { hasText: "Protocols" }).click();
+  await panel.locator("summary", { hasText: "Networking" }).click();
   await panel.getByRole("link", { name: "DNS" }).click();
-  await expect(page).toHaveURL(/protocols\/dns$/);
+  await expect(page).toHaveURL(/networking\/dns$/);
   await expect(panel.locator("[aria-current=page]")).toHaveText("DNS");
   // The first folder is still open, because the panel stays while the lesson changes.
   await expect(panel.getByRole("link", { name: second.title })).toBeVisible();

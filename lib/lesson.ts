@@ -3,7 +3,7 @@ import type { Scene } from "./scene";
 export const subjects = {
   algorithms: "Algorithms",
   "system-design": "System Design",
-  protocols: "Protocols",
+  networking: "Networking",
   electronics: "Electronics",
   security: "Cybersecurity",
   ai: "AI and LLMs",

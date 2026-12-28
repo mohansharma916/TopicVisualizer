@@ -1,11 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { checksum, data, dhcp, dns, hexOf, http, ipOption, tcpPacket, textToHex, tls, udpPacket } from "@/content/packets";
 import { recording } from "@/content/tls-recording";
-import { send } from "@/content/protocols/tcp";
-import { respond } from "@/content/protocols/http";
-import { heard } from "@/content/protocols/udp";
-import { publicPart } from "@/content/protocols/tls";
-import { lookup } from "@/content/protocols/dns";
+import { send } from "@/content/networking/tcp";
+import { respond } from "@/content/networking/http";
+import { heard } from "@/content/networking/udp";
+import { publicPart } from "@/content/networking/tls";
+import { lookup } from "@/content/networking/dns";
 import { lessons } from "@/lib/lessons";
 import type { BuildSteps, Exchange } from "@/lib/lesson";
 import { captures } from "./captures";

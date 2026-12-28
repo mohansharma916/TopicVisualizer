@@ -6,7 +6,7 @@ function EntityShape({ entity, poses, isPicked }: { entity: Entity; poses: Poses
   switch (entity.kind) {
     case "block":
       return (
-        <g data-id={entity.id} data-tone={entity.tone ?? "base"} data-piece={entity.piece} data-picked={isPicked || undefined} className={styles.block}>
+        <g data-id={entity.id} data-tone={entity.tone ?? "base"} data-piece={entity.piece} data-picked={isPicked || undefined} data-pulse={entity.pulse || undefined} className={styles.block}>
           <polygon className={styles.left} {...attributes[0]} />
           <polygon className={styles.right} {...attributes[1]} />
           <polygon className={styles.top} {...attributes[2]} />
@@ -33,7 +33,7 @@ function EntityShape({ entity, poses, isPicked }: { entity: Entity; poses: Poses
       );
     case "arrow":
       return (
-        <g data-id={entity.id} data-tone={entity.tone} data-flow={entity.flow} className={styles.arrow}>
+        <g data-id={entity.id} data-tone={entity.tone} data-flow={entity.flow} data-dashed={entity.dashed || undefined} className={styles.arrow}>
           <polygon {...attributes[0]} />
           {entity.flow !== undefined && <polyline className={`${styles.dots} ${styles.traffic}`} {...attributes[1]} />}
         </g>

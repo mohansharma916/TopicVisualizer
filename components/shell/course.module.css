@@ -54,8 +54,8 @@
   --accent: var(--system-design);
 }
 
-.folder[data-subject="protocols"] {
-  --accent: var(--protocols);
+.folder[data-subject="networking"] {
+  --accent: var(--networking);
 }
 
 .folder[data-subject="electronics"] {

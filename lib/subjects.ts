@@ -18,12 +18,12 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
     intro:
       "System design is about making many machines work as one. In these lessons you follow messages between phones, servers and databases, and see what happens when there are too many of them or when a machine stops. New to this? Take them in order.",
   },
-  protocols: {
-    seoTitle: "Learn Network Protocols Visually, Packet by Packet",
+  networking: {
+    seoTitle: "Learn Networking Visually, Packet by Packet",
     description:
       "Free animated lessons on DNS, TCP, UDP, HTTP, TLS and DHCP. Watch packets travel, open them, and see what every single byte means.",
     intro:
-      "A protocol is an agreement on who says what, and when. In these lessons you follow real packets between a phone, a router and servers, as a map, as a list or as a sequence. Open any packet to see its bytes and what they mean.",
+      "A network lets millions of separate machines talk to each other. In these lessons you follow real packets between phones, switches, routers and servers, open any packet to see its bytes, and watch how rules and paths adapt.",
   },
   electronics: {
     seoTitle: "Learn Electronics Visually, with Live Circuits",
@@ -49,7 +49,7 @@ export const subjectPages: Partial<Record<Subject, SubjectPage>> = {
   aws: {
     seoTitle: "Learn AWS Visually, Step by Step",
     description:
-      "Free animated lessons on AWS basics: Regions and zones, IAM, VPC, S3, EC2 Auto Scaling and Lambda. See each part work, and try your own numbers.",
+      "Free animated lessons on AWS basics: Regions and zones, IAM, VPC, S3, Auto Scaling, ECS and Lambda. See each part work, and try your own numbers.",
     intro:
       "Amazon Web Services rents out computers, storage and networks over the internet. Its parts have short names and long manuals. These lessons show what the most used ones do, why they exist, and where they bite. You need no AWS account for them. New to this? Take them in order.",
   },

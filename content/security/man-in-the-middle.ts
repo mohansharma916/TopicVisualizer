@@ -1,7 +1,7 @@
 import type { BuildSteps, Lesson, Step } from "@/lib/lesson";
 import type { Tone } from "@/lib/scene";
 import { counters, readNumber } from "../kit";
-import { publicPart } from "../protocols/tls";
+import { publicPart } from "../networking/tls";
 import { note, theatre } from "../security";
 
 const MIDDLE = 13; // the attacker's secret
@@ -214,7 +214,7 @@ export const lesson: Lesson = {
   ],
   keywords: ["mitm", "man in the middle", "diffie-hellman", "certificate", "https", "hsts", "wifi", "eavesdropping", "key exchange", "ssl stripping"],
   related: [
-    { path: "/protocols/tls", why: "The whole handshake, byte by byte, with the signature in it." },
+    { path: "/networking/tls", why: "The whole handshake, byte by byte, with the signature in it." },
     { path: "/security/digital-signatures", why: "Why the attacker cannot sign their own number." },
   ],
 };

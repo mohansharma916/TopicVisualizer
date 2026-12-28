@@ -31,21 +31,65 @@ export function table(id: string, [x, y]: Point, rows: { id: string; cells: stri
   );
 }
 
-type Actor = { piece: Machine; place: Place; name: string; /** Belongs to the attacker, and is red in every picture. */ bad?: boolean };
-type Picture<Id extends string> = { green?: Id[]; /** Taken over by the attacker, only in this picture. */ red?: Id[]; without?: Id[]; names?: Partial<Record<Id, string>>; props?: Entity[] };
+/** Stepped 3D privilege / trust-boundary blocks rising along x and z without vertical text overlap. */
+export function ringStack(
+  id: string,
+  [x, y]: Point,
+  rings: { label: string; tone?: Tone; pulse?: boolean }[],
+): Block[] {
+  let cursor = x;
+  return rings.map(({ label, tone, pulse }, i) => {
+    const width = Math.max(1.35, label.length * 0.24 + 0.55);
+    const block: Block = {
+      kind: "block",
+      id: `${id}-${i}`,
+      at: [cursor, y, i * 0.28],
+      size: [width, 1.05, 0.42],
+      tone,
+      text: label,
+      ...(pulse ? { pulse: true } : {}),
+    };
+    cursor += width + 0.28;
+    return block;
+  });
+}
+
+type Actor = { piece: Machine; place: Place; name: string; /** Belongs to the attacker, and is red in every picture. */ bad?: boolean; down?: boolean; pulse?: boolean };
+type Picture<Id extends string> = {
+  green?: Id[];
+  /** Taken over by the attacker, only in this picture. */
+  red?: Id[];
+  down?: Id[];
+  pulse?: Id[];
+  tunnels?: [Id, Id][];
+  without?: Id[];
+  names?: Partial<Record<Id, string>>;
+  props?: Entity[];
+};
 
 /** The machines of a lesson and the lines between them. Returns a function that draws them with whatever else a step shows. */
 export function theatre<Id extends string>(cast: Record<Id, Actor>, lines: [Id, Id][]) {
   const ids = Object.keys(cast) as Id[];
-  return ({ green = [], red = [], without = [], names = {}, props = [] }: Picture<Id> = {}): Scene => ({
+  return ({ green = [], red = [], down = [], pulse = [], tunnels = [], without = [], names = {}, props = [] }: Picture<Id> = {}): Scene => ({
     entities: [
       ...ids
         .filter((id) => !without.includes(id))
         .flatMap((id) => {
-          const { piece, place, name, bad } = cast[id];
-          return machine(piece, id, place, names[id] ?? name, { tone: bad || red.includes(id) ? "active" : green.includes(id) ? "done" : undefined });
+          const { piece, place, name, bad, down: alwaysDown, pulse: alwaysPulse } = cast[id];
+          const isBad = bad || red.includes(id);
+          return machine(piece, id, place, names[id] ?? name, {
+            tone: isBad ? "active" : green.includes(id) ? "done" : undefined,
+            down: alwaysDown || down.includes(id),
+          }).map((e, idx) =>
+            idx === 0 && (alwaysPulse || pulse.includes(id)) && e.kind === "block" ? { ...e, pulse: true } : e,
+          );
         }),
-      ...lines.filter((ends) => !ends.some((id) => without.includes(id))).map(([a, b]) => line(a, b)),
+      ...lines
+        .filter((ends) => !ends.some((id) => without.includes(id)))
+        .map(([a, b]) => {
+          const isTunnel = tunnels.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+          return isTunnel ? { kind: "arrow" as const, id: `${a}-${b}`, from: a, to: b, plain: true, tone: "done" as const, dashed: true } : line(a, b);
+        }),
       ...props,
     ],
   });
