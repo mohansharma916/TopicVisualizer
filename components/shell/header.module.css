@@ -84,7 +84,8 @@
   transform: translateY(1px);
 }
 
-.account[data-signed-in] {
+.account[data-signed-in],
+.account[data-pending] {
   border-color: var(--line);
   background: var(--surface);
   color: var(--text);

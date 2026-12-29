@@ -3,14 +3,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/player/lesson-player";
 import { JsonLd } from "@/components/shell/json-ld";
+import { findLessonWithBackend, getMergedLessonLinks } from "@/lib/backend-lessons";
 import { extrasOf } from "@/lib/extras";
 import { embedPath, lessonPath, subjects } from "@/lib/lesson";
-import { findLesson, isOpen, lessonLinks, lessons, needsAccount, previewOf } from "@/lib/lessons";
+import { isOpen, lessons, previewOf } from "@/lib/lessons";
 import { lessonGraphSchema } from "@/lib/seo";
 import { absolute, siteName } from "@/lib/site";
 import { MemberLesson } from "./member-lesson";
 import { Notes } from "./notes";
 import styles from "./page.module.css";
+
+export const revalidate = 60;
 
 /** Only the open ones are made ahead. The others are made at their first visit, which keeps the deployment small. */
 export function generateStaticParams() {
@@ -19,11 +22,11 @@ export function generateStaticParams() {
 
 async function lessonFrom(params: PageProps<"/[subject]/[lesson]">["params"]) {
   const { subject, lesson } = await params;
-  return findLesson(subject, lesson) ?? notFound();
+  return (await findLessonWithBackend(subject, lesson)) ?? notFound();
 }
 
 export async function generateMetadata({ params }: PageProps<"/[subject]/[lesson]">): Promise<Metadata> {
-  const lesson = await lessonFrom(params);
+  const { lesson } = await lessonFrom(params);
   const url = lessonPath(lesson);
   return {
     title: { absolute: lesson.seoTitle },
@@ -48,19 +51,22 @@ export async function generateMetadata({ params }: PageProps<"/[subject]/[lesson
 }
 
 export default async function LessonPage({ params }: PageProps<"/[subject]/[lesson]">) {
-  const whole = await lessonFrom(params);
+  const resolved = await lessonFrom(params);
+  const whole = resolved.lesson;
   const { related, keywords, ...lesson } = whole;
   const path = lessonPath(lesson);
   const subject = subjects[lesson.subject];
-  const siblings = lessonLinks.filter((link) => link.subject === lesson.subject);
+  const allLinks = await getMergedLessonLinks();
+  const siblings = allLinks.filter((link) => link.subject === lesson.subject);
   const at = siblings.findIndex((link) => link.path === path);
   const [previous, next] = [siblings[at - 1], siblings[at + 1]];
   // The practice page, and comparisons with this lesson.
   const extras = extrasOf(lesson.subject).flatMap(({ title, links }) =>
     links.filter(({ compared }) => title === "Practice" || compared?.includes(path)),
   );
-  const locked = needsAccount(whole);
-  const schemaData = lessonGraphSchema(locked ? previewOf(whole) : { ...whole, keywords }, { isFree: !locked });
+  const locked = Boolean(process.env.AMPLIFY_BACKEND_URL) && !resolved.isOpen;
+  const preview = resolved.isBackend ? resolved.preview : previewOf(whole);
+  const schemaData = lessonGraphSchema(locked ? preview : { ...whole, keywords }, { isFree: !locked });
 
   const after = next
     ? { path: next.path, label: `Next lesson: ${next.title}` }
@@ -72,7 +78,7 @@ export default async function LessonPage({ params }: PageProps<"/[subject]/[less
         <ul className={styles.related}>
           {related.map((link) => (
             <li key={link.path}>
-              <Link href={link.path}>{lessonLinks.find(({ path }) => path === link.path)!.title}</Link>
+              <Link href={link.path}>{allLinks.find(({ path }) => path === link.path)?.title ?? link.path}</Link>
               <p>{link.why}</p>
             </li>
           ))}
@@ -107,7 +113,7 @@ export default async function LessonPage({ params }: PageProps<"/[subject]/[less
         <Link href={`/${lesson.subject}`}>{subject}</Link>
       </nav>
       {locked ? (
-        <MemberLesson key={path} preview={previewOf(whole)} total={whole.steps.length} next={after}>
+        <MemberLesson key={path} preview={preview} total={resolved.totalSteps} next={after}>
           {rest}
         </MemberLesson>
       ) : (

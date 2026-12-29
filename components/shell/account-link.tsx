@@ -19,6 +19,7 @@ export function AccountLink() {
       prefetch={false}
       className={styles.account}
       data-signed-in={user ? "true" : undefined}
+      data-pending={user === undefined ? "true" : undefined}
       aria-current={isCurrent ? "page" : undefined}
     >
       <svg viewBox="0 0 20 20" aria-hidden="true">

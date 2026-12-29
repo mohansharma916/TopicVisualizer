@@ -1,4 +1,5 @@
 import { practicePath, practices } from "@/content/practice";
+import { fetchBackendQuestion } from "@/lib/backend-lessons";
 import { lessonPath, lessonQuestion, practiceQuestion, type Question } from "@/lib/lesson";
 import { lessonLinks, lessons } from "@/lib/lessons";
 import { readSession } from "@/lib/session";
@@ -24,6 +25,7 @@ const all = new Map<string, Asked>([
 export async function GET(request: Request) {
   const { user } = await readSession();
   if (!user) return Response.json({ error: "Sign in first" }, { status: 401 });
-  const ids = (new URL(request.url).searchParams.get("ids") ?? "").split(",").slice(0, 20);
-  return Response.json(ids.flatMap((id) => all.get(id) ?? []), { headers: { "Cache-Control": "private, no-store" } });
+  const ids = (new URL(request.url).searchParams.get("ids") ?? "").split(",").filter(Boolean).slice(0, 20);
+  const resolved = await Promise.all(ids.map(async (id) => all.get(id) ?? (await fetchBackendQuestion(id))));
+  return Response.json(resolved.filter(Boolean), { headers: { "Cache-Control": "private, no-store" } });
 }

@@ -58,7 +58,13 @@ async function ask() {
       // The visit must be there before it can be claimed. Nobody waits for it: counting must never keep people out.
       send().then(() => connection.rpc("claim_visit", { visit: visitId }), () => {});
       const later = localStorage.getItem(PROFILE_LATER);
-      if (later && !(await saveProfile(JSON.parse(later)))) localStorage.removeItem(PROFILE_LATER);
+      if (later) {
+        try {
+          if (!(await saveProfile(JSON.parse(later)))) localStorage.removeItem(PROFILE_LATER);
+        } catch {
+          localStorage.removeItem(PROFILE_LATER);
+        }
+      }
     }
     set(data.session?.user ?? null);
   } catch {

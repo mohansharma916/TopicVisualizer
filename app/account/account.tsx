@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { explain, Form } from "@/components/form";
 import { backend, PROFILE_LATER, refreshUser, safePath, signInPath, useUser } from "@/lib/backend";
 import { track } from "@/lib/track";
@@ -11,24 +11,48 @@ import styles from "./page.module.css";
 
 type Mode = "in" | "up" | "forgot";
 
-const Email = () => (
+const Email = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => (
   <label>
     Email address
-    <input name="email" type="email" autoComplete="email" required maxLength={254} />
+    <input name="email" type="email" autoComplete="email" required maxLength={254} value={value} onChange={(e) => onChange(e.target.value)} />
   </label>
 );
-const Password = ({ isNew = false }) => (
-  <label>
-    Password{isNew && ", at least 8 characters"}
-    <input name="password" type="password" autoComplete={isNew ? "new-password" : "current-password"} required minLength={isNew ? 8 : undefined} maxLength={128} />
-  </label>
-);
+function Password({ isNew = false }: { isNew?: boolean }) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className={styles.passwordField}>
+      <label htmlFor={id}>Password{isNew && ", at least 8 characters"}</label>
+      <div className={styles.passwordWrap}>
+        <input
+          id={id}
+          name="password"
+          type={shown ? "text" : "password"}
+          autoComplete={isNew ? "new-password" : "current-password"}
+          required
+          minLength={isNew ? 8 : undefined}
+          maxLength={128}
+        />
+        <button
+          type="button"
+          className={styles.passwordToggle}
+          aria-label={shown ? "Hide password" : "Show password"}
+          aria-pressed={shown}
+          onClick={() => setShown((prev) => !prev)}
+        >
+          {shown ? "Hide" : "Show"}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export function Account() {
   const user = useUser();
   const router = useRouter();
   const search = useSearchParams();
   const [mode, setMode] = useState<Mode>("in");
+  const [email, setEmail] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const token = search.get("token");
   const next = safePath(search.get("next"));
@@ -59,7 +83,7 @@ export function Account() {
           onSend={async ({ password }) => {
             const { error } = await (await backend()).auth.resetPassword({ token, newPassword: password });
             if (error) return explain(error);
-            router.replace("/account");
+            router.replace("/account?reset=1");
           }}
         >
           <Password isNew />
@@ -94,7 +118,7 @@ export function Account() {
             Name
             <input name="name" autoComplete="name" required maxLength={80} />
           </label>
-          <Email />
+          <Email value={email} onChange={setEmail} />
           <Password isNew />
           <ProfileFields />
           <p className={styles.small}>
@@ -117,7 +141,7 @@ export function Account() {
             setMessage(`If ${email} has an account, a link to choose a new password is on its way.`);
           }}
         >
-          <Email />
+          <Email value={email} onChange={setEmail} />
         </Form>
         {change("in", "Back to signing in")}
       </>
@@ -126,6 +150,7 @@ export function Account() {
     <>
       <h1>Sign in</h1>
       {search.has("confirmed") && <p role="status">Your email address is confirmed. Sign in to open every lesson.</p>}
+      {!search.has("confirmed") && search.has("reset") && <p role="status">Your password is saved. Sign in with your new password.</p>}
       <Form
         button="Sign in"
         onSend={async ({ email, password }) => {
@@ -135,7 +160,7 @@ export function Account() {
           await refreshUser();
         }}
       >
-        <Email />
+        <Email value={email} onChange={setEmail} />
         <Password />
       </Form>
       {change("up", "Create an account")}

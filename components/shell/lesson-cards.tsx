@@ -6,11 +6,13 @@ import { LessonStatus } from "./lesson-list";
 import styles from "./lesson-cards.module.css";
 
 /** Lessons as pictures with a title and a one-sentence summary. */
-export function LessonCards({ lessons }: { lessons: Lesson[] }) {
+export function LessonCards({ lessons, unlockedPaths }: { lessons: Lesson[]; unlockedPaths?: string[] }) {
+  const unlocked = unlockedPaths ? new Set(unlockedPaths) : null;
   return (
     <ol className={styles.cards}>
       {lessons.map((lesson) => {
         const path = lessonPath(lesson);
+        const showAccountBadge = Boolean(process.env.AMPLIFY_BACKEND_URL) && !(unlocked ? unlocked.has(path) : !needsAccount(lesson));
         return (
           <li key={path}>
             <div className={styles.picture}>
@@ -22,7 +24,7 @@ export function LessonCards({ lessons }: { lessons: Lesson[] }) {
             <p>{lesson.intro.split(". ")[0]}.</p>
             <p className={styles.status}>
               <LessonStatus path={path} />
-              {needsAccount(lesson) && <span className={styles.account}>Free account</span>}
+              {showAccountBadge && <span className={styles.account}>Free account</span>}
             </p>
           </li>
         );

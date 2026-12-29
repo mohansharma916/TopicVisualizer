@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/player/lesson-player";
+import { findLessonWithBackend } from "@/lib/backend-lessons";
 import { lessonPath } from "@/lib/lesson";
-import { findLesson, needsAccount, previewOf } from "@/lib/lessons";
+import { previewOf } from "@/lib/lessons";
 import { siteName } from "@/lib/site";
 import styles from "./page.module.css";
 
@@ -13,24 +14,26 @@ export const generateStaticParams = () => [];
 
 async function lessonFrom({ params }: Props) {
   const { subject, lesson } = await params;
-  return findLesson(subject, lesson) ?? notFound();
+  return (await findLessonWithBackend(subject, lesson)) ?? notFound();
 }
 
 /** Search engines should show the full lesson, not this copy. */
-export const generateMetadata = async (props: Props): Promise<Metadata> => ({ title: (await lessonFrom(props)).title, robots: { index: false } });
+export const generateMetadata = async (props: Props): Promise<Metadata> => ({ title: (await lessonFrom(props)).lesson.title, robots: { index: false } });
 
 /** A lesson without anything around it, to be shown in a frame on another website. */
 export default async function EmbedPage(props: Props) {
-  const lesson = await lessonFrom(props);
-  const isPreview = needsAccount(lesson);
-  const { subject, slug, title, seoTitle, description, intro, code, steps, exchange, questions, input } = isPreview ? previewOf(lesson) : lesson;
+  const resolved = await lessonFrom(props);
+  const lesson = resolved.lesson;
+  const isPreview = Boolean(process.env.AMPLIFY_BACKEND_URL) && !resolved.isOpen;
+  const shown = isPreview ? (resolved.isBackend ? resolved.preview : previewOf(lesson)) : lesson;
+  const { subject, slug, title, seoTitle, description, intro, code, steps, exchange, questions, input } = shown;
   return (
     <main className={styles.main}>
       <LessonPlayer
         lesson={{ subject, slug, title, seoTitle, description, intro, code, steps, exchange, questions, input }}
         next={{ path: lessonPath({ subject, slug }), label: `Read more on ${siteName}` }}
         // Inside another website nobody is signed in: the browser keeps our cookie from it.
-        rest={isPreview ? { total: lesson.steps.length, state: "signed-out" } : undefined}
+        rest={isPreview ? { total: resolved.totalSteps, state: "signed-out" } : undefined}
         embedded
       />
       <p>
