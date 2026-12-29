@@ -22,11 +22,11 @@ export function Bookmark({ lesson }: { lesson: string }) {
 
   if (!id || isKept === undefined) return null;
   async function change() {
-    setIsKept(!isKept);
-    track(isKept ? "Bookmark removed" : "Bookmarked", { lesson });
     const table = (await backend()).from("bookmarks");
     const { error } = isKept ? await table.delete().eq("lesson", lesson) : await table.insert({ lesson });
-    if (error) setIsKept(isKept);
+    if (error) return; // The button says what is saved, so that nobody leaves too early.
+    setIsKept(!isKept);
+    track(isKept ? "Bookmark removed" : "Bookmarked", { lesson });
   }
   return (
     <button type="button" aria-pressed={isKept} onClick={change} className={styles.bookmark}>
