@@ -1,8 +1,5 @@
-const host = process.env.VERCEL_PROJECT_PRODUCTION_URL; // set by Vercel; becomes the custom domain once one is added
-
-// shortcut: Amplify gives its own address, and only in production. Write a custom domain here once there is one.
-export const siteUrl = new URL(process.env.AMPLIFY_APP_URL ?? (host ? `https://${host}` : "http://localhost:3000"));
-export const siteName = "TopicVisualizer";
+export const siteUrl = new URL("https://seehowitworks.knowyourviews.com");
+export const siteName = "SeeHowItWorks";
 
 export const absolute = (path: string) => new URL(path, siteUrl).href;
 
