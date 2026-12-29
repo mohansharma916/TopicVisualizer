@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/player/lesson-player";
 import { lessonPath } from "@/lib/lesson";
-import { findLesson, lessons } from "@/lib/lessons";
+import { findLesson } from "@/lib/lessons";
 import { siteName } from "@/lib/site";
 import styles from "./page.module.css";
 
 type Props = PageProps<"/embed/[subject]/[lesson]">;
 
-export const dynamicParams = false;
-
-export const generateStaticParams = () => lessons.map(({ subject, slug }) => ({ subject, lesson: slug }));
+// shortcut: made on the first visit and then kept, because Amplify allows 400 KB of routes and every page made at build time takes three. Do the same for the share images when about 70 more lessons are added.
+export const generateStaticParams = () => [];
 
 async function lessonFrom({ params }: Props) {
   const { subject, lesson } = await params;
