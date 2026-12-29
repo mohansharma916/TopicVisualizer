@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageViews } from "@/components/page-views";
 import { Sync } from "@/components/sync";
 import { Header } from "@/components/shell/header";
+import { SubNav } from "@/components/shell/sub-nav";
 import { floorPlane, UNIT } from "@/lib/iso";
 import { motionCssVars } from "@/lib/motion";
 import { siteDescription, siteName, siteUrl } from "@/lib/site";
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </radialGradient>
         </svg>
         <Header />
+        <SubNav />
         {children}
         {process.env.AMPLIFY_BACKEND_URL && (
           <footer>
