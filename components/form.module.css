@@ -37,6 +37,25 @@
   border-radius: var(--radius);
   background: var(--text);
   color: var(--bg);
+  font-size: var(--text-md);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background var(--motion-press),
+    border-color var(--motion-press),
+    transform var(--motion-press);
+}
+
+.form button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 85%, var(--bg));
+  border-color: color-mix(in srgb, var(--text) 85%, var(--bg));
+}
+
+.form button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.form button:disabled {
+  opacity: 0.65;
+  cursor: wait;
 }
