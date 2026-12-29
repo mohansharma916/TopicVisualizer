@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
-import type { LessonLink } from "@/lib/lesson";
 import { findLessons } from "@/lib/search";
+import { useLessons } from "@/lib/use-lessons";
 import { LessonList } from "./lesson-list";
 import styles from "./lesson-search.module.css";
 
@@ -14,11 +14,12 @@ const useShortcut = () =>
   );
 
 /** A button that opens every lesson in a dialog, with a search box to narrow them down. */
-export function LessonSearch({ lessons }: { lessons: LessonLink[] }) {
+export function LessonSearch() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const shortcut = useShortcut();
+  const { lessons = [], message } = useLessons(isOpen);
   const results = findLessons(lessons, query);
 
   function open() {
@@ -87,7 +88,7 @@ export function LessonSearch({ lessons }: { lessons: LessonLink[] }) {
               </button>
             </div>
             <p role="status" className={results.length > 0 ? styles.hidden : undefined}>
-              {results.length > 0 ? `${results.length} found` : `No lesson matches “${query}”. Try a shorter or simpler word.`}
+              {message ?? (results.length > 0 ? `${results.length} found` : `No lesson matches “${query}”. Try a shorter or simpler word.`)}
             </p>
             <LessonList lessons={results} onOpen={close} />
           </div>

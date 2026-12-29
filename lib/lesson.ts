@@ -101,5 +101,5 @@ export const lessonPath = (lesson: Pick<Lesson, "subject" | "slug">) => `/${less
 /** The lesson alone, for showing inside another website. */
 export const embedPath = (lesson: Pick<Lesson, "subject" | "slug">) => `/embed${lessonPath(lesson)}`;
 
-/** What the header, search and lesson lists need. Small, because every page carries it. */
+/** What the search and the lists of lessons need. */
 export type LessonLink = { path: string; title: string; subject: Subject; keywords: string[]; steps: number };

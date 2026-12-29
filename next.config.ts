@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  output: "export",
-  images: { unoptimized: true },
+  async redirects() {
+    return [
+      { source: "/protocols", destination: "/networking", permanent: true },
+      { source: "/protocols/:slug*", destination: "/networking/:slug*", permanent: true },
+    ];
+  },
 };
 
 export default nextConfig;

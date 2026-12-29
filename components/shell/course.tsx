@@ -5,10 +5,13 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { subjects, type LessonLink, type Subject } from "@/lib/lesson";
 import { useProgress } from "@/lib/progress";
+import { useLessons } from "@/lib/use-lessons";
 import { Tabs } from "./tabs";
 import styles from "./course.module.css";
 
-type Props = { lessons: LessonLink[]; onOpen?: () => void };
+/** Every page with the course panel carries these for every lesson, so there is nothing more in them than it shows. */
+export type CourseLesson = Pick<LessonLink, "path" | "title" | "subject">;
+type Props = { lessons: CourseLesson[]; onOpen?: () => void };
 
 function Folder({ subject, lessons, onOpen }: Props & { subject: Subject }) {
   const path = usePathname();
@@ -31,25 +34,28 @@ function Folder({ subject, lessons, onOpen }: Props & { subject: Subject }) {
           {done}/{lessons.length}
         </span>
       </summary>
-      <ul>
-        {lessons.map((lesson) => {
-          const { done, furthest = 0, total = 1 } = progress[lesson.path] ?? {};
-          return (
-            <li key={lesson.path}>
-              <Link href={lesson.path} onClick={onOpen} aria-current={lesson.path === path ? "page" : undefined}>
-                <span
-                  className={styles.mark}
-                  data-done={done || undefined}
-                  style={{ "--share": furthest / Math.max(1, total - 1) } as React.CSSProperties}
-                  aria-hidden="true"
-                />
-                {lesson.title}
-                {done && <span className={styles.hidden}> (finished)</span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      {/* Only while it is open: a page need not hold the links of every subject, which the home page lists. */}
+      {isOpen && (
+        <ul>
+          {lessons.map((lesson) => {
+            const { done, furthest = 0, total = 1 } = progress[lesson.path] ?? {};
+            return (
+              <li key={lesson.path}>
+                <Link href={lesson.path} onClick={onOpen} aria-current={lesson.path === path ? "page" : undefined}>
+                  <span
+                    className={styles.mark}
+                    data-done={done || undefined}
+                    style={{ "--share": furthest / Math.max(1, total - 1) } as React.CSSProperties}
+                    aria-hidden="true"
+                  />
+                  {lesson.title}
+                  {done && <span className={styles.hidden}> (finished)</span>}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </details>
   );
 }
@@ -77,7 +83,7 @@ function Course({ lessons, onOpen }: Props) {
 }
 
 /** The course beside a lesson, on screens with room for it. It can be folded away. */
-export function CoursePanel({ lessons }: { lessons: LessonLink[] }) {
+export function CoursePanel({ lessons }: { lessons: CourseLesson[] }) {
   const [isShown, setIsShown] = useState(true);
   return (
     <nav className={styles.panel} aria-label="Course" data-folded={!isShown || undefined}>
@@ -95,9 +101,10 @@ export function CoursePanel({ lessons }: { lessons: LessonLink[] }) {
 }
 
 /** The same course behind a menu button, for smaller screens. */
-export function CourseMenu({ lessons }: { lessons: LessonLink[] }) {
+export function CourseMenu() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [isOpen, setIsOpen] = useState(false);
+  const { lessons, message } = useLessons(isOpen);
   const close = () => dialog.current!.close();
 
   return (
@@ -130,7 +137,7 @@ export function CourseMenu({ lessons }: { lessons: LessonLink[] }) {
               Close
             </button>
             <Tabs onOpen={close} />
-            <Course lessons={lessons} onOpen={close} />
+            {lessons ? <Course lessons={lessons} onOpen={close} /> : <p role="status">{message}</p>}
           </div>
         )}
       </dialog>

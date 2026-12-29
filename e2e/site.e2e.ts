@@ -33,9 +33,24 @@ test("search opens with the keyboard, narrows down and opens a lesson", async ({
   await expect(search(page)).toBeHidden();
 });
 
+test("pages do not carry the list of the search, and a failed one can be tried again", async ({ page }) => {
+  // With 293 lessons this list made up a third of the site, which was then too large for its host.
+  expect(await (await page.request.get(path)).text()).not.toContain(String.raw`\"keywords\"`);
+  let calls = 0;
+  await page.route("**/lessons.json", (route) => (++calls === 1 ? route.abort() : route.continue()));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Find a lesson" }).click();
+  await expect(search(page).getByRole("status")).toContainText("could not be loaded");
+  problems = []; // the browser reports the request that we stopped
+  await search(page).getByRole("button", { name: "Close" }).click();
+  await page.getByRole("button", { name: "Find a lesson" }).click();
+  await expect(search(page).getByRole("link")).toHaveCount(lessons.length);
+});
+
 test("typing and arrow keys in search do not move the lesson behind it", async ({ page }) => {
   await page.goto(`${path}#step-3`);
   await page.getByRole("button", { name: "Find a lesson" }).click();
+  await expect(search(page).getByRole("link").first()).toBeVisible();
   await page.keyboard.press("ArrowDown");
   await expect(search(page).getByRole("link").first()).toBeFocused();
   await page.keyboard.press("ArrowRight");
@@ -118,7 +133,7 @@ test("the course panel opens folders, shows progress, follows the lesson and fol
   await expect(panel.locator("[aria-current=page]")).toHaveText(first.title);
 
   await panel.locator("summary", { hasText: "Networking" }).click();
-  await panel.getByRole("link", { name: "DNS" }).click();
+  await panel.getByRole("link", { name: "DNS", exact: true }).click();
   await expect(page).toHaveURL(/networking\/dns$/);
   await expect(panel.locator("[aria-current=page]")).toHaveText("DNS");
   // The first folder is still open, because the panel stays while the lesson changes.
