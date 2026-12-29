@@ -1,10 +1,12 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Gabarito, Geist_Mono } from "next/font/google";
+import Link from "next/link";
+import { PageViews } from "@/components/page-views";
+import { Sync } from "@/components/sync";
 import { Header } from "@/components/shell/header";
 import { floorPlane, UNIT } from "@/lib/iso";
 import { motionCssVars } from "@/lib/motion";
-import { siteName, siteUrl } from "@/lib/site";
+import { siteDescription, siteName, siteUrl } from "@/lib/site";
 import "./globals.css";
 
 const sans = Gabarito({ variable: "--font-sans", subsets: ["latin"] });
@@ -12,11 +14,50 @@ const mono = Geist_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   metadataBase: siteUrl,
+  applicationName: siteName,
   title: { default: `${siteName}: Learn Algorithms and System Design Visually`, template: `%s | ${siteName}` },
-  openGraph: { siteName, type: "website" },
-  twitter: { card: "summary_large_image" },
-  description:
-    "Free animated lessons that show how algorithms and large systems work. Go one step at a time, forwards or back, and try each one on your own numbers.",
+  description: siteDescription,
+  keywords: [
+    "interactive computer science lessons",
+    "algorithms visualizer",
+    "system design visualizer",
+    "networking packets",
+    "cybersecurity attacks",
+    "AI and LLM explained",
+    "AWS architecture",
+  ],
+  authors: [{ name: siteName, url: siteUrl }],
+  creator: siteName,
+  publisher: siteName,
+  category: "education",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
+  },
+  openGraph: {
+    siteName,
+    type: "website",
+    locale: "en_US",
+    title: `${siteName}: Learn Algorithms, Systems & AI Visually`,
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteName}: Learn Algorithms, Systems & AI Visually`,
+    description: siteDescription,
+  },
+  alternates: {
+    types: {
+      "text/plain": "/llms.txt",
+    },
+  },
 };
 
 // Runs before first paint so a saved theme never flashes. No saved theme means the system setting applies.
@@ -47,7 +88,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </svg>
         <Header />
         {children}
-        {process.env.VERCEL && <Analytics />}
+        {process.env.AMPLIFY_BACKEND_URL && (
+          <footer>
+            <Link href="/privacy">Privacy</Link>
+          </footer>
+        )}
+        <PageViews />
+        <Sync />
       </body>
     </html>
   );

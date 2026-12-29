@@ -6,7 +6,8 @@ import { JsonLd } from "@/components/shell/json-ld";
 import { practicePath, practices } from "@/content/practice";
 import { subjects } from "@/lib/lesson";
 import { lessonLinks } from "@/lib/lessons";
-import { absolute, breadcrumbs, siteName } from "@/lib/site";
+import { practiceGraphSchema } from "@/lib/seo";
+import { siteName } from "@/lib/site";
 import styles from "./page.module.css";
 
 type Props = PageProps<"/practice/[subject]">;
@@ -22,39 +23,32 @@ async function practiceFrom({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const practice = await practiceFrom(props);
-  const { seoTitle: title, description } = practice;
+  const { subject, seoTitle: title, description } = practice;
   const url = practicePath(practice);
   return {
     title: { absolute: title },
     description,
+    keywords: [`${subjects[subject]} practice`, `${subjects[subject]} questions`, siteName],
     alternates: { canonical: url },
-    openGraph: { type: "article", siteName, url, title, description },
+    openGraph: { type: "article", siteName, url, title, description, section: subjects[subject] },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
 export default async function PracticePage(props: Props) {
   const practice = await practiceFrom(props);
-  const { subject, description, intro, questions, challenges } = practice;
+  const { subject, intro, questions, challenges } = practice;
   const path = practicePath(practice);
   const title = `${subjects[subject]} practice`;
   const lessonAt = (path: string) => lessonLinks.find((link) => link.path === path)!;
 
   return (
     <main className={styles.main}>
-      <JsonLd
-        data={{
-          "@type": "LearningResource",
-          name: title,
-          description,
-          url: absolute(path),
-          learningResourceType: "Practice problems",
-          inLanguage: "en",
-          isAccessibleForFree: true,
-        }}
-      />
-      <JsonLd data={breadcrumbs([{ name: subjects[subject], path: `/${subject}` }, { name: title, path }])} />
+      <JsonLd data={practiceGraphSchema(practice, path, title)} />
       <div>
         <nav aria-label="Breadcrumb" className={styles.trail}>
+          <Link href="/">Home</Link>
+          <span aria-hidden="true"> / </span>
           <Link href={`/${subject}`}>{subjects[subject]}</Link>
         </nav>
         <h1>{title}</h1>

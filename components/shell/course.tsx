@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { subjects, type LessonLink, type Subject } from "@/lib/lesson";
-import { useProgress } from "@/lib/progress";
+import { lessonId, useProgress } from "@/lib/progress";
 import { useLessons } from "@/lib/use-lessons";
 import { Tabs } from "./tabs";
 import styles from "./course.module.css";
@@ -24,7 +24,7 @@ function Folder({ subject, lessons, onOpen }: Props & { subject: Subject }) {
     setWasCurrent(isCurrent);
     if (isCurrent) setIsOpen(true);
   }
-  const done = lessons.filter((lesson) => progress[lesson.path]?.done).length;
+  const done = lessons.filter((lesson) => progress[lessonId(lesson.path)]?.done).length;
 
   return (
     <details className={styles.folder} data-subject={subject} open={isOpen} onToggle={(event) => setIsOpen(event.currentTarget.open)}>
@@ -38,7 +38,7 @@ function Folder({ subject, lessons, onOpen }: Props & { subject: Subject }) {
       {isOpen && (
         <ul>
           {lessons.map((lesson) => {
-            const { done, furthest = 0, total = 1 } = progress[lesson.path] ?? {};
+            const { done, furthest = 0, total = 1 } = progress[lessonId(lesson.path)] ?? {};
             return (
               <li key={lesson.path}>
                 <Link href={lesson.path} onClick={onOpen} aria-current={lesson.path === path ? "page" : undefined}>
@@ -63,7 +63,7 @@ function Folder({ subject, lessons, onOpen }: Props & { subject: Subject }) {
 /** Every lesson in folders, one for each subject, with the learner's progress. */
 function Course({ lessons, onOpen }: Props) {
   const progress = useProgress();
-  const done = lessons.filter(({ path }) => progress[path]?.done).length;
+  const done = lessons.filter(({ path }) => progress[lessonId(path)]?.done).length;
   return (
     <>
       <div className={styles.folders}>

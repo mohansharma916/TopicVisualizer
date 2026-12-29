@@ -1,0 +1,43 @@
+.main {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+}
+
+.main h1 {
+  font-size: var(--text-xl);
+}
+
+.main section {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-8);
+}
+
+.finished {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.finished li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 5rem;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.finished a {
+  padding-block: var(--space-2);
+}
+
+.finished progress {
+  width: 100%;
+  accent-color: var(--text);
+}

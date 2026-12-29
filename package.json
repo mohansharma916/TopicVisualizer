@@ -10,10 +10,12 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm e2e",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:accounts": "playwright test -c playwright.accounts.config.ts"
   },
   "dependencies": {
-    "@vercel/analytics": "^2.0.1",
+    "@aws-amplifygen3/auth-js": "^1.0.0",
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "motion": "^15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",

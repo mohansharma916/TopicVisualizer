@@ -4,12 +4,16 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from "react";
 import { Stage } from "@/components/scene/stage";
-import { embedPath, lessonPath, subjects, type Exchange, type Lesson, type Live, type Question, type Step } from "@/lib/lesson";
+import { embedPath, lessonPath, lessonQuestion, PREVIEW, subjects, type Exchange, type Lesson, type Live, type Question, type Step } from "@/lib/lesson";
+import { signInPath } from "@/lib/backend";
 import { saveStep } from "@/lib/progress";
+import { track } from "@/lib/track";
+import { Bookmark } from "./bookmark";
 import { Metric } from "./metric";
 import { OwnValues } from "./own-values";
 import { Parts, Switches, type Piece } from "./parts";
 import { QuestionBox } from "./question-box";
+import { ReportMistake } from "./report-mistake";
 import { Sliders } from "./sliders";
 import { Timeline } from "./timeline";
 import { goToStep, useStep } from "./use-step";
@@ -45,24 +49,44 @@ type Props = {
   lesson: Omit<Lesson, "notes" | "related" | "keywords">;
   /** Where to go after the last step. */
   next: { path: string; label: string };
+  /** The lesson has more steps than these, for people with an account. */
+  rest?: { total: number; state: "signed-out" | "loading" | "failed"; retry?: () => void };
   /** Shown inside another website: links open a new tab, and no progress is saved. */
   embedded?: boolean;
 };
 
-export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props) {
+/** Stands after the last step that everybody can see. */
+function Gate({ rest: { total, state }, path }: { rest: NonNullable<Props["rest"]>; path: string }) {
+  useEffect(() => {
+    if (state === "signed-out") track("Asked to sign in", { lesson: path });
+  }, [state, path]);
+  return (
+    <p className="needs-account" role="status">
+      {state === "loading"
+        ? "Loading the other steps."
+        : state === "failed"
+          ? "The other steps could not be loaded."
+          : `${total - PREVIEW} more steps. They are free, and need an account.`}
+    </p>
+  );
+}
+
+export function LessonPlayer({ lesson, next: nextPage, rest, embedded = false }: Props) {
   const path = lessonPath(lesson);
   const [own, setOwn] = useState<Run | null>(null);
   const { steps, exchange } = own ?? lesson;
   // Sliders change the numbers of the same lesson. Own values in a form make a different run.
   const hasSliders = Boolean(lesson.input?.[0].range);
   const isOtherRun = own !== null && !hasSliders;
-  const saveAs = isOtherRun || embedded ? null : path;
+  const saveAs = isOtherRun || embedded || rest ? null : path;
   const index = useStep(embedded ? embedPath(lesson) : path, steps.length);
   const [system, setSystem] = useState<System | null>(null);
   const step = useMemo(() => (system ? system.live.show(system.state, system.up) : steps[index]), [system, steps, index]);
   // The answers belong to the lesson's own numbers.
   const question = own || system ? undefined : lesson.questions.find(({ after }) => after === step.title);
   const isLast = index === steps.length - 1;
+  const total = rest?.total ?? steps.length;
+  const isAtGate = isLast && rest !== undefined;
 
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -86,12 +110,14 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
   };
   function togglePlay() {
     // Moving at once shows that the button worked: the first wait would be several seconds long.
+    if (!playing) track("Played", { lesson: path });
     if (!playing && !system) moveTo(isLast ? 0 : index + 1, steps.length, saveAs);
     setPlaying(!playing && (system !== null || index !== steps.length - 2));
   }
   async function runLive() {
     try {
       const { live } = await import(`@/content/${lesson.subject}/${lesson.slug}.ts`);
+      track("Live opened", { lesson: path });
       setPicked(null);
       setSystem(fresh(live));
       setPlaying(true);
@@ -148,8 +174,11 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
     setOwn(run);
   }
 
-  const pick = (piece: Piece) => setPicked(piece === picked ? null : piece);
-  const minutes = Math.ceil(lesson.steps.reduce((sum, step) => sum + readingTime(step), 0) / 60_000);
+  function pick(piece: Piece) {
+    track("Part picked", { lesson: path, part: piece });
+    setPicked(piece === picked ? null : piece);
+  }
+  const minutes = Math.ceil((lesson.steps.reduce((sum, step) => sum + readingTime(step), 0) / 60_000) * (total / lesson.steps.length));
   /** What a number was one step ago, if it has changed. */
   const before = (label: string, value: string) => {
     if (system) return;
@@ -161,6 +190,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
     setPlaying(false);
     setSystem(null);
     setOwn(run);
+    if (run) track("Own values run", { lesson: path });
     goToStep(0);
   }
 
@@ -190,8 +220,8 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
           </div>
           <ul className={styles.facts} aria-label="This lesson">
             <li>{minutes} min</li>
-            <li>{lesson.steps.length} steps</li>
-            <li>{lesson.questions.length === 1 ? "1 question" : `${lesson.questions.length} questions`}</li>
+            <li>{total} steps</li>
+            {!rest && <li>{lesson.questions.length === 1 ? "1 question" : `${lesson.questions.length} questions`}</li>}
           </ul>
         </div>
         <p className={styles.intro}>{lesson.intro}</p>
@@ -297,7 +327,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
         <div className={styles.step}>
           <div className={styles.explanation} aria-live="polite">
             <p className={styles.position}>
-              {system ? "Running live" : `Step ${index + 1} of ${steps.length}`}
+              {system ? "Running live" : `Step ${index + 1} of ${total}`}
             </p>
             <h2>{step.title}</h2>
             <p>{step.text}</p>
@@ -306,7 +336,8 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
                 <strong>{calloutTitles[step.callout.kind]}</strong> {step.callout.text}
               </p>
             )}
-            {isLast && !isOtherRun && !system && (
+            {isAtGate && <Gate rest={rest} path={path} />}
+            {isLast && !rest && !isOtherRun && !system && (
               <Link href={nextPage.path} target={embedded ? "_blank" : undefined} className={styles.after}>
                 {nextPage.label}
               </Link>
@@ -323,9 +354,20 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
                 <button type="button" onClick={() => go(index - 1)} disabled={index === 0}>
                   Back
                 </button>
-                <button type="button" onClick={next} className={styles.primary}>
-                  {isLast ? "Start again" : `Next: ${steps[index + 1].title}`}
-                </button>
+                {isAtGate && rest.state === "signed-out" ? (
+                  // In another website: the lesson on ours, because signing in does not work inside a frame.
+                  <Link href={embedded ? path : signInPath(path)} target={embedded ? "_blank" : undefined} className={styles.primary}>
+                    {embedded ? "See the whole lesson" : "Sign in or create an account"}
+                  </Link>
+                ) : isAtGate && rest.state === "failed" ? (
+                  <button type="button" onClick={rest.retry} className={styles.primary}>
+                    Try again
+                  </button>
+                ) : (
+                  <button type="button" onClick={next} className={styles.primary}>
+                    {isLast ? "Start again" : `Next: ${steps[index + 1].title}`}
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -335,7 +377,7 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
         </div>
 
         <div className={styles.details}>
-          {question && <QuestionBox key={question.ask} question={question} from={path} />}
+          {question && <QuestionBox key={question.ask} question={question} id={lessonQuestion(lesson, lesson.questions.indexOf(question))} from={path} />}
           <ol className={styles.code} aria-label="Pseudocode">
             {lesson.code.map((line, i) => (
               <li key={i} aria-current={step.lines?.includes(i) || undefined}>
@@ -343,6 +385,8 @@ export function LessonPlayer({ lesson, next: nextPage, embedded = false }: Props
               </li>
             ))}
           </ol>
+          {!embedded && <Bookmark lesson={lesson.slug} />}
+          {!embedded && process.env.AMPLIFY_BACKEND_URL && <ReportMistake key={`${path} ${index}`} path={path} step={index + 1} />}
         </div>
       </div>
     </section>

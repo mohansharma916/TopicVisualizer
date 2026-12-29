@@ -285,7 +285,7 @@ import { lesson as xxeXmlExternalEntities } from "@/content/security/xxe-xml-ext
 import { lesson as zeroKnowledgeProofs } from "@/content/security/zero-knowledge-proofs";
 import { lesson as zeroPacketLossDiagnostics } from "@/content/networking/zero-packet-loss-diagnostics";
 import { lesson as zeroTrustArchitecture } from "@/content/security/zero-trust-architecture";
-import { lessonPath, subjects, type Lesson, type LessonLink, type Subject } from "./lesson";
+import { lessonPath, PREVIEW, subjects, type Lesson, type LessonLink, type Subject } from "./lesson";
 import type { Entity, Scene } from "./scene";
 
 /** Every published lesson, in teaching order. */
@@ -589,6 +589,30 @@ export const lessonLinks: LessonLink[] = lessons.map((lesson) => ({
   keywords: lesson.keywords,
   steps: lesson.steps.length,
 }));
+
+/** The share of every subject that needs no account: its first lessons, which are the basics. */
+const OPEN_SHARE = 0.3;
+const open = new Set(
+  Object.values(Object.groupBy(lessons, ({ subject }) => subject)).flatMap((list) => list.slice(0, Math.ceil(list.length * OPEN_SHARE))),
+);
+export const isOpen = (lesson: Lesson) => open.has(lesson);
+/** Without a backend nobody could sign in, so then every lesson can be seen. */
+export const needsAccount = (lesson: Lesson) => Boolean(process.env.AMPLIFY_BACKEND_URL) && !isOpen(lesson);
+
+/** The first steps of a lesson, for people without an account. Nothing of the rest is in it. */
+export function previewOf({ steps, exchange, questions, ...lesson }: Lesson): Lesson {
+  const shown = steps.slice(0, PREVIEW);
+  const sent = Math.max(0, ...shown.map((step) => step.sent ?? 0));
+  return {
+    ...lesson,
+    steps: shown,
+    exchange: exchange && { ...exchange, packets: exchange.packets.slice(0, sent) },
+    questions: questions.filter(({ after }) => shown.some(({ title }) => title === after)),
+    notes: [],
+    input: undefined,
+    live: undefined,
+  };
+}
 
 /** Subjects with at least one lesson, in order. */
 export const openSubjects = (Object.keys(subjects) as Subject[]).filter((subject) =>

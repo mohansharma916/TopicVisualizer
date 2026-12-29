@@ -197,7 +197,7 @@ test("search engines get the whole lesson without JavaScript", async ({ request 
   expect(body.match(/<h1/g)).toHaveLength(1);
   expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]+${path}"`));
   const data = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(html)![1]);
-  expect(data).toMatchObject({ "@type": "LearningResource", name: "Binary Search" });
+  expect(data["@graph"]).toContainEqual(expect.objectContaining({ "@type": "LearningResource", name: "Binary Search" }));
   const image = /property="og:image" content="([^"]+)"/.exec(html)![1];
   const picture = await request.get(new URL(image).pathname);
   expect(picture.headers()["content-type"]).toBe("image/png");

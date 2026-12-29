@@ -9,7 +9,6 @@ const tabs = [
   { path: "/practice", name: "Practice" },
   { path: "/compare", name: "Compare" },
   { path: "/cheatsheets", name: "Cheat sheets" },
-  { path: "/pro", name: "PRO Features", pro: true },
 ];
 
 /** The main parts of the site. Every page that is not in another part belongs to Learn. */
@@ -24,7 +23,6 @@ export function Tabs({ onOpen }: { onOpen?: () => void }) {
           href={tab.path}
           onClick={onOpen}
           data-open={tab === open || undefined}
-          data-pro={tab.pro || undefined}
           aria-current={tab.path === current ? "page" : undefined}
         >
           {tab.name}

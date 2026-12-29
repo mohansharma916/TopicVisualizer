@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Picture } from "@/components/scene/picture";
 import { lessonPath, type Lesson } from "@/lib/lesson";
-import { coverScene } from "@/lib/lessons";
+import { coverScene, needsAccount } from "@/lib/lessons";
 import { LessonStatus } from "./lesson-list";
 import styles from "./lesson-cards.module.css";
 
@@ -22,6 +22,7 @@ export function LessonCards({ lessons }: { lessons: Lesson[] }) {
             <p>{lesson.intro.split(". ")[0]}.</p>
             <p className={styles.status}>
               <LessonStatus path={path} />
+              {needsAccount(lesson) && <span className={styles.account}>Free account</span>}
             </p>
           </li>
         );

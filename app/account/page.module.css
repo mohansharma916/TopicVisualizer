@@ -1,0 +1,47 @@
+.main {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-4);
+  max-width: 30rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-4) var(--space-12);
+}
+
+.main h1 {
+  font-size: var(--text-xl);
+}
+
+.main section {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  width: 100%;
+  margin-top: var(--space-8);
+}
+
+.main button {
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.main .link {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.main summary {
+  padding-block: var(--space-3);
+  cursor: pointer;
+}
+
+.small {
+  color: var(--text-muted);
+}

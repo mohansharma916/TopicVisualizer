@@ -9,10 +9,20 @@ import { world } from "@/content/world";
 import { extras } from "@/lib/extras";
 import { subjects } from "@/lib/lesson";
 import { lessonLinks, openSubjects } from "@/lib/lessons";
-import { absolute, siteName } from "@/lib/site";
+import { homeGraphSchema } from "@/lib/seo";
+import { siteDescription, siteName } from "@/lib/site";
 import styles from "./page.module.css";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName,
+    url: "/",
+    title: `${siteName}: Learn Algorithms, Systems & AI Visually`,
+    description: siteDescription,
+  },
+};
 
 const groups = openSubjects.map((subject) => ({ subject, links: lessonLinks.filter((lesson) => lesson.subject === subject) }));
 
@@ -22,7 +32,7 @@ const columnsFor = (count: number) => (count > 14 ? 4 : count > 7 ? 2 : 1);
 export default function Home() {
   return (
     <main className={styles.main}>
-      <JsonLd data={{ "@type": "WebSite", name: siteName, url: absolute("/") }} />
+      <JsonLd data={homeGraphSchema()} />
       <section className={styles.hero}>
         <div className={styles.words}>
           <h1>See how it works</h1>

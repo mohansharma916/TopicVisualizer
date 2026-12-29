@@ -53,3 +53,7 @@
 .status {
   min-height: 1.6em; /* filled in once saved progress is read */
 }
+
+.account {
+  float: right;
+}

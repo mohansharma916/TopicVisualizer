@@ -1,12 +1,21 @@
 {
   "name": "topic-visualizer",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
   "deploy": {
     "install": "pnpm install --frozen-lockfile",
     "build": "pnpm exec adapter-nextjs",
     "output_directory": ".amplify"
   },
-  "env": {
-    "production": {},
-    "preview": {}
+  "backend": {
+    "auth": {
+      "appName": "SeeHowItWorks",
+      "emailAndPassword": {
+        "enabled": true,
+        "requireEmailVerification": true
+      }
+    }
   }
 }

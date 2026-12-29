@@ -103,3 +103,10 @@ export const embedPath = (lesson: Pick<Lesson, "subject" | "slug">) => `/embed${
 
 /** What the search and the lists of lessons need. */
 export type LessonLink = { path: string; title: string; subject: Subject; keywords: string[]; steps: number };
+
+/** How many steps of a lesson everybody can see, when the rest needs an account. */
+export const PREVIEW = 3;
+
+/** Fixed names of questions: `stack/0` in a lesson, `practice-aws/3` on a practice page. */
+export const lessonQuestion = ({ slug }: Pick<Lesson, "slug">, at: number) => `${slug}/${at}`;
+export const practiceQuestion = (path: string, at: number) => `practice-${path.split("/").at(-1)}/${at}`;

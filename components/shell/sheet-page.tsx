@@ -3,43 +3,37 @@ import Link from "next/link";
 import { sheetPath, type CheatSheet } from "@/content/cheatsheets";
 import { lessonPath, subjects } from "@/lib/lesson";
 import { lessons } from "@/lib/lessons";
-import { absolute, breadcrumbs, siteName } from "@/lib/site";
+import { sheetGraphSchema } from "@/lib/seo";
+import { siteName } from "@/lib/site";
 import { JsonLd } from "./json-ld";
 import { LessonCards } from "./lesson-cards";
 import styles from "./sheet-page.module.css";
 
 export function sheetMetadata(sheet: CheatSheet): Metadata {
-  const { seoTitle: title, description } = sheet;
+  const { seoTitle: title, description, subject, compared } = sheet;
   const url = sheetPath(sheet);
   return {
     title: { absolute: title },
     description,
+    keywords: [sheet.title, subjects[subject], compared ? "comparison" : "cheat sheet", siteName],
     alternates: { canonical: url },
-    openGraph: { type: "article", siteName, url, title, description },
+    openGraph: { type: "article", siteName, url, title, description, section: subjects[subject] },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
 /** A cheat sheet or a comparison: tables with a short text. */
 export function SheetPage({ sheet }: { sheet: CheatSheet }) {
-  const { title, description, intro, subject, tables, compared } = sheet;
+  const { title, intro, subject, tables, compared } = sheet;
   const path = sheetPath(sheet);
 
   return (
     <main className={styles.main}>
-      <JsonLd
-        data={{
-          "@type": "LearningResource",
-          name: title,
-          description,
-          url: absolute(path),
-          learningResourceType: compared ? "Comparison" : "Cheat sheet",
-          inLanguage: "en",
-          isAccessibleForFree: true,
-        }}
-      />
-      <JsonLd data={breadcrumbs([{ name: subjects[subject], path: `/${subject}` }, { name: title, path }])} />
+      <JsonLd data={sheetGraphSchema(sheet, path)} />
       <div>
         <nav aria-label="Breadcrumb" className={styles.trail}>
+          <Link href="/">Home</Link>
+          <span aria-hidden="true"> / </span>
           <Link href={`/${subject}`}>{subjects[subject]}</Link>
         </nav>
         <h1>{title}</h1>

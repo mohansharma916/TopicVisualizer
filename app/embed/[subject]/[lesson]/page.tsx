@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/player/lesson-player";
 import { lessonPath } from "@/lib/lesson";
-import { findLesson } from "@/lib/lessons";
+import { findLesson, needsAccount, previewOf } from "@/lib/lessons";
 import { siteName } from "@/lib/site";
 import styles from "./page.module.css";
 
@@ -21,12 +21,16 @@ export const generateMetadata = async (props: Props): Promise<Metadata> => ({ ti
 
 /** A lesson without anything around it, to be shown in a frame on another website. */
 export default async function EmbedPage(props: Props) {
-  const { subject, slug, title, seoTitle, description, intro, code, steps, exchange, questions, input } = await lessonFrom(props);
+  const lesson = await lessonFrom(props);
+  const isPreview = needsAccount(lesson);
+  const { subject, slug, title, seoTitle, description, intro, code, steps, exchange, questions, input } = isPreview ? previewOf(lesson) : lesson;
   return (
     <main className={styles.main}>
       <LessonPlayer
         lesson={{ subject, slug, title, seoTitle, description, intro, code, steps, exchange, questions, input }}
         next={{ path: lessonPath({ subject, slug }), label: `Read more on ${siteName}` }}
+        // Inside another website nobody is signed in: the browser keeps our cookie from it.
+        rest={isPreview ? { total: lesson.steps.length, state: "signed-out" } : undefined}
         embedded
       />
       <p>

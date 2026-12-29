@@ -57,6 +57,12 @@ body {
   font: var(--text-md) / 1.6 var(--font-sans), system-ui, sans-serif;
 }
 
+body > footer {
+  padding: var(--space-6);
+  color: var(--text-muted);
+  text-align: center;
+}
+
 button {
   font: inherit;
   color: inherit;

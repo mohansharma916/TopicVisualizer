@@ -35,7 +35,10 @@ test("search opens with the keyboard, narrows down and opens a lesson", async ({
 
 test("pages do not carry the list of the search, and a failed one can be tried again", async ({ page }) => {
   // With 293 lessons this list made up a third of the site, which was then too large for its host.
-  expect(await (await page.request.get(path)).text()).not.toContain(String.raw`\"keywords\"`);
+  // A page may have its own search words, but not those of a lesson that has nothing to do with it.
+  const words = JSON.stringify(lessons.at(-1)!.keywords);
+  expect(await (await page.request.get("/lessons.json")).text()).toContain(words);
+  expect(await (await page.request.get(path)).text()).not.toContain(words.replaceAll('"', String.raw`\"`));
   let calls = 0;
   await page.route("**/lessons.json", (route) => (++calls === 1 ? route.abort() : route.continue()));
   await page.goto("/");
@@ -78,8 +81,8 @@ test("a learner can continue where they left off, finish, and go to the next les
   await expect(player.getByRole("heading", { name: second.steps[0].title, exact: true })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${second.slug}$`));
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("progress")!));
-  expect(Object.keys(saved)).toEqual([path]);
-  expect(saved[path].done).toBe(true);
+  expect(Object.keys(saved)).toEqual([first.slug]);
+  expect(saved[first.slug].done).toBe(true);
 
   await page.goto("/");
   await expect(page.getByRole("link", { name: `Start with ${second.title}` })).toBeVisible();

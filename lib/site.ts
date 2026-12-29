@@ -1,5 +1,7 @@
 export const siteUrl = new URL("https://seehowitworks.knowyourviews.com");
 export const siteName = "SeeHowItWorks";
+export const siteDescription =
+  "Free interactive, step-by-step animated lessons explaining algorithms, system design, networking, cybersecurity, AI, electronics, and AWS.";
 
 export const absolute = (path: string) => new URL(path, siteUrl).href;
 

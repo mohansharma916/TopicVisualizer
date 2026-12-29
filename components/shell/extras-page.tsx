@@ -15,6 +15,7 @@ export function extrasMetadata(path: string): Metadata {
     alternates: { canonical: path },
     // Setting openGraph here leaves out the picture of the home page, so it is named again.
     openGraph: { type: "website", siteName, url: path, title, description, images: "/opengraph-image" },
+    twitter: { card: "summary_large_image", title, description, images: "/opengraph-image" },
   };
 }
 

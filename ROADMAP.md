@@ -19,6 +19,7 @@ Phases are in order. A phase is finished only when every item under **Done when*
 10. [Quality bar for every lesson](#10-quality-bar-for-every-lesson)
 11. [Risks](#11-risks)
 12. [Open decisions](#12-open-decisions)
+13. [Backend](#13-backend)
 
 ---
 
@@ -26,11 +27,20 @@ Phases are in order. A phase is finished only when every item under **Done when*
 
 **For:** students, interview candidates and self-taught developers who understand things better by seeing them move.
 
-**Promise:** open a lesson and understand one idea in 5 to 10 minutes, with no account.
+**Promise:** open a lesson and understand one idea in 5 to 10 minutes. The basics of every subject need no account.
 
 **What a lesson is:** 6 to 12 steps. Each step has one picture, one short explanation and one idea. The learner moves at their own pace, forwards or backwards.
 
-**Not building at launch:** accounts, payments, comments, a CMS, an AI tutor, a mobile app.
+**Not building at launch:** accounts, payments, comments, a CMS, an AI tutor, a mobile app. Accounts and payments come later, in Phases 13 to 19.
+
+**Who sees what**
+
+| | Without an account | With a free account |
+|---|---|---|
+| The first 30% of every subject, 90 of 287 lessons | Whole | Whole |
+| The other lessons | Title, introduction and first 3 steps | Whole |
+| Practice, comparisons, cheat sheets | Whole | Whole |
+| Saved progress, bookmarks, own page | In this browser only | On every device |
 
 ---
 
@@ -132,6 +142,7 @@ This makes back, replay and jump-to-step work with no extra code in any lesson.
 
 - **Server, at build time:** title, all step text, first picture, navigation, structured data.
 - **Browser:** the player, animation, search, progress.
+- **Backend, from Phase 13:** accounts, saved progress, Pro. See [Backend](#13-backend).
 
 ### Isometric projection
 
@@ -412,7 +423,7 @@ New sites usually take months to earn search traffic. Social clips are the early
 - [x] Embeddable player: `/embed/<subject>/<lesson>`, with a line to copy on every lesson page
 - [ ] After launch: see which of these are used, and remove the others. Answers are counted as "Question answered"; the rest shows in page views
 - [ ] Languages: decided against for now, English only
-- [ ] Accounts, only if people ask to sync progress
+- [ ] Accounts: moved to Phase 14
 
 **Done when:** each addition is measured and kept only if learners use it.
 
@@ -451,6 +462,97 @@ Small batches, one subject at a time.
 - [x] AI and LLMs, second batch: Neural Networks, How a Model Learns, Attention, Context Window, MCP, Prompt Injection
 - [x] AI and LLMs, third batch: Training an LLM, Vector Search, Fine-Tuning, Writing Prompts, Structured Output, Several Agents Together, Agent Memory, Testing AI Answers
 - [x] AWS, seventh subject, first batch: Regions and Availability Zones, IAM, VPC, S3, EC2 Auto Scaling, ECS, Lambda. Facts checked against the AWS documentation in December 2026
+
+### Phase 13: Backend foundation
+
+Nothing changes for learners yet. How it fits together: [Backend](#13-backend).
+
+- [ ] Sign in to AWS with a user of its own, not the root account. The tool to use is `~/aws-cli/aws`: the older one that `aws` starts does not know the new Amplify commands
+- [x] Postgres and sign-in running on our own computer, in Docker, with `amplify.jsonc` describing them
+- [x] First tables, with their access rules in the same migration
+- [x] Lessons that need an account are no longer made at build time. Our server makes them at the first visit, and sends the hidden steps only to people who are signed in. Build: 179 MB before, 146 MB after; routes: 394 KB before, 286 KB after
+- [x] `lib/backend.ts`: one client, loaded only when somebody signs in or is signed in, so lesson pages do not get heavier
+- [x] A test that signs in as two people and shows that neither can read or change the other's rows
+- [ ] Create the backend in `preview` with one deploy from the command line: a push to GitHub does not create it. Turn off preview deployments for forks first, or Amplify refuses
+- [ ] Check it in `preview`, then add it to production
+- [ ] Work on a branch from here on. Every push to `main` goes live, and brings its database changes with it
+
+**Done when:** a row can be saved and read in `preview`, the access test passes, and every lesson still works with the backend switched off.
+
+### Phase 14: Accounts
+
+- [x] The 30% rule, on lesson pages, in embeds and on the server. Without a backend every lesson stays open, so nobody is locked out before accounts exist
+- [x] Sign up and sign in with email and password
+- [ ] Sign in with Google too. It needs a Google client id and secret
+- [x] Email address confirmed before first use. Forgotten password, change password, sign out
+- [x] "Sign in" in the header, and an `/account` page. Both kept out of search engines
+- [ ] The home page finishes a Google sign-in: Amplify always returns people there first
+- [x] Ask for name and email address, and as a free choice what somebody does, their experience and their goal
+- [x] Delete my account, which removes every row of that person. Download my data
+- [x] A privacy page, linked from the sign-up form and a small footer
+- [ ] Terms, the minimum age, and a check of the privacy page by somebody who knows the law
+- [ ] Our own email sender. Amplify's shared one stops at 100 emails a day for the whole AWS account
+- [x] Clear messages for a wrong password, an address in use, too many tries, and no connection
+
+**Done when:** a new person can sign up, confirm, sign out, reset the password and delete the account on a phone, in all four test browsers.
+
+### Phase 15: Progress that follows the learner
+
+- [x] The browser stays the first place progress is saved, so lessons stay fast and work offline and signed out
+- [x] At first sign-in, progress from this browser is added to the account, not replaced by it
+- [x] Two devices: a finished lesson stays finished, the furthest step wins, and the newest visit decides where to continue
+- [x] Saved at most every 30 seconds and on leaving the page, not at every step. The database can then sleep, which saves the free allowance
+- [x] A fixed id for every lesson. Progress is stored by page address today, so moving Protocols to Networking left old progress behind. Carry those entries over
+- [x] Signing out clears that person's progress from a shared computer
+
+**Done when:** a lesson started on a laptop continues on a phone at the same step, and tests cover every way two devices can disagree.
+
+### Phase 16: My learning
+
+- [x] Answers to questions saved. Give every question a fixed id first
+- [x] Bookmarks
+- [x] A `/me` page: continue, finished lessons by subject, bookmarks, days in a row
+- [x] Practice again: questions answered wrong come back after 1, 3 and 7 days, shown on `/me`
+
+**Done when:** a returning learner sees what to do next without searching for it.
+
+### Phase 17: Feedback and measuring
+
+As much as we can learn without following people who have no account.
+
+- [x] For every visit: where people came from, campaign, first page, browser, language, time zone, screen
+- [x] What they do: pages and time on them, every step, play, live mode, own values, parts picked, answers and which one, searches and how many results, sign-in asked for, signed up, errors
+- [x] Visits of people with an account are joined to it. Visits without one are not joined to each other: nothing is stored on the device, so no cookie banner is needed for it
+- [x] Nothing is recorded when the browser sends the Global Privacy Control signal
+- [x] Limits in the database: size of a message, events in a visit, and a stop at 500 MB, so nobody can fill it
+- [x] "Report a mistake" on every step, without an account
+- [x] A file of queries for the weekly numbers. No admin pages until these are not enough
+
+**Done when:** we can name the ten most used lessons, the step where most people stop, and how many people sign up after seeing a preview.
+
+### Phase 18: Pro
+
+- [x] Hide the "PRO Features" link, which leads to a missing page
+- [ ] `/pro` page: what it is, what it costs, what stays free
+- [ ] First feature: Outage Room. A system breaks, the learner finds out why and repairs it, and gets a score
+- [ ] The server checks the plan before it sends Pro content. Hiding a button is not enough: anything in the page files can be read by everyone
+- [ ] `plans` table that people can read for themselves and only our server can change
+- [ ] Give Pro to 5 to 10 testers by hand, before any payment exists
+
+**Done when:** testers come back to it on their own, and a request without Pro gets nothing, also when sent by hand.
+
+### Phase 19: Payments
+
+- [ ] Choose the provider and open a business account with it. Approval can take time, so start this during Phase 18
+- [ ] Checkout on the provider's page. Card details never touch our site
+- [ ] The provider tells our server about every payment. Check its signature, and handle each message once even if it arrives twice
+- [ ] Cancel, failed renewal, refund, and what happens to Pro after each
+- [ ] Receipts, taxes and refund terms settled with an accountant
+- [ ] Move to a paid Amplify plan, so that a used-up free allowance cannot lock out people who paid
+- [ ] Practise restoring the database from a backup
+- [ ] An alert when sign-in, payment messages or the database fail
+
+**Done when:** a real payment, a cancellation and a refund each change access correctly without anyone touching the database.
 
 ---
 
@@ -565,6 +667,13 @@ Target: 142 lessons. **Bold** lessons are in the first public launch.
 | Search traffic is slow to arrive | Social clips and embeds from launch |
 | Wrong technical content | Primary sources and tests |
 | Electronics grows into a full simulator | Support only the parts our lessons need |
+| One person sees another's data | Rules in the database itself, tested with two accounts at every change |
+| Free allowance runs out and the backend pauses | Lessons and progress in the browser keep working; paid plan before the first payment |
+| A database change breaks the live site | Preview first; add before use, remove only later; a copy before anything risky |
+| Search visits fall, because 70% of the lessons show search engines only 3 steps | Title, introduction and first steps stay readable, and the pages say they need an account in the way Google asks for. Compare search traffic for four weeks before and after, and open more lessons if it falls |
+| Steady traffic keeps the database awake and uses up the free allowance | Events are sent once a minute, not one by one. Watch the BCU-hours in the first week and move to Pro in time |
+| A determined person finds hidden steps in the site's files | Accepted for free lessons: the code behind Live and own values is still public. Pro content must never be in those files |
+| Learners may be children | Decide a minimum age and get the rules for consent checked before accounts open |
 
 ---
 
@@ -577,3 +686,71 @@ Target: 142 lessons. **Bold** lessons are in the first public launch.
 | Visual style | Decided | Painted blocks: solid colours, no outlines, sky-blue floor |
 | Free or paid | Phase 9 | All lessons free, which also helps SEO |
 | 3D for electronics | Decided | SVG: the trial showed no clear gain for 137 KB more |
+| Ways to sign in | Phase 14 | Google, and email with password |
+| Email sender | Phase 14 | Amazon SES, as everything else is on AWS |
+| Minimum age | Phase 14 | Get it checked for the countries we serve |
+| First Pro feature | Phase 18 | Outage Room |
+| Price | Phase 18 | Ask the testers |
+| Payment provider | Phase 19 | Depends on the country of the business and of the buyers |
+
+---
+
+## 13. Backend
+
+Postgres, sign-in and server code from Amplify, in the same app and the same deployments as the site. No second host.
+
+### What runs where
+
+| Part | Where | Why |
+|---|---|---|
+| Open lessons, subjects, practice, share images | Made at build time, as now | Fast, good for search, and independent of the backend |
+| Lessons that need an account | Our server, which checks who asks | Keeps the build small. They stay in our code and not in Postgres: their text is only 2.5 MB, the ready-made pages were the 160 MB |
+| Own progress, answers, bookmarks | Browser straight to Postgres | The database checks who is asking. No server code to write |
+| Usage and feedback | Browser to one database function, which has the limits in it | Works without an account, and nobody can write to the tables |
+| Pro content, plans, payments | Our server code in Next.js | Must not be trusted to the browser |
+| Sign-in | Amplify | Passwords are never handled by our code |
+
+### Tables
+
+| Table | Holds | Who can read | Who can write | Phase |
+|---|---|---|---|---|
+| `progress` | Person, lesson, step, furthest step, finished, time | That person | That person | 15 |
+| `answers` | Person, question, right or wrong, time | That person | That person | 16 |
+| `bookmarks` | Person, lesson | That person | That person | 16 |
+| `profiles` | Person, what they do, experience, goal | That person | That person | 14 |
+| `visits` | Where from, first page, browser, language, time zone, screen, person if signed in | That person | One database function | 17 |
+| `events` | Visit, time, what happened, page, details | That person | One database function | 17 |
+| `feedback` | Lesson, step, message | Us | One database function | 17 |
+| `plans` | Person, plan, valid until | That person | Server | 18 |
+| `pro_results` | Person, exercise, score | That person | Server | 18 |
+| `payment_events` | Every message from the provider, by its own id | Us | Server | 19 |
+
+Amplify keeps the accounts themselves. Every row that belongs to a person is deleted with the account.
+
+### Rules
+
+1. Tables change only through files in `migrations/`. A file that has been applied is never edited.
+2. Every table gets its access rules in the same file that creates it, and a test with two accounts.
+3. Add a column before the code uses it. Remove one only after no live code does. Going back to an older version of the site does not bring the database back.
+4. Secrets live in Amplify, never in the code or in anything the browser receives.
+5. The open lessons must work with the backend switched off. People who are signed in keep their lessons while it is down.
+6. Keep only what a feature needs. No birthdays, phone numbers or addresses.
+
+### Limits to plan for
+
+From the Amplify pricing page and guide, December 2026.
+
+| | Basic, $0 | Pro, $20 a month |
+|---|---|---|
+| Database running time | 100 BCU-hours per backend | 300 BCU-hours, shared |
+| Database storage | 1 GB per backend | 10 GB |
+| Not used for 7 days | Backend pauses until started by hand | Not stated |
+| Allowance used up | Backend pauses | Pauses, or continues at a price if allowed |
+
+- `preview` and production are separate databases with separate accounts, and share one allowance.
+- There are no scheduled jobs and no live connections. "Practice again" is therefore worked out when the page opens, and plans end by their date.
+- New pages for accounts are few. The limit on routes matters for lessons, not for this.
+
+### Order
+
+Phase 13 comes first. Then 14, 15 and 16 in that order, and 17 at any time. 18 needs 14, and 19 needs 18.

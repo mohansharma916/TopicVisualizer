@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { subjects, type LessonLink } from "@/lib/lesson";
-import { useProgress } from "@/lib/progress";
+import { lessonId, useProgress } from "@/lib/progress";
 import styles from "./lesson-list.module.css";
 
 /** "Finished", "Step 4 of 11", or nothing if the lesson has not been started. */
 export function LessonStatus({ path }: { path: string }) {
-  const lesson = useProgress()[path];
+  const lesson = useProgress()[lessonId(path)];
   if (!lesson) return null;
   return <span className={styles.status}>{lesson.done ? "Finished" : `Step ${lesson.step + 1} of ${lesson.total}`}</span>;
 }
@@ -40,7 +40,7 @@ export function LessonList({ lessons, onOpen }: { lessons: LessonLink[]; onOpen?
 
 export function FinishedCount({ lessons }: { lessons: LessonLink[] }) {
   const progress = useProgress();
-  const finished = lessons.filter(({ path }) => progress[path]?.done).length;
+  const finished = lessons.filter(({ path }) => progress[lessonId(path)]?.done).length;
   return (
     <p className={styles.finished}>
       {finished} of {lessons.length} finished

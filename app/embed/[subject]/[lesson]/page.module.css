@@ -7,6 +7,6 @@
 }
 
 /* The site's own header has no place inside somebody else's page. */
-body:has(.main) > header {
+body:has(.main) > :is(header, footer) {
   display: none;
 }

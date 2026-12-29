@@ -77,7 +77,8 @@
 }
 
 /* Buttons are painted blocks: they have a side, and go down when pressed. */
-.player button {
+.player button,
+.controls a {
   --side: var(--line);
   min-height: 40px;
   padding: 0 var(--space-4);
@@ -92,7 +93,8 @@
     box-shadow var(--motion-press);
 }
 
-.player button:not(:disabled):active {
+.player button:not(:disabled):active,
+.controls a:active {
   translate: 0 3px;
   box-shadow: 0 0 0 var(--side);
 }
@@ -303,8 +305,14 @@
   gap: var(--space-3);
 }
 
-.controls button {
+.controls :is(button, a) {
   min-height: 44px;
+}
+
+.controls a {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
 }
 
 .controls .primary {
@@ -558,4 +566,25 @@
     padding: var(--space-3) 0 max(var(--space-3), env(safe-area-inset-bottom));
     background: var(--bg);
   }
+}
+
+.bookmark {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bookmark[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.details summary {
+  padding-block: var(--space-3);
+  cursor: pointer;
 }

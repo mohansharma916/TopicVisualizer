@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { findLessons } from "@/lib/search";
+import { track } from "@/lib/track";
 import { useLessons } from "@/lib/use-lessons";
 import { LessonList } from "./lesson-list";
 import styles from "./lesson-search.module.css";
@@ -66,7 +67,10 @@ export function LessonSearch() {
         ref={dialog}
         className={styles.dialog}
         aria-label="Find a lesson"
-        onClose={() => setIsOpen(false)}
+        onClose={() => {
+          if (query.trim()) track("Searched", { query: query.trim().slice(0, 80), results: results.length });
+          setIsOpen(false);
+        }}
         onClick={(event) => {
           if (event.target === dialog.current) close(); // the backdrop
         }}

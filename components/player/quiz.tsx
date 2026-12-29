@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Question } from "@/lib/lesson";
+import { practiceQuestion, type Question } from "@/lib/lesson";
 import { QuestionBox } from "./question-box";
 import styles from "./quiz.module.css";
 
@@ -14,10 +14,11 @@ export function Quiz({ questions, from }: Props) {
   return (
     <>
       <ol className={styles.quiz}>
-        {questions.map(({ lesson, ...question }) => (
+        {questions.map(({ lesson, ...question }, i) => (
           <li key={question.ask}>
             <QuestionBox
               question={question}
+              id={practiceQuestion(from, i)}
               from={from}
               onFirstTry={(isRight) => setScore((score) => ({ tried: score.tried + 1, right: score.right + Number(isRight) }))}
             />
